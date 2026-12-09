@@ -1,23 +1,42 @@
-<!DOCTYPE html>
-<html lang="es">
+<!DOCTYPE html> <!-- Avisa al navegador: "esto es HTML moderno" (como un #include al inicio) -->
+<html lang="es"> <!-- Etiqueta raíz que envuelve todo; lang="es" indica que el idioma es español -->
+
   <head>
-    <meta charset="UTF-8">
+    <!-- HEAD: información SOBRE la página, no se ve en pantalla -->
+
+    <meta charset="UTF-8"> <!-- Para que se vean bien acentos y ñ -->
+
+    <!-- Hace que la página se ajuste al ancho del celular (sin esto se vería diminuta) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecono</title>
+
+    <title>Lecono</title> <!-- Texto que aparece en la pestaña del navegador -->
+
+    <!-- Conecta el archivo de estilos (como un #include "style.css") -->
     <link rel="stylesheet" href="style.css">
   </head>
-  <body>
-    <main>
-      <h1>Lecono</h1>
-      <p>Mis pendientes de hoy</p>
 
+  <body>
+    <!-- BODY: todo lo que SÍ se ve en pantalla -->
+
+    <main> <!-- Zona principal de contenido; style.css la convierte en la "tarjeta" blanca -->
+
+      <h1>Lecono</h1> <!-- Título grande -->
+      <p>Mis pendientes de hoy</p> <!-- Párrafo de texto -->
+
+      <!-- FORMULARIO: agrupa la cajita de texto y el botón. El id deja que JavaScript lo encuentre -->
       <form id="formulario">
+        <!-- Cajita donde escribes; placeholder es el texto gris de ejemplo -->
         <input type="text" id="nueva-tarea" placeholder="Escribe un pendiente...">
+        <!-- type="submit" hace que este botón (o la tecla Enter) envíe el formulario -->
         <button type="submit">Agregar</button>
       </form>
 
-            <ul id="lista"></ul>
+      <!-- LISTA vacía: script.js crea aquí cada <li> (cada tarea) automáticamente -->
+      <ul id="lista"></ul>
+
     </main>
+
+    <!-- Conecta el JavaScript. Va al FINAL para que la página ya exista cuando el código corra -->
     <script src="script.js"></script>
   </body>
 </html>

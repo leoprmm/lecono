@@ -1,67 +1,85 @@
+/* ===== ESTRUCTURA BÁSICA: cómo leer CSS =====
+   Forma: quien { propiedad: valor; }
+   Ejemplo: body { margin: 0; } significa "al body, quítale el margen". */
+
+/* ----- Toda la página ----- */
 body {
-  font-family: Arial, sans-serif;
-  background-color: #f4f1ea;
-  margin: 0;
-  padding: 20px;
+  font-family: Arial, sans-serif; /* Tipo de letra (si no existe Arial, usa una sans-serif genérica) */
+  background-color: #f4f1ea;      /* Color de fondo crema (formato hexadecimal) */
+  margin: 0;                      /* Quita el margen que el navegador pone por defecto */
+  padding: 20px;                  /* Espacio INTERNO alrededor del contenido */
 }
 
+/* ----- La tarjeta blanca central ----- */
 main {
-  max-width: 500px;
-  margin: 0 auto;
+  max-width: 500px;               /* Nunca más ancha que 500px (se ve bien en laptop) */
+  margin: 0 auto;                 /* Márgenes laterales automáticos = centrada */
   background-color: white;
   padding: 20px;
-  border-radius: 12px;
+  border-radius: 12px;            /* Esquinas redondeadas */
 }
 
+/* ----- Título ----- */
 h1 {
-  color: #2d6a4f;
-  margin-top: 0;
+  color: #2d6a4f;                 /* Verde */
+  margin-top: 0;                  /* Quita el espacio de arriba para que no sobre */
 }
 
+/* ----- Formulario: cajita de texto y botón en la misma fila ----- */
 form {
-  display: flex;
-  gap: 8px;
+  display: flex;                  /* "flex" acomoda los hijos en fila */
+  gap: 8px;                       /* Espacio entre la cajita y el botón */
   margin-bottom: 20px;
 }
 
+/* ----- Cajita de texto ----- */
 input {
-  flex: 1;
+  flex: 1;                        /* Ocupa todo el espacio sobrante de la fila */
+  min-width: 0;                   /* NUEVO: evita que se desborde en pantallas angostas */
   padding: 10px;
-  font-size: 16px;
+  font-size: 16px;                /* 16px evita que el iPhone haga zoom al tocar la cajita */
 }
 
+/* ----- Todos los botones (Agregar y Borrar) ----- */
 button {
   padding: 10px 16px;
   background-color: #2d6a4f;
   color: white;
-  border: none;
+  border: none;                   /* Quita el borde feo por defecto */
   border-radius: 6px;
   font-size: 16px;
 }
 
+/* ----- Lista de tareas ----- */
 ul {
-  list-style: none;
-  padding: 0;
+  list-style: none;               /* Quita las viñetas (puntitos) */
+  padding: 0;                     /* Quita la sangría izquierda por defecto */
 }
 
+/* ----- Cada tarea ----- */
 li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: flex;                  /* Texto y botón Borrar en la misma fila */
+  justify-content: space-between; /* Texto a la izquierda, botón a la derecha */
+  align-items: center;            /* Centrados verticalmente */
+  gap: 12px;                      /* NUEVO: espacio mínimo entre el texto y el botón Borrar */
   padding: 10px;
   margin-bottom: 8px;
   background-color: #f4f1ea;
   border-radius: 6px;
-  cursor: pointer;
+  cursor: pointer;                /* El cursor se vuelve manita para indicar que se puede dar clic */
+  overflow-wrap: anywhere;        /* NUEVO: si una palabra es muy larga, se parte en vez de empujar el botón */
 }
 
+/* ----- Tarea terminada (la clase "hecha" la agrega script.js) ----- */
 li.hecha {
-  text-decoration: line-through;
+  text-decoration: line-through;  /* Texto tachado */
   color: gray;
 }
 
+/* ----- Solo el botón Borrar (un botón dentro de un li) ----- */
 li button {
-  background-color: #b23a48;
-  padding: 6px 10px;
+  background-color: #b23a48;      /* Rojo */
+  padding: 6px 10px;              /* Más chico que el botón Agregar */
   font-size: 14px;
+  flex-shrink: 0;                 /* NUEVO: el botón no se aplasta aunque el texto sea largo */
 }
