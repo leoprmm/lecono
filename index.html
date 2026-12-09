@@ -2,12 +2,24 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lecono</title>
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <h1>Lecono</h1>
-    <p>Personal Proyect ...</p>
-    <p>q show</p>
-    <p>Esto lo puse del phone q show </p>
+    <main>
+      <h1>Lecono</h1>
+      <p>Mis pendientes de hoy</p>
+
+      <form id="formulario">
+        <input type="text" id="nueva-tarea" placeholder="Escribe un pendiente...">
+        <button type="submit">Agregar</button>
+      </form>
+
+      <ul id="lista">
+        <li>Ejemplo: entregar tarea de Programación</li>
+        <li>Ejemplo: estudiar para Circuitos lógicos</li>
+      </ul>
+    </main>
   </body>
 </html>
