@@ -1,0 +1,33 @@
+<!DOCTYPE html> <!-- Avisa al navegador: "esto es HTML moderno" -->
+<html lang="es"> <!-- Etiqueta raíz; lang="es" indica idioma español -->
+
+  <head>
+    <meta charset="UTF-8"> <!-- Para que se vean bien acentos y ñ -->
+    <!-- Ajusta la página al ancho del celular -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecono - Tareas</title> <!-- Texto de la pestaña del navegador -->
+    <link rel="stylesheet" href="style.css"> <!-- Conecta los estilos compartidos -->
+  </head>
+
+  <body>
+    <main>
+      <!-- NUEVO: enlace (<a>) para regresar al menú. href dice a qué archivo ir -->
+      <a class="volver" href="index.html">← Volver al menú</a>
+
+      <h1>Tareas</h1>
+      <p>Mis pendientes de hoy</p>
+
+      <!-- Formulario: cajita de texto + botón. El id deja que JavaScript lo encuentre -->
+      <form id="formulario">
+        <input type="text" id="nueva-tarea" placeholder="Escribe un pendiente...">
+        <button type="submit">Agregar</button>
+      </form>
+
+      <!-- Lista vacía: tareas.js crea aquí cada <li> -->
+      <ul id="lista"></ul>
+    </main>
+
+    <!-- CAMBIO: ahora se llama tareas.js (antes script.js) -->
+    <script src="tareas.js"></script>
+  </body>
+</html>

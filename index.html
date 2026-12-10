@@ -1,42 +1,27 @@
-<!DOCTYPE html> <!-- Avisa al navegador: "esto es HTML moderno" (como un #include al inicio) -->
-<html lang="es"> <!-- Etiqueta raíz que envuelve todo; lang="es" indica que el idioma es español -->
+<!DOCTYPE html> <!-- HTML moderno -->
+<html lang="es"> <!-- Idioma español -->
 
   <head>
-    <!-- HEAD: información SOBRE la página, no se ve en pantalla -->
-
-    <meta charset="UTF-8"> <!-- Para que se vean bien acentos y ñ -->
-
-    <!-- Hace que la página se ajuste al ancho del celular (sin esto se vería diminuta) -->
+    <meta charset="UTF-8"> <!-- Acentos y ñ -->
+    <!-- Ajuste al ancho del celular -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Lecono</title> <!-- Texto que aparece en la pestaña del navegador -->
-
-    <!-- Conecta el archivo de estilos (como un #include "style.css") -->
-    <link rel="stylesheet" href="style.css">
+    <title>Lecono</title> <!-- Título de la pestaña -->
+    <link rel="stylesheet" href="style.css"> <!-- Los mismos estilos que las demás páginas -->
   </head>
 
   <body>
-    <!-- BODY: todo lo que SÍ se ve en pantalla -->
+    <main>
+      <h1>Lecono</h1>
+      <p>¿Qué quieres hacer hoy?</p>
 
-    <main> <!-- Zona principal de contenido; style.css la convierte en la "tarjeta" blanca -->
+      <!-- MENÚ: una "tarjeta" por cada módulo -->
+      <nav class="menu">
+        <!-- <a href="..."> es un enlace; al tocarlo abre ese archivo -->
+        <a class="modulo" href="tareas.html">✅ Tareas</a>
 
-      <h1>Lecono</h1> <!-- Título grande -->
-      <p>Mis pendientes de hoy</p> <!-- Párrafo de texto -->
-
-      <!-- FORMULARIO: agrupa la cajita de texto y el botón. El id deja que JavaScript lo encuentre -->
-      <form id="formulario">
-        <!-- Cajita donde escribes; placeholder es el texto gris de ejemplo -->
-        <input type="text" id="nueva-tarea" placeholder="Escribe un pendiente...">
-        <!-- type="submit" hace que este botón (o la tecla Enter) envíe el formulario -->
-        <button type="submit">Agregar</button>
-      </form>
-
-      <!-- LISTA vacía: script.js crea aquí cada <li> (cada tarea) automáticamente -->
-      <ul id="lista"></ul>
-
+        <!-- Este módulo aún no existe: no es un enlace (<div>) y tiene la clase extra "pronto" -->
+        <div class="modulo pronto">🎬 Películas (próximamente)</div>
+      </nav>
     </main>
-
-    <!-- Conecta el JavaScript. Va al FINAL para que la página ya exista cuando el código corra -->
-    <script src="script.js"></script>
   </body>
 </html>

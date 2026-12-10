@@ -83,3 +83,35 @@ li button {
   font-size: 14px;
   flex-shrink: 0;                 /* NUEVO: el botón no se aplasta aunque el texto sea largo */
 }
+
+/* ===== MENÚ PRINCIPAL ===== */
+
+/* Contenedor del menú (<nav class="menu">). El punto "." significa "busca por clase" */
+.menu {
+  display: grid;  /* "grid" acomoda los hijos en una cuadrícula */
+  gap: 12px;      /* Espacio entre tarjetas */
+}
+
+/* Cada módulo del menú (la tarjeta) */
+.modulo {
+  display: block;           /* Ocupa todo el ancho, como un bloque */
+  padding: 20px;
+  background-color: #f4f1ea;
+  border-radius: 10px;
+  color: #2d6a4f;           /* Texto verde */
+  font-size: 20px;
+  text-decoration: none;    /* Quita el subrayado que los enlaces traen por defecto */
+}
+
+/* Un módulo con AMBAS clases (modulo y pronto): se ve apagado */
+.modulo.pronto {
+  opacity: 0.5;             /* Semitransparente: se ve "desactivado" */
+}
+
+/* Enlace "← Volver al menú" de las páginas internas */
+.volver {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #2d6a4f;
+  text-decoration: none;
+}
