@@ -1,33 +1,48 @@
-/* ===== ESTRUCTURA BÁSICA: cómo leer CSS =====
-   Forma: quien { propiedad: valor; }
-   Ejemplo: body { margin: 0; } significa "al body, quítale el margen". */
+/* ===== ESTILO OSCURO: GRIS OSCURO Y LETRAS BLANCAS =====
+   Paleta (formato hexadecimal; cuanto más bajo el número, más oscuro):
+   #1c1c1c = fondo de la página (gris muy oscuro)
+   #2a2a2a = tarjeta central (un poco más clara que el fondo)
+   #3a3a3a = bloques internos (tareas y módulos del menú)
+   #ffffff = blanco (letras principales) | #bbbbbb / #888888 = grises para texto secundario */
+
+/* ----- Le dice al navegador que la página es oscura, para que los
+         controles nativos (como la barra de scroll) también se vean oscuros ----- */
+html {
+  color-scheme: dark;
+}
 
 /* ----- Toda la página ----- */
 body {
-  font-family: Arial, sans-serif; /* Tipo de letra (si no existe Arial, usa una sans-serif genérica) */
-  background-color: #f4f1ea;      /* Color de fondo crema (formato hexadecimal) */
-  margin: 0;                      /* Quita el margen que el navegador pone por defecto */
+  font-family: Arial, sans-serif; /* Tipo de letra */
+  background-color: #1c1c1c;      /* Fondo gris oscuro */
+  color: #ffffff;                 /* Texto blanco */
+  margin: 0;                      /* Quita el margen por defecto del navegador */
   padding: 20px;                  /* Espacio INTERNO alrededor del contenido */
 }
 
-/* ----- La tarjeta blanca central ----- */
+/* ----- La tarjeta central ----- */
 main {
-  max-width: 500px;               /* Nunca más ancha que 500px (se ve bien en laptop) */
+  max-width: 500px;               /* Nunca más ancha que 500px */
   margin: 0 auto;                 /* Márgenes laterales automáticos = centrada */
-  background-color: white;
+  background-color: #2a2a2a;      /* Gris un poco más claro que el fondo */
   padding: 20px;
   border-radius: 12px;            /* Esquinas redondeadas */
 }
 
 /* ----- Título ----- */
 h1 {
-  color: #2d6a4f;                 /* Verde */
+  color: #ffffff;
   margin-top: 0;                  /* Quita el espacio de arriba para que no sobre */
 }
 
-/* ----- Formulario: cajita de texto y botón en la misma fila ----- */
+/* ----- Párrafos (subtítulos) ----- */
+p {
+  color: #bbbbbb;                 /* Gris claro: se lee, pero el título resalta más */
+}
+
+/* ----- Formulario: cajita y botón en la misma fila ----- */
 form {
-  display: flex;                  /* "flex" acomoda los hijos en fila */
+  display: flex;                  /* Acomoda los hijos en fila */
   gap: 8px;                       /* Espacio entre la cajita y el botón */
   margin-bottom: 20px;
 }
@@ -35,19 +50,35 @@ form {
 /* ----- Cajita de texto ----- */
 input {
   flex: 1;                        /* Ocupa todo el espacio sobrante de la fila */
-  min-width: 0;                   /* NUEVO: evita que se desborde en pantallas angostas */
+  min-width: 0;                   /* Evita que se desborde en pantallas angostas */
   padding: 10px;
-  font-size: 16px;                /* 16px evita que el iPhone haga zoom al tocar la cajita */
+  font-size: 16px;                /* 16px evita que el iPhone haga zoom al tocarla */
+  background-color: #1c1c1c;      /* Más oscura que la tarjeta, para que se note el hueco */
+  color: #ffffff;                 /* Lo que escribes se ve blanco */
+  border: 1px solid #555555;      /* Borde gris fino */
+  border-radius: 6px;
 }
 
-/* ----- Todos los botones (Agregar y Borrar) ----- */
+/* Texto de ejemplo dentro de la cajita (el "placeholder") */
+input::placeholder {
+  color: #888888;
+}
+
+/* ":focus" = cuando la cajita está seleccionada (estás escribiendo) */
+input:focus {
+  outline: none;                  /* Quita el contorno azul por defecto */
+  border-color: #ffffff;          /* Borde blanco para que se note que está activa */
+}
+
+/* ----- Botones (Agregar) ----- */
 button {
   padding: 10px 16px;
-  background-color: #2d6a4f;
-  color: white;
-  border: none;                   /* Quita el borde feo por defecto */
+  background-color: #ffffff;      /* Botón blanco */
+  color: #000000;                 /* Letras negras */
+  border: none;                   /* Sin borde */
   border-radius: 6px;
   font-size: 16px;
+  cursor: pointer;                /* El cursor se vuelve manita */
 }
 
 /* ----- Lista de tareas ----- */
@@ -61,57 +92,153 @@ li {
   display: flex;                  /* Texto y botón Borrar en la misma fila */
   justify-content: space-between; /* Texto a la izquierda, botón a la derecha */
   align-items: center;            /* Centrados verticalmente */
-  gap: 12px;                      /* NUEVO: espacio mínimo entre el texto y el botón Borrar */
+  gap: 12px;                      /* Espacio mínimo entre el texto y el botón Borrar */
   padding: 10px;
   margin-bottom: 8px;
-  background-color: #f4f1ea;
+  background-color: #3a3a3a;      /* Bloque gris medio */
   border-radius: 6px;
-  cursor: pointer;                /* El cursor se vuelve manita para indicar que se puede dar clic */
-  overflow-wrap: anywhere;        /* NUEVO: si una palabra es muy larga, se parte en vez de empujar el botón */
+  cursor: pointer;
+  overflow-wrap: anywhere;        /* Si una palabra es muy larga, se parte en vez de empujar el botón */
 }
 
-/* ----- Tarea terminada (la clase "hecha" la agrega script.js) ----- */
+/* ----- Tarea terminada (la clase "hecha" la agrega tareas.js) ----- */
 li.hecha {
   text-decoration: line-through;  /* Texto tachado */
-  color: gray;
+  color: #888888;                 /* Gris apagado */
 }
 
-/* ----- Solo el botón Borrar (un botón dentro de un li) ----- */
+/* ----- Solo el botón Borrar (botón dentro de un li) ----- */
 li button {
-  background-color: #b23a48;      /* Rojo */
-  padding: 6px 10px;              /* Más chico que el botón Agregar */
+  background-color: #555555;      /* Gris, para que no compita con el botón Agregar */
+  color: #ffffff;
+  padding: 6px 10px;              /* Más chico que Agregar */
   font-size: 14px;
-  flex-shrink: 0;                 /* NUEVO: el botón no se aplasta aunque el texto sea largo */
+  flex-shrink: 0;                 /* No se aplasta aunque el texto sea largo */
 }
 
 /* ===== MENÚ PRINCIPAL ===== */
 
-/* Contenedor del menú (<nav class="menu">). El punto "." significa "busca por clase" */
+/* Contenedor del menú. El punto "." significa "busca por clase" */
 .menu {
-  display: grid;  /* "grid" acomoda los hijos en una cuadrícula */
-  gap: 12px;      /* Espacio entre tarjetas */
+  display: grid;                  /* Cuadrícula: una tarjeta debajo de otra */
+  gap: 12px;                      /* Espacio entre tarjetas */
 }
 
-/* Cada módulo del menú (la tarjeta) */
+/* Cada módulo del menú */
 .modulo {
-  display: block;           /* Ocupa todo el ancho, como un bloque */
+  display: block;                 /* Ocupa todo el ancho */
   padding: 20px;
-  background-color: #f4f1ea;
+  background-color: #3a3a3a;
   border-radius: 10px;
-  color: #2d6a4f;           /* Texto verde */
+  color: #ffffff;
   font-size: 20px;
-  text-decoration: none;    /* Quita el subrayado que los enlaces traen por defecto */
+  text-decoration: none;          /* Quita el subrayado de los enlaces */
 }
 
-/* Un módulo con AMBAS clases (modulo y pronto): se ve apagado */
+/* Módulo con AMBAS clases (modulo y pronto): se ve apagado */
 .modulo.pronto {
-  opacity: 0.5;             /* Semitransparente: se ve "desactivado" */
+  opacity: 0.5;                   /* Semitransparente: parece desactivado */
 }
 
-/* Enlace "← Volver al menú" de las páginas internas */
+/* Enlace "← Volver al menú" */
 .volver {
   display: inline-block;
   margin-bottom: 12px;
-  color: #2d6a4f;
+  color: #bbbbbb;
   text-decoration: none;
+}
+
+/* ===== EFECTOS AL PASAR EL MOUSE =====
+   "@media (hover: hover)" = solo en dispositivos con mouse de verdad.
+   Así evitamos que en el iPhone el efecto se quede "pegado" después de tocar. */
+@media (hover: hover) {
+  /* Botón Agregar: se oscurece un poco */
+  button:hover {
+    background-color: #dddddd;
+  }
+
+  /* Botón Borrar: se aclara un poco */
+  li button:hover {
+    background-color: #777777;
+  }
+
+  /* Módulos que sí son enlaces (a.modulo; la tarjeta "pronto" no es enlace) */
+  a.modulo:hover {
+    background-color: #ffffff;
+    color: #000000;
+  }
+}
+
+/* ===== MÓDULO PELÍCULAS ===== */
+
+/* El formulario normal es una fila (cajita + botón). Este lo acomoda en COLUMNA */
+.formulario-vertical {
+  flex-direction: column;
+}
+
+/* En columna, los campos no deben "estirarse" hacia arriba y abajo */
+.formulario-vertical input,
+.formulario-vertical select,
+.formulario-vertical textarea {
+  flex: none;
+}
+
+/* Menú desplegable y cuadro de texto largo: mismo estilo que la cajita de texto */
+select,
+textarea {
+  padding: 10px;
+  font-size: 16px;                /* 16px evita el zoom automático del iPhone */
+  font-family: inherit;           /* Usa la misma letra de la página (textarea trae otra por defecto) */
+  background-color: #1c1c1c;
+  color: #ffffff;
+  border: 1px solid #555555;
+  border-radius: 6px;
+}
+
+textarea {
+  min-height: 70px;               /* Alto mínimo */
+  resize: vertical;               /* Solo se puede estirar hacia abajo, no a los lados */
+}
+
+textarea::placeholder {
+  color: #888888;                 /* Texto de ejemplo en gris */
+}
+
+/* Cuando están seleccionados: borde blanco */
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #ffffff;
+}
+
+/* Cada película (<li> dentro de la lista con clase "peliculas"):
+   "li" normal es una fila; aquí lo cambiamos a columna */
+.peliculas li {
+  flex-direction: column;         /* Cabecera, reseña y botón uno debajo del otro */
+  align-items: stretch;           /* Cada uno ocupa todo el ancho */
+  cursor: default;                /* Aquí un clic en la película no hace nada, así que cursor normal */
+}
+
+/* Renglón de arriba: título a la izquierda, estrellas a la derecha */
+.pelicula-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.estrellas {
+  white-space: nowrap;            /* Las estrellas nunca se parten en dos renglones */
+  letter-spacing: 2px;            /* Un poco de espacio entre estrellas */
+}
+
+/* Texto de la reseña */
+.resena {
+  margin: 0;                      /* Quita el margen de los párrafos (el espacio lo da el "gap" del li) */
+  color: #bbbbbb;
+  font-style: italic;             /* Cursiva */
+}
+
+/* Botón Borrar de cada película: alineado a la derecha */
+.peliculas li button {
+  align-self: flex-end;
 }

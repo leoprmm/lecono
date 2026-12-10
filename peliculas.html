@@ -1,0 +1,49 @@
+<!DOCTYPE html> <!-- HTML moderno -->
+<html lang="es"> <!-- Idioma español -->
+
+  <head>
+    <meta charset="UTF-8"> <!-- Acentos y ñ -->
+    <!-- Ajuste al ancho del celular -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecono - Películas</title> <!-- Título de la pestaña -->
+    <link rel="stylesheet" href="style.css"> <!-- Mismos estilos compartidos -->
+  </head>
+
+  <body>
+    <main>
+      <a class="volver" href="index.html">← Volver al menú</a>
+
+      <h1>Películas</h1>
+      <p>Mi registro de películas vistas</p>
+
+      <!-- Formulario con DOS clases de estilo: "formulario-vertical" lo acomoda en columna -->
+      <form id="formulario-pelicula" class="formulario-vertical">
+
+        <!-- "required" = el navegador NO deja enviar el formulario si está vacío -->
+        <input type="text" id="titulo" placeholder="Título de la película" required>
+
+        <!-- <select> = menú desplegable. Cada <option> es una opción; value es lo que lee JavaScript -->
+        <select id="calificacion" required>
+          <!-- Opción inicial: "disabled" = no se puede elegir; "selected" = aparece por defecto -->
+          <option value="" disabled selected>Calificación (1 a 5)</option>
+          <option value="5">★★★★★  (5)</option>
+          <option value="4">★★★★☆  (4)</option>
+          <option value="3">★★★☆☆  (3)</option>
+          <option value="2">★★☆☆☆  (2)</option>
+          <option value="1">★☆☆☆☆  (1)</option>
+        </select>
+
+        <!-- <textarea> = cajita de texto de varias líneas. Sin "required" = la reseña es opcional -->
+        <textarea id="resena" placeholder="Reseña (opcional)"></textarea>
+
+        <button type="submit">Agregar película</button>
+      </form>
+
+      <!-- Lista vacía: peliculas.js crea aquí cada película. La clase "peliculas" le da su estilo propio -->
+      <ul id="lista-peliculas" class="peliculas"></ul>
+    </main>
+
+    <!-- JavaScript de este módulo (al final para que la página ya exista) -->
+    <script src="peliculas.js"></script>
+  </body>
+</html>
