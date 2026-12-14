@@ -6,20 +6,39 @@
     <!-- Ajuste al ancho del celular -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lecono</title> <!-- Título de la pestaña -->
-    <link rel="stylesheet" href="style.css"> <!-- Los mismos estilos que las demás páginas -->
+    <link rel="stylesheet" href="style.css"> <!-- Estilos compartidos -->
   </head>
 
   <body>
     <main>
       <h1>Lecono</h1>
-      <p>¿Qué quieres hacer hoy?</p>
-            <!-- MENÚ: una "tarjeta" por cada módulo -->
-      <nav class="menu">
-        <a class="modulo" href="tareas.html">✅ Tareas</a>
 
-        <!-- Antes era un <div class="modulo pronto">; ahora es un enlace de verdad -->
-        <a class="modulo" href="peliculas.html">🎬 Películas</a>
-      </nav>
+      <!-- 1) Mientras Firebase revisa si ya hay sesión (tarda un instante) -->
+      <p id="estado">Cargando...</p>
+
+      <!-- 2) SIN sesión: solo el botón de entrar. "hidden" = oculto hasta que inicio.js lo muestre -->
+      <section id="zona-login" hidden>
+        <p>Inicia sesión para ver tus módulos.</p>
+        <!-- type="button": un botón normal, que no envía formularios -->
+        <button id="boton-entrar" type="button">Entrar con Google</button>
+      </section>
+
+      <!-- 3) CON sesión: el saludo, el menú y el botón de salir -->
+      <section id="zona-app" hidden>
+        <p id="saludo"></p> <!-- inicio.js escribe aquí "Hola, tu nombre" -->
+
+        <!-- MENÚ: una "tarjeta" por cada módulo -->
+        <nav class="menu">
+          <a class="modulo" href="tareas.html">✅ Tareas</a>
+          <a class="modulo" href="peliculas.html">🎬 Películas</a>
+        </nav>
+
+        <!-- Segunda clase "secundario": un estilo más discreto para este botón -->
+        <button id="boton-salir" type="button" class="secundario">Salir</button>
+      </section>
     </main>
+
+    <!-- type="module": necesario para poder usar "import" dentro de inicio.js -->
+    <script type="module" src="inicio.js"></script>
   </body>
 </html>

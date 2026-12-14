@@ -242,3 +242,26 @@ textarea:focus {
 .peliculas li button {
   align-self: flex-end;
 }
+
+/* ===== LOGIN ===== */
+
+/* El atributo "hidden" oculta elementos, pero si un elemento tiene su propio "display"
+   en CSS, éste le gana y el elemento aparece igual. Esta regla garantiza que "hidden" siempre oculte.
+   "!important" significa "esta regla gana sobre cualquier otra". */
+[hidden] {
+  display: none !important;
+}
+
+/* Botón discreto (el de "Salir"): gris, en vez del blanco llamativo */
+.secundario {
+  background-color: #555555;
+  color: #ffffff;
+  margin-top: 16px;
+}
+
+/* Efecto al pasar el mouse (solo en dispositivos con mouse) */
+@media (hover: hover) {
+  .secundario:hover {
+    background-color: #777777;
+  }
+}
