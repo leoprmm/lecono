@@ -265,3 +265,10 @@ textarea:focus {
     background-color: #777777;
   }
 }
+
+/* ===== MENSAJE DE ERROR DEL LOGIN ===== */
+
+/* El "#" busca por id (a diferencia del "." que busca por clase) */
+#error-login {
+  color: #ff8a8a; /* Rojo suave que se lee bien sobre fondo oscuro */
+}
