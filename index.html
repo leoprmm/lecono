@@ -16,16 +16,25 @@
       <!-- 1) Mientras Firebase revisa si ya hay sesión (tarda un instante) -->
       <p id="estado">Cargando...</p>
 
-      <!-- 2) SIN sesión: solo el botón de entrar. "hidden" = oculto hasta que inicio.js lo muestre -->
+      <!-- 2) SIN sesión: formulario de login. "hidden" = oculto hasta que inicio.js lo muestre -->
       <section id="zona-login" hidden>
         <p>Inicia sesión para ver tus módulos.</p>
-        <!-- type="button": un botón normal, que no envía formularios -->
-        <button id="boton-entrar" type="button">Entrar con Google</button>
+
+        <form id="formulario-login" class="formulario-vertical">
+          <!-- type="email": el teclado del celular muestra la @.
+               autocomplete le dice al iPhone qué es cada campo, para que ofrezca guardar y rellenar la contraseña -->
+          <input type="email" id="correo" placeholder="Correo" autocomplete="username" required>
+          <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required>
+          <button type="submit">Entrar</button>
+        </form>
+
+        <!-- Aquí inicio.js escribe los mensajes de error -->
+        <p id="error-login"></p>
       </section>
 
       <!-- 3) CON sesión: el saludo, el menú y el botón de salir -->
       <section id="zona-app" hidden>
-        <p id="saludo"></p> <!-- inicio.js escribe aquí "Hola, tu nombre" -->
+        <p id="saludo"></p> <!-- inicio.js escribe aquí "Hola, tu correo" -->
 
         <!-- MENÚ: una "tarjeta" por cada módulo -->
         <nav class="menu">
@@ -33,7 +42,6 @@
           <a class="modulo" href="peliculas.html">🎬 Películas</a>
         </nav>
 
-        <!-- Segunda clase "secundario": un estilo más discreto para este botón -->
         <button id="boton-salir" type="button" class="secundario">Salir</button>
       </section>
     </main>

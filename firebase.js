@@ -1,24 +1,22 @@
 // ===== firebase.js: la conexión con Firebase (la usan todas las páginas) =====
 
 // "import" trae funciones desde otro lugar (como #include en C++).
-// Estas direcciones apuntan a los servidores de Google. El número (13.1.0) es la VERSIÓN.
-// Si en el futuro actualizas la versión, cámbiala en las TRES líneas.
+// El número (13.1.0) es la VERSIÓN. Si la actualizas, cámbiala en las TRES líneas.
 
 // Núcleo de Firebase: siempre se necesita
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 
-// Autenticación (login): funciones para entrar, salir y saber si hay sesión iniciada
+// Autenticación (login). NUEVO: signInWithEmailAndPassword = entrar con correo y contraseña
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 
-// Base de datos Firestore: funciones para guardar, leer, editar y borrar (se usan en el siguiente bloque)
+// Base de datos Firestore: guardar, leer, editar y borrar
 import {
   getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-// Datos de TU proyecto. No es una contraseña: solo le dice a Firebase "esta página es del proyecto lecono".
-// La seguridad real son el login y las reglas de Firestore.
+// Datos de TU proyecto. No es una contraseña: solo identifica a qué proyecto pertenece esta página.
 const firebaseConfig = {
   apiKey: "AIzaSyACkJ4BJjyG-_OreynAABpmYBOSMVBu_XQ",
   authDomain: "lecono-de591.firebaseapp.com",
@@ -35,10 +33,9 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// "export" pone estas cosas a disposición de los demás archivos (ellos las traen con "import").
-// Así la versión y la configuración viven en UN solo lugar.
+// "export" pone estas cosas a disposición de los demás archivos
 export {
   auth, db,
-  GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+  signInWithEmailAndPassword, signOut, onAuthStateChanged,
   collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
 };
