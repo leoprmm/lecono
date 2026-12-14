@@ -33,6 +33,14 @@
           <option value="1">★☆☆☆☆  (1)</option>
         </select>
 
+        <!-- NUEVO: <label> es la etiqueta de un campo. "for" apunta al id del campo al que pertenece
+             (así, al tocar la etiqueta, también se selecciona el campo) -->
+        <label for="fecha">Fecha</label>
+        <!-- NUEVO: type="date" muestra un calendario para elegir el día.
+             Su valor siempre es texto con el formato AAAA-MM-DD (por ejemplo "2026-12-14").
+             peliculas.js la rellena con la fecha de hoy al abrir la página -->
+        <input type="date" id="fecha">
+
         <!-- <textarea> = cajita de texto de varias líneas. Sin "required" = la reseña es opcional -->
         <textarea id="resena" placeholder="Reseña (opcional)"></textarea>
 
@@ -43,7 +51,7 @@
       <ul id="lista-peliculas" class="peliculas"></ul>
     </main>
 
-    <!-- JavaScript de este módulo (al final para que la página ya exista) -->
-    <script src="peliculas.js"></script>
+    <!-- type="module" permite usar "import" (necesario para Firebase) -->
+    <script type="module" src="peliculas.js"></script>
   </body>
 </html>

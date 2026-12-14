@@ -272,3 +272,25 @@ textarea:focus {
 #error-login {
   color: #ff8a8a; /* Rojo suave que se lee bien sobre fondo oscuro */
 }
+
+/* ===== FECHA DE LA PELÍCULA ===== */
+
+/* Etiqueta encima de un campo del formulario de películas */
+.formulario-vertical label {
+  color: #bbbbbb;
+  font-size: 14px;
+  margin-bottom: -4px;   /* Margen negativo: la acerca un poco a su campo */
+}
+
+/* Selector de atributo: solo las cajitas de tipo fecha.
+   En el iPhone el calendario puede verse más bajito; esto le da una altura mínima cómoda para el dedo */
+input[type="date"] {
+  min-height: 44px;
+}
+
+/* Texto "Vista el 14/12/2026" debajo del título de cada película */
+.fecha {
+  color: #888888;
+  font-size: 14px;
+  margin-top: -6px;      /* La acerca al título (el <li> deja un espacio entre elementos) */
+}

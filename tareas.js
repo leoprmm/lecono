@@ -1,94 +1,128 @@
+// ===== tareas.js: lista de tareas guardada en la NUBE (Firestore) =====
+
+// Traemos de firebase.js solo lo que necesitamos
+import {
+  auth, db, onAuthStateChanged,
+  collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
+} from "./firebase.js";
+
 // ===== DATOS =====
 
-// Arreglo de tareas, como un vector<Tarea> en C++.
-// Cada tarea es un objeto { texto: "...", hecha: true/false }, parecido a un struct.
-// Al arrancar intentamos CARGAR lo guardado (ver más abajo); si no hay nada, empezamos vacío.
-let tareas = cargarTareas();
+// Copia local de las tareas, solo para dibujarlas. Cada tarea: { id, texto, hecha }.
+// "id" es el identificador que Firestore le da a cada documento (sirve para editarlo o borrarlo).
+// OJO: la información "de verdad" ahora vive en la nube; este arreglo es lo último que leímos de allá.
+let tareas = [];
 
 // ===== ELEMENTOS DEL HTML =====
 
-// getElementById busca en la página la etiqueta con ese id (el "DOM" es el árbol de etiquetas)
 const formulario = document.getElementById("formulario");
 const campo = document.getElementById("nueva-tarea");
 const lista = document.getElementById("lista");
 
-// ===== GUARDAR Y CARGAR (localStorage) =====
-// localStorage es como un archivo pequeño del navegador: guarda SOLO texto, con un nombre ("tareas").
-// Pero nuestro arreglo no es texto, así que lo convertimos:
-//   JSON.stringify  -> arreglo a texto (como escribir un struct en un archivo)
-//   JSON.parse      -> texto a arreglo (como leerlo del archivo)
+// ===== SESIÓN =====
 
-// Guarda el arreglo actual en el navegador
-function guardarTareas() {
-  localStorage.setItem("tareas", JSON.stringify(tareas));
+// Esta página solo es para quien inició sesión. Firebase nos avisa si hay sesión o no.
+onAuthStateChanged(auth, async function (usuario) {
+  if (!usuario) {
+    window.location.href = "index.html"; // sin sesión: te manda al menú (ahí está el login)
+    return;
+  }
+  await actualizar(); // con sesión: carga las tareas de la nube y las dibuja
+});
+
+// ===== LEER DE LA NUBE =====
+
+// "async" = función que espera cosas que tardan (internet). "await" = espera el resultado aquí.
+async function cargarTareas() {
+  try {
+    // query = una consulta: "dame los documentos de la colección 'tareas', ordenados por 'creada'"
+    const consulta = query(collection(db, "tareas"), orderBy("creada"));
+    const resultado = await getDocs(consulta); // pide los documentos a Firestore
+
+    tareas = []; // vacía la copia local
+    // Recorremos los documentos con un for, igual que en C++
+    for (let i = 0; i < resultado.docs.length; i++) {
+      const d = resultado.docs[i];  // un documento
+      // d.id = su identificador | d.data() = sus campos (como el contenido del struct)
+      tareas.push({ id: d.id, texto: d.data().texto, hecha: d.data().hecha });
+    }
+  } catch (error) {
+    // error.code dice qué pasó. "permission-denied" casi siempre = reglas de Firestore mal puestas
+    alert("No se pudieron cargar las tareas: " + error.code);
+  }
 }
 
-// Lee lo guardado y lo devuelve como arreglo (o un arreglo vacío si no hay nada)
-function cargarTareas() {
-  const texto = localStorage.getItem("tareas"); // devuelve null si todavía no hay nada guardado
-  if (texto === null) {
-    return [];                                  // primera vez: lista vacía
-  }
-  return JSON.parse(texto);                     // convierte el texto de vuelta a arreglo
+// Lee de la nube y vuelve a dibujar la pantalla
+async function actualizar() {
+  await cargarTareas();
+  mostrarTareas();
 }
 
 // ===== DIBUJAR LA LISTA =====
 
-// Borra lo que haya en pantalla y vuelve a dibujar todas las tareas del arreglo
 function mostrarTareas() {
-  lista.innerHTML = ""; // vacía la lista en pantalla (no el arreglo)
+  lista.innerHTML = ""; // vacía la lista en pantalla
 
-  // Ciclo for igual que en C++: recorre cada tarea por su posición i
   for (let i = 0; i < tareas.length; i++) {
-    const li = document.createElement("li"); // crea una etiqueta <li> nueva
-    li.textContent = tareas[i].texto;        // le pone el texto de la tarea
+    const t = tareas[i]; // atajo a la tarea actual (como una referencia en C++)
 
-    // Si la tarea está hecha, le agrega la clase "hecha" (en CSS la tacha)
-    if (tareas[i].hecha) {
-      li.classList.add("hecha");
+    const li = document.createElement("li");
+    li.textContent = t.texto;
+
+    if (t.hecha) {
+      li.classList.add("hecha"); // en CSS, la clase "hecha" tacha el texto
     }
 
-    // Cuando se da clic en la tarea: cambia hecha entre true y false
-    li.addEventListener("click", function () {
-      tareas[i].hecha = !tareas[i].hecha; // el ! invierte el valor
-      guardarTareas();                    // NUEVO: guarda el cambio
-      mostrarTareas();                    // vuelve a dibujar para ver el cambio
+    // Clic en la tarea: cambia hecha entre true y false EN LA NUBE
+    li.addEventListener("click", async function () {
+      try {
+        // doc(db, "tareas", t.id) = "el documento con ese id dentro de la colección tareas"
+        await updateDoc(doc(db, "tareas", t.id), { hecha: !t.hecha }); // actualiza solo ese campo
+        await actualizar(); // vuelve a leer y dibujar
+      } catch (error) {
+        alert("No se pudo actualizar: " + error.code);
+      }
     });
 
     // Botón de borrar
     const botonBorrar = document.createElement("button");
     botonBorrar.textContent = "Borrar";
-
-    // Cuando se da clic en Borrar
-    botonBorrar.addEventListener("click", function (evento) {
-      evento.stopPropagation(); // evita que este clic cuente también como clic en la tarea (la tacharía)
-      tareas.splice(i, 1);      // borra 1 elemento en la posición i (como erase en C++)
-      guardarTareas();          // NUEVO: guarda el cambio
-      mostrarTareas();
+    botonBorrar.addEventListener("click", async function (evento) {
+      evento.stopPropagation(); // evita que este clic cuente también como clic en la tarea
+      try {
+        await deleteDoc(doc(db, "tareas", t.id)); // borra el documento de la nube
+        await actualizar();
+      } catch (error) {
+        alert("No se pudo borrar: " + error.code);
+      }
     });
 
-    li.appendChild(botonBorrar); // mete el botón dentro del <li>
-    lista.appendChild(li);       // mete el <li> dentro de la lista
+    li.appendChild(botonBorrar);
+    lista.appendChild(li);
   }
 }
 
 // ===== AGREGAR TAREAS =====
 
-// Se ejecuta al enviar el formulario (clic en Agregar o tecla Enter)
-formulario.addEventListener("submit", function (evento) {
-  evento.preventDefault(); // evita que el formulario recargue la página (lo que haría por defecto)
+formulario.addEventListener("submit", async function (evento) {
+  evento.preventDefault(); // evita que el formulario recargue la página
 
-  const texto = campo.value.trim(); // lo escrito, sin espacios al inicio y al final
+  const texto = campo.value.trim();
   if (texto === "") {
-    return; // si está vacío, no hace nada (return sale de la función, como en C++)
+    return;
   }
 
-  tareas.push({ texto: texto, hecha: false }); // agrega la tarea al final (como push_back)
-  campo.value = "";                            // limpia la cajita
-  guardarTareas();                             // NUEVO: guarda el cambio
-  mostrarTareas();                             // dibuja la lista actualizada
+  try {
+    // addDoc agrega un documento NUEVO a la colección "tareas" (Firestore crea el id solo).
+    // serverTimestamp() = "pon aquí la hora del servidor de Google" (sirve para ordenar por antigüedad)
+    await addDoc(collection(db, "tareas"), {
+      texto: texto,
+      hecha: false,
+      creada: serverTimestamp()
+    });
+    campo.value = ""; // limpia la cajita
+    await actualizar();
+  } catch (error) {
+    alert("No se pudo agregar: " + error.code);
+  }
 });
-
-// ===== ARRANQUE =====
-// Dibuja las tareas guardadas apenas abre la página
-mostrarTareas();
