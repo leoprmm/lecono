@@ -1,0 +1,41 @@
+<!DOCTYPE html> <!-- HTML moderno -->
+<html lang="es"> <!-- Idioma español -->
+
+  <head>
+    <meta charset="UTF-8"> <!-- Acentos y ñ -->
+    <!-- Ajuste al ancho del celular -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecono - Pendientes</title> <!-- Título de la pestaña -->
+    <link rel="stylesheet" href="style.css"> <!-- Estilos compartidos -->
+  </head>
+
+  <body>
+    <main>
+      <a class="volver" href="index.html">← Volver al menú</a>
+
+      <h1>Pendientes</h1>
+      <p>Lo que tengo que entregar</p>
+
+      <!-- Formulario en columna ("formulario-vertical" ya existe en style.css) -->
+      <form id="formulario-pendiente" class="formulario-vertical">
+
+        <!-- "required" = el navegador no deja enviar el formulario si está vacío -->
+        <input type="text" id="texto-pendiente" placeholder="¿Qué tienes pendiente?" required>
+
+        <!-- Etiqueta del campo de fecha; "for" apunta al id del campo -->
+        <label for="fecha-entrega">Fecha de entrega</label>
+        <!-- type="date" muestra un calendario. Su valor siempre es texto "AAAA-MM-DD".
+             pendientes.js lo rellena con la fecha de hoy al abrir la página -->
+        <input type="date" id="fecha-entrega" required>
+
+        <button type="submit">Agregar pendiente</button>
+      </form>
+
+      <!-- Lista vacía: pendientes.js crea aquí cada pendiente -->
+      <ul id="lista-pendientes"></ul>
+    </main>
+
+    <!-- type="module" permite usar "import" (necesario para Firebase y fechas.js) -->
+    <script type="module" src="pendientes.js"></script>
+  </body>
+</html>

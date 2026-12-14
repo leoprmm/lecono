@@ -36,9 +36,17 @@
       <section id="zona-app" hidden>
         <p id="saludo"></p> <!-- inicio.js escribe aquí "Hola, tu correo" -->
 
-        <!-- MENÚ: una "tarjeta" por cada módulo -->
+               <!-- MENÚ: una "tarjeta" por cada módulo -->
         <nav class="menu">
           <a class="modulo" href="tareas.html">✅ Tareas</a>
+
+          <!-- NUEVO: módulo de pendientes. El <span> vacío es donde inicio.js escribe el aviso
+               (por ejemplo "1 vencido · 2 para hoy"). Si no hay nada que avisar, queda oculto -->
+          <a class="modulo" href="pendientes.html">
+            📌 Pendientes
+            <span id="aviso-pendientes" class="aviso"></span>
+          </a>
+
           <a class="modulo" href="peliculas.html">🎬 Películas</a>
         </nav>
 

@@ -294,3 +294,49 @@ input[type="date"] {
   font-size: 14px;
   margin-top: -6px;      /* La acerca al título (el <li> deja un espacio entre elementos) */
 }
+
+/* ===== MÓDULO PENDIENTES ===== */
+
+/* Columna de la izquierda de cada pendiente: texto arriba, plazo abajo */
+.pendiente-info {
+  display: flex;
+  flex-direction: column; /* los hijos se apilan uno debajo de otro */
+  gap: 2px;
+}
+
+/* Línea del plazo: "Vence mañana · 15/12/2026" */
+.plazo {
+  font-size: 14px;
+  color: #bbbbbb;
+}
+
+/* Clases extra que pendientes.js agrega según los días que faltan.
+   ".plazo.vencido" = elemento con AMBAS clases: plazo y vencido */
+.plazo.vencido {
+  color: #ff8a8a; /* rojo suave: ya pasó la fecha */
+}
+
+.plazo.hoy {
+  color: #ffd27a; /* ámbar: vence hoy */
+}
+
+/* ===== AVISO DENTRO DE LA TARJETA DEL MENÚ ===== */
+
+.aviso {
+  display: block;       /* va en su propio renglón, debajo de "Pendientes" */
+  margin-top: 4px;
+  font-size: 14px;
+  color: #ffd27a;
+}
+
+/* ":empty" = el elemento no tiene contenido: si no hay aviso, no ocupa espacio */
+.aviso:empty {
+  display: none;
+}
+
+/* Al pasar el mouse la tarjeta se vuelve blanca; el aviso debe pasar a negro para leerse */
+@media (hover: hover) {
+  a.modulo:hover .aviso {
+    color: #000000;
+  }
+}

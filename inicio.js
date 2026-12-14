@@ -1,9 +1,14 @@
-// ===== inicio.js: login con correo y contraseña de la página principal =====
+// ===== inicio.js: login de la página principal + aviso de pendientes =====
 
-// Traemos de firebase.js solo lo que necesitamos aquí
+// Traemos de firebase.js lo que necesitamos aquí.
+// NUEVO: db, collection y getDocs, para leer los pendientes y mostrar el aviso
 import {
-  auth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  auth, db, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  collection, getDocs
 } from "./firebase.js"; // "./" = en esta misma carpeta
+
+// NUEVO: función de fechas para saber si un pendiente está vencido o vence hoy
+import { diasHasta } from "./fechas.js";
 
 // Buscamos las piezas del HTML por su id
 const estado = document.getElementById("estado");               // texto "Cargando..."
@@ -15,10 +20,10 @@ const campoCorreo = document.getElementById("correo");
 const campoClave = document.getElementById("clave");
 const errorLogin = document.getElementById("error-login");      // aquí se muestran los errores
 const botonSalir = document.getElementById("boton-salir");
+const avisoPendientes = document.getElementById("aviso-pendientes"); // NUEVO: el aviso dentro de la tarjeta Pendientes
 
 // onAuthStateChanged: "avísame cada vez que cambie el estado de la sesión".
-// Firebase llama a esta función al abrir la página (para decirnos si ya había sesión)
-// y cada vez que alguien entra o sale. "usuario" es un objeto con los datos, o null si no hay sesión.
+// "usuario" es un objeto con los datos de la persona, o null si no hay sesión.
 onAuthStateChanged(auth, function (usuario) {
   estado.hidden = true; // ya sabemos el estado: quita el "Cargando..."
 
@@ -26,7 +31,8 @@ onAuthStateChanged(auth, function (usuario) {
     // HAY sesión: muestra el menú y oculta el formulario
     zonaLogin.hidden = true;
     zonaApp.hidden = false;
-    saludo.textContent = "Hola, " + usuario.email; // con correo y contraseña no hay nombre, mostramos el correo
+    saludo.textContent = "Hola, " + usuario.email;
+    mostrarAvisoPendientes(); // NUEVO: revisa si hay pendientes vencidos o para hoy
   } else {
     // NO hay sesión: muestra el formulario y oculta el menú
     zonaLogin.hidden = false;
@@ -34,11 +40,50 @@ onAuthStateChanged(auth, function (usuario) {
   }
 });
 
+// NUEVO: cuenta los pendientes vencidos y los que vencen hoy, y lo escribe en el menú
+async function mostrarAvisoPendientes() {
+  try {
+    // Leemos todos los pendientes (son pocos; contarlos aquí en JavaScript es lo más simple)
+    const resultado = await getDocs(collection(db, "pendientes"));
+
+    let vencidos = 0; // cuántos ya pasaron de fecha
+    let paraHoy = 0;  // cuántos vencen hoy
+
+    for (let i = 0; i < resultado.docs.length; i++) {
+      const datos = resultado.docs[i].data();
+
+      // "continue" salta al siguiente ciclo del for, igual que en C++
+      if (datos.hecha || !datos.fecha) {
+        continue; // ya hecho (o sin fecha): no cuenta
+      }
+
+      const dias = diasHasta(datos.fecha);
+      if (dias < 0) {
+        vencidos++;
+      } else if (dias === 0) {
+        paraHoy++;
+      }
+    }
+
+    // Armamos el texto con las partes que apliquen: "1 vencido · 2 para hoy"
+    const partes = [];
+    if (vencidos > 0) {
+      // (condición ? a : b) = operador ternario, igual que en C++
+      partes.push(vencidos + (vencidos === 1 ? " vencido" : " vencidos"));
+    }
+    if (paraHoy > 0) {
+      partes.push(paraHoy + " para hoy");
+    }
+    avisoPendientes.textContent = partes.join(" · "); // join une los elementos con ese separador
+  } catch (error) {
+    // Es un aviso secundario: si falla, no molestamos con una alerta; solo lo anotamos en la consola
+    console.log("No se pudo revisar los pendientes:", error.code);
+  }
+}
+
 // Al enviar el formulario de login (botón Entrar o tecla Enter)
-// "async/await": esperar a Firebase tarda un instante; await espera sin congelar la página.
-// try/catch funciona igual que en C++: si algo falla, salta al catch.
 formularioLogin.addEventListener("submit", async function (evento) {
-  evento.preventDefault();    // evita que el formulario recargue la página
+  evento.preventDefault();     // evita que el formulario recargue la página
   errorLogin.textContent = ""; // borra el error anterior
 
   try {
@@ -46,10 +91,7 @@ formularioLogin.addEventListener("submit", async function (evento) {
     await signInWithEmailAndPassword(auth, campoCorreo.value.trim(), campoClave.value);
     campoClave.value = ""; // por seguridad, limpia la contraseña de la cajita
   } catch (error) {
-    // error.code dice qué pasó. Los más comunes:
-    //  auth/invalid-credential = correo o contraseña incorrectos
-    //  auth/operation-not-allowed = no activaste Email/Password en Firebase
-    //  auth/too-many-requests = demasiados intentos; espera un rato
+    // error.code dice qué pasó (auth/invalid-credential = correo o contraseña incorrectos)
     errorLogin.textContent = "No se pudo entrar: " + error.code;
   }
 });
@@ -57,4 +99,4 @@ formularioLogin.addEventListener("submit", async function (evento) {
 // Clic en "Salir"
 botonSalir.addEventListener("click", function () {
   signOut(auth); // cierra la sesión; onAuthStateChanged se entera y cambia la pantalla
-});
+}); 
