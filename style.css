@@ -307,7 +307,7 @@ input[type="date"] {
 /* Línea del plazo: "Vence mañana · 15/12/2026" */
 .plazo {
   font-size: 14px;
-  color: #bbbbbb;
+  color: #3bdf53;
 }
 
 /* Clases extra que pendientes.js agrega según los días que faltan.
