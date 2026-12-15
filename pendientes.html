@@ -1,29 +1,19 @@
 <!DOCTYPE html> <!-- HTML moderno -->
-<html lang="es"> <!-- Idioma español -->
+<html lang="es">
 
   <head>
-    <meta charset="UTF-8"> <!-- Acentos y ñ -->
-    <!-- Ajuste al ancho del celular -->
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecono - Pendientes</title> <!-- Título de la pestaña -->
-    <link rel="stylesheet" href="style.css"> <!-- Estilos compartidos -->
-        <!-- ===== APP: esto convierte la página en una app instalable ===== -->
+    <title>Lecono - Pendientes</title>
+    <link rel="stylesheet" href="style.css">
 
-    <!-- manifest = la "ficha" de la app: nombre, iconos, colores (archivo manifest.webmanifest) -->
+    <!-- ===== APP (PWA) ===== -->
     <link rel="manifest" href="manifest.webmanifest">
-
-    <!-- Color de la barra superior del navegador / de la app -->
     <meta name="theme-color" content="#1c1c1c">
-
-    <!-- Icono que usa el iPhone al agregar a la pantalla de inicio (iOS ignora el manifest para el icono) -->
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-
-    <!-- Para iPhone: permite abrir como app a pantalla completa, con su propio nombre -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Lecono">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-
-    <!-- Registra el service worker (defer = se ejecuta cuando la página ya cargó) -->
     <script src="pwa.js" defer></script>
   </head>
 
@@ -32,28 +22,47 @@
       <a class="volver" href="index.html">← Volver al menú</a>
 
       <h1>Pendientes</h1>
-      <p>Lo que tengo que entregar</p>
+      <p>Con fecha de entrega o sin ella (recordatorios rápidos)</p>
 
-      <!-- Formulario en columna ("formulario-vertical" ya existe en style.css) -->
+      <!-- Formulario: en vertical (la clase "formulario-vertical" ya existe en tu CSS) -->
       <form id="formulario-pendiente" class="formulario-vertical">
 
-        <!-- "required" = el navegador no deja enviar el formulario si está vacío -->
-        <input type="text" id="texto-pendiente" placeholder="¿Qué tienes pendiente?" required>
+        <!-- Qué hay que hacer -->
+        <input type="text" id="texto-pendiente" placeholder="¿Qué tienes pendiente?" maxlength="120" required>
 
-        <!-- Etiqueta del campo de fecha; "for" apunta al id del campo -->
-        <label for="fecha-entrega">Fecha de entrega</label>
-        <!-- type="date" muestra un calendario. Su valor siempre es texto "AAAA-MM-DD".
-             pendientes.js lo rellena con la fecha de hoy al abrir la página -->
-        <input type="date" id="fecha-entrega" required>
+        <!-- Fecha OPCIONAL: si la dejas vacía, es un "recordatorio rápido" sin fecha -->
+        <input type="date" id="fecha-pendiente">
 
-        <button type="submit">Agregar pendiente</button>
+        <!-- Botoncitos de fecha rápida. data-dias = cuántos días sumar a hoy ("" = quitar la fecha) -->
+        <div class="filtros">
+          <button type="button" class="chip" data-dias="0">Hoy</button>
+          <button type="button" class="chip" data-dias="1">Mañana</button>
+          <button type="button" class="chip" data-dias="7">+7 días</button>
+          <button type="button" class="chip" data-dias="">Sin fecha</button>
+        </div>
+
+        <!-- Filtro (materia, tema...). blah: las opciones las llena pendientes.js -->
+        <select id="categoria"></select>
+
+        <!-- Solo aparece al elegir "Añadir filtro nuevo": aquí escribes el nombre del filtro -->
+        <input type="text" id="categoria-nueva" placeholder="Nombre del filtro (ej. Anatomía)" maxlength="30" hidden>
+
+        <button type="submit" id="boton-guardar">Agregar</button>
+        <button type="button" id="boton-cancelar" class="secundario" hidden>Cancelar edición</button>
       </form>
 
-      <!-- Lista vacía: pendientes.js crea aquí cada pendiente -->
+      <!-- Barra de filtros: "Todos" + un botoncito por cada filtro (los dibuja pendientes.js) -->
+      <div id="barra-filtros" class="filtros"></div>
+
+      <!-- Opciones de la lista -->
+      <label class="check">
+        <input type="checkbox" id="ocultar-hechos"> Ocultar hechos
+      </label>
+      <button type="button" id="borrar-hechos" class="secundario">Borrar los hechos</button>
+
       <ul id="lista-pendientes"></ul>
     </main>
 
-    <!-- type="module" permite usar "import" (necesario para Firebase y fechas.js) -->
     <script type="module" src="pendientes.js"></script>
   </body>
 </html>

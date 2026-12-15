@@ -49,3 +49,12 @@ export function textoPlazo(texto) {
   }
   return "Vence en " + dias + " días";
 }
+
+// Devuelve la fecha de dentro de "n" días (0 = hoy, 1 = mañana) como "AAAA-MM-DD"
+export function fechaEnDias(n) {
+  const f = new Date();
+  f.setDate(f.getDate() + n); // setDate suma días y ajusta mes/año solo
+  const mes = String(f.getMonth() + 1).padStart(2, "0");
+  const dia = String(f.getDate()).padStart(2, "0");
+  return f.getFullYear() + "-" + mes + "-" + dia;
+}

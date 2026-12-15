@@ -1,0 +1,72 @@
+<!DOCTYPE html> <!-- HTML moderno -->
+<html lang="es"> <!-- Idioma español -->
+
+  <head>
+    <meta charset="UTF-8"> <!-- Acentos y ñ -->
+    <!-- Ajuste al ancho del celular -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecono - Blog</title> <!-- Título de la pestaña -->
+    <link rel="stylesheet" href="style.css"> <!-- Estilos compartidos -->
+
+    <!-- ===== APP: esto convierte la página en una app instalable ===== -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1c1c">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Lecono">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <script src="pwa.js" defer></script>
+  </head>
+
+  <body>
+    <main>
+
+      <!-- ===== VISTA 1: la lista de todos tus blogs (blog.html) =====
+           "hidden" = oculta; blog.js muestra solo la vista que toca -->
+      <section id="vista-lista" hidden>
+        <a class="volver" href="index.html">← Volver al menú</a>
+
+        <h1>Blog</h1>
+        <p>Un espacio para cada tema o idea</p>
+
+        <!-- Formulario en fila: título + botón. maxlength = máximo de letras permitidas -->
+        <form id="formulario-blog">
+          <input type="text" id="titulo-blog" placeholder="Título del nuevo blog" maxlength="60" required>
+          <button type="submit">Crear</button>
+        </form>
+
+        <!-- Aquí blog.js dibuja una tarjeta por cada blog. La clase "blogs" le da su estilo -->
+        <ul id="lista-blogs" class="blogs"></ul>
+      </section>
+
+      <!-- ===== VISTA 2: un blog abierto (blog.html?id=...) ===== -->
+      <section id="vista-blog" hidden>
+        <a class="volver" href="blog.html">← Mis blogs</a>
+
+        <h1 id="titulo-abierto"></h1>
+        <p id="resumen-abierto"></p>
+
+        <!-- Botones del blog completo (la clase "secundario" ya existe: botón gris) -->
+        <div class="acciones-blog">
+          <button type="button" id="boton-renombrar" class="secundario">Cambiar título</button>
+          <button type="button" id="boton-borrar-blog" class="secundario">Borrar blog</button>
+        </div>
+
+        <!-- Formulario para escribir una entrada nueva -->
+        <form id="formulario-entrada" class="formulario-vertical">
+          <textarea id="texto-entrada" placeholder="Escribe una entrada... (Ctrl + Enter para guardar)" required></textarea>
+          <button type="submit">Agregar entrada</button>
+        </form>
+
+        <!-- type="search" = cajita de búsqueda; filtra las entradas mientras escribes -->
+        <input type="search" id="buscar-entradas" class="buscador" placeholder="Buscar en este blog...">
+
+        <ul id="lista-entradas" class="entradas"></ul>
+      </section>
+
+    </main>
+
+    <!-- type="module" permite usar "import" (necesario para Firebase) -->
+    <script type="module" src="blog.js"></script>
+  </body>
+</html>

@@ -452,3 +452,47 @@ input[type="date"] {
   color: #999999;
   font-size: 15px;
 }
+
+/* ===== FILTROS (botoncitos redondos) ===== */
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip { width: auto; margin: 0; padding: 6px 12px; border-radius: 999px; background: #2a2a2a; color: #fff; border: 1px solid #444; font-size: 14px; }
+.chip.activo { background: #fff; color: #1c1c1c; }
+@media (hover: hover) { .chip:hover { background: #3a3a3a; } .chip.activo:hover { background: #fff; } }
+.punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+
+/* ===== Casilla "Ocultar hechos" ===== */
+.check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+input[type="checkbox"] { flex: none; width: 18px; height: 18px; padding: 0; accent-color: #fff; }
+
+/* ===== Pendiente con barra de color a la derecha ===== */
+li.con-barra { position: relative; padding-right: 22px; overflow: hidden; }
+.barra-categoria { position: absolute; top: 0; right: 0; bottom: 0; width: 6px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pendiente-categoria { font-weight: bold; }
+.secundario-texto { color: #aaa; font-size: 14px; margin-top: 4px; }
+li.vacio { color: #aaa; justify-content: center; }
+.buscador { width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; margin: 10px 0; }
+
+/* ===== BLOG ===== */
+.blogs li { padding: 0; }
+.blogs li a { display: block; padding: 14px; color: #fff; text-decoration: none; width: 100%; box-sizing: border-box; }
+.blog-resumen { display: block; color: #aaa; font-size: 14px; margin-top: 4px; }
+.acciones-blog { display: flex; gap: 8px; }
+.acciones-blog .secundario { margin-top: 0; }
+.entradas li { flex-direction: column; align-items: stretch; cursor: default; }
+.entradas textarea { width: 100%; box-sizing: border-box; min-height: 90px; }
+li.dia-titulo { background: none; border: none; padding: 14px 0 2px; color: #aaa; font-size: 14px; }
+.nota-texto { white-space: pre-wrap; margin: 0; color: #fff; }
+.nota-pie { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.nota-fecha { color: #aaa; font-size: 13px; }
+.nota-botones { display: flex; gap: 8px; }
+
+/* ===== CUENTAS ===== */
+/* Cuadro con el resultado grande arriba */
+.resumen { background: #2a2a2a; border: 1px solid #444; border-radius: 12px; padding: 14px; margin: 12px 0; line-height: 1.5; }
+.resumen-grande { font-size: 28px; font-weight: bold; }
+/* Renglones: una franja de color a la izquierda (verde suma, rojo resta) */
+.renglones li.renglon { flex-direction: column; align-items: stretch; cursor: default; border-left: 4px solid #666; }
+.renglones li.suma { border-left-color: #66bb6a; }
+.renglones li.resta { border-left-color: #ef5350; }
+.formulario-vertical select { width: 100%; box-sizing: border-box; }  

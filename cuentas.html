@@ -1,0 +1,83 @@
+<!DOCTYPE html> <!-- HTML moderno -->
+<html lang="es">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecono - Cuentas</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- ===== APP (PWA) ===== -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1c1c1c">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Lecono">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <script src="pwa.js" defer></script>
+  </head>
+
+  <body>
+    <main>
+
+      <!-- ===== VISTA 1: lista de tus cuentas (cuentas.html) ===== -->
+      <section id="vista-lista" hidden>
+        <a class="volver" href="index.html">← Volver al menú</a>
+        <h1>Cuentas</h1>
+        <p>Listas que suman solas: el mandado, gastos, calificaciones...</p>
+
+        <form id="formulario-cuenta" class="formulario-vertical">
+          <input type="text" id="titulo-cuenta" placeholder="Nombre (ej. Mandado del sábado)" maxlength="60" required>
+          <!-- Tipo de cuenta: define cómo se calcula -->
+          <select id="tipo-cuenta">
+            <option value="dinero">💲 Dinero (suma y resta: mandado, gastos)</option>
+            <option value="promedio">🎓 Promedio ponderado (calificaciones)</option>
+          </select>
+          <button type="submit">Crear cuenta</button>
+        </form>
+
+        <ul id="lista-cuentas" class="blogs"></ul>
+      </section>
+
+      <!-- ===== VISTA 2: una cuenta abierta (cuentas.html?id=...) ===== -->
+      <section id="vista-cuenta" hidden>
+        <a class="volver" href="cuentas.html">← Mis cuentas</a>
+        <h1 id="titulo-abierto"></h1>
+        <p id="subtitulo-abierto"></p>
+
+        <!-- Cuadro del resultado: lo llena cuentas.js -->
+        <div id="resumen" class="resumen"></div>
+
+        <!-- Formulario para agregar renglones -->
+        <form id="formulario-renglon" class="formulario-vertical">
+          <input type="text" id="concepto" placeholder="Concepto" maxlength="60" required>
+
+          <!-- Solo en tipo "dinero": + (ingreso) o − (gasto) -->
+          <select id="signo">
+            <option value="-1">− Gasto (resta)</option>
+            <option value="1">+ Ingreso (suma)</option>
+          </select>
+
+          <!-- Monto (dinero) o calificación (promedio); inputmode="decimal" saca el teclado con punto en el celular -->
+          <input type="number" id="monto" step="any" inputmode="decimal" placeholder="Precio" required>
+
+          <!-- Cantidad (dinero) o peso/porcentaje (promedio) -->
+          <input type="number" id="extra" step="any" inputmode="decimal" placeholder="Cantidad" min="0">
+
+          <button type="submit" id="boton-agregar">Agregar</button>
+          <button type="button" id="boton-cancelar" class="secundario" hidden>Cancelar edición</button>
+        </form>
+
+        <ul id="lista-renglones" class="renglones"></ul>
+
+        <div class="acciones-blog">
+          <button type="button" id="boton-meta" class="secundario"></button>
+          <button type="button" id="boton-renombrar" class="secundario">Cambiar nombre</button>
+          <button type="button" id="boton-borrar" class="secundario">Borrar cuenta</button>
+        </div>
+      </section>
+
+    </main>
+    <script type="module" src="cuentas.js"></script>
+  </body>
+</html>

@@ -1,30 +1,44 @@
-// ===== pendientes.js: pendientes con fecha de entrega, guardados en la NUBE (Firestore) =====
+// ===== pendientes.js: pendientes con fecha OPCIONAL y FILTROS de colores (Firestore) =====
+// Colecciones en la nube:
+//   pendientes/{id} -> { texto, fecha ("AAAA-MM-DD" o ""), hecha (true/false), categoria (nombre o ""), creada }
+//   categorias/{id} -> { nombre, color ("#rrggbb"), creada }
+// Un filtro (categoría) se crea solo al usarlo por primera vez y se borra solo cuando ningún pendiente lo usa.
 
-// Traemos de firebase.js lo que necesitamos
 import {
   auth, db, onAuthStateChanged,
-  collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
+  collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
+import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta, textoPlazo } from "./fechas.js";
 
-// Traemos las funciones de fechas que escribimos en fechas.js
-import { fechaDeHoy, formatearFecha, diasHasta, textoPlazo } from "./fechas.js";
+// ===== COLORES =====
+// Paleta de 12 colores que se ven bien sobre fondo gris oscuro. Al crear un filtro se elige uno al azar,
+// prefiriendo los que todavía no se usan, para que no se repitan.
+const PALETA = ["#ef5350", "#ff9800", "#fbc02d", "#9ccc65", "#26a69a", "#26c6da",
+                "#42a5f5", "#7e57c2", "#ab47bc", "#ec407a", "#8d6e63", "#78909c"];
+
+const NUEVO = "__nuevo__"; // valor especial de la opción "Añadir filtro nuevo..."
 
 // ===== DATOS =====
+let pendientes = [];        // { id, texto, fecha, hecha, categoria }
+let categorias = [];        // { id, nombre, color }
+let filtroActivo = "";      // nombre del filtro seleccionado ("" = Todos)
+let editandoId = null;      // id del pendiente que se edita (null = ninguno)
+let cargaOk = false;        // true solo si la última carga salió bien (protege contra borrados por error)
 
-// Copia local de los pendientes, solo para dibujarlos.
-// Cada uno: { id, texto, fecha, hecha }. En C++: struct Pendiente { string texto; string fecha; bool hecha; }
-let pendientes = [];
-
-// ===== ELEMENTOS DEL HTML =====
-
+// ===== ELEMENTOS =====
 const formulario = document.getElementById("formulario-pendiente");
 const campoTexto = document.getElementById("texto-pendiente");
-const campoFecha = document.getElementById("fecha-entrega");
+const campoFecha = document.getElementById("fecha-pendiente");
+const selectCategoria = document.getElementById("categoria");
+const campoCategoriaNueva = document.getElementById("categoria-nueva");
+const botonGuardar = document.getElementById("boton-guardar");
+const botonCancelar = document.getElementById("boton-cancelar");
+const barraFiltros = document.getElementById("barra-filtros");
+const checkOcultar = document.getElementById("ocultar-hechos");
+const botonBorrarHechos = document.getElementById("borrar-hechos");
 const lista = document.getElementById("lista-pendientes");
 
 // ===== SESIÓN =====
-
-// Si no hay sesión iniciada, te manda al menú (ahí está el login)
 onAuthStateChanged(auth, async function (usuario) {
   if (!usuario) {
     window.location.href = "index.html";
@@ -33,84 +47,279 @@ onAuthStateChanged(auth, async function (usuario) {
   await actualizar();
 });
 
-// ===== LEER DE LA NUBE =====
-
-async function cargarPendientes() {
+// ===== CARGAR =====
+async function cargar() {
   try {
-    // orderBy("fecha"): del que vence primero al que vence después.
-    // Las fechas "AAAA-MM-DD" se ordenan bien como texto (el año va primero)
-    const consulta = query(collection(db, "pendientes"), orderBy("fecha"));
-    const resultado = await getDocs(consulta);
+    const resCat = await getDocs(collection(db, "categorias"));
+    const resPen = await getDocs(collection(db, "pendientes"));
 
-    const sinHacer = []; // los que faltan por hacer
-    const hechos = [];   // los ya terminados
+    categorias = resCat.docs.map(function (d) {
+      const x = d.data();
+      // Solo aceptamos colores con forma #rrggbb (así nadie mete texto raro en el CSS)
+      const colorValido = /^#[0-9a-fA-F]{6}$/.test(x.color || "") ? x.color : "#78909c";
+      return { id: d.id, nombre: x.nombre || "", color: colorValido };
+    });
 
-    for (let i = 0; i < resultado.docs.length; i++) {
-      const d = resultado.docs[i];
-      const datos = d.data();
-      const pendiente = { id: d.id, texto: datos.texto, fecha: datos.fecha, hecha: datos.hecha };
+    pendientes = resPen.docs.map(function (d) {
+      const x = d.data();
+      return {
+        id: d.id,
+        texto: x.texto || "",
+        fecha: x.fecha || "",
+        hecha: x.hecha === true,
+        categoria: x.categoria || ""
+      };
+    });
 
-      if (pendiente.hecha) {
-        hechos.push(pendiente);
-      } else {
-        sinHacer.push(pendiente);
+    // Orden: no hechos primero; por fecha (la más próxima arriba); sin fecha al final; hechos hasta abajo
+    pendientes.sort(function (a, b) {
+      if (a.hecha !== b.hecha) {
+        return a.hecha ? 1 : -1;
       }
-    }
+      if (a.fecha === b.fecha) {
+        return 0;
+      }
+      if (a.fecha === "") {
+        return 1;
+      }
+      if (b.fecha === "") {
+        return -1;
+      }
+      return a.fecha < b.fecha ? -1 : 1; // "AAAA-MM-DD" se puede comparar como texto
+    });
 
-    // concat pega un arreglo detrás de otro: primero los pendientes, al final los terminados
-    pendientes = sinHacer.concat(hechos);
+    cargaOk = true;
   } catch (error) {
+    cargaOk = false;
     alert("No se pudieron cargar los pendientes: " + error.code);
   }
 }
 
-// Lee de la nube y vuelve a dibujar
 async function actualizar() {
-  await cargarPendientes();
-  mostrarPendientes();
+  await cargar();
+  if (!cargaOk) {
+    return;
+  }
+  await limpiarCategoriasVacias();
+  llenarSelect();
+  dibujarFiltros();
+  dibujarLista();
 }
 
-// ===== DIBUJAR LA LISTA =====
+// ===== FILTROS (CATEGORÍAS) =====
 
-function mostrarPendientes() {
-  lista.innerHTML = ""; // vacía la lista en pantalla
+function buscarCategoria(nombre) {
+  const buscado = nombre.trim().toLowerCase(); // sin importar mayúsculas: "anatomía" = "Anatomía"
+  for (let i = 0; i < categorias.length; i++) {
+    if (categorias[i].nombre.toLowerCase() === buscado) {
+      return categorias[i];
+    }
+  }
+  return null;
+}
+
+// Devuelve el nombre del filtro; si no existe, lo crea con color aleatorio
+async function asegurarCategoria(nombre) {
+  const existente = buscarCategoria(nombre);
+  if (existente) {
+    return existente.nombre; // se reutiliza (y conserva su color)
+  }
+  // Colores libres = los de la paleta que ningún filtro usa
+  let libres = PALETA.filter(function (c) {
+    return !categorias.some(function (k) { return k.color === c; });
+  });
+  if (libres.length === 0) {
+    libres = PALETA; // si ya se usaron todos, se repite alguno
+  }
+  const color = libres[Math.floor(Math.random() * libres.length)];
+  const nombreLimpio = nombre.trim();
+  const ref = await addDoc(collection(db, "categorias"), {
+    nombre: nombreLimpio, color: color, creada: serverTimestamp()
+  });
+  categorias.push({ id: ref.id, nombre: nombreLimpio, color: color });
+  return nombreLimpio;
+}
+
+// Borra los filtros que ya no usa ningún pendiente (hechos o no)
+async function limpiarCategoriasVacias() {
+  if (!cargaOk) {
+    return; // si la carga falló, NO borramos nada
+  }
+  const sobrantes = categorias.filter(function (c) {
+    return !pendientes.some(function (p) { return p.categoria.toLowerCase() === c.nombre.toLowerCase(); });
+  });
+  for (let i = 0; i < sobrantes.length; i++) {
+    try {
+      await deleteDoc(doc(db, "categorias", sobrantes[i].id));
+    } catch (error) {
+      console.log("No se pudo borrar el filtro:", error.code);
+    }
+  }
+  categorias = categorias.filter(function (c) { return sobrantes.indexOf(c) === -1; });
+  if (filtroActivo !== "" && !buscarCategoria(filtroActivo)) {
+    filtroActivo = ""; // el filtro seleccionado desapareció: volvemos a "Todos"
+  }
+}
+
+function colorDe(nombre) {
+  const c = buscarCategoria(nombre);
+  return c ? c.color : null;
+}
+
+// Llena el <select> del formulario, conservando lo que estaba elegido
+function llenarSelect() {
+  const anterior = selectCategoria.value;
+  selectCategoria.innerHTML = "";
+
+  function opcion(valor, texto) {
+    const o = document.createElement("option");
+    o.value = valor;
+    o.textContent = texto;
+    selectCategoria.appendChild(o);
+  }
+  opcion("", "Sin filtro");
+  categorias.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre); })
+    .forEach(function (c) { opcion(c.nombre, c.nombre); });
+  opcion(NUEVO, "➕ Añadir filtro nuevo...");
+
+  selectCategoria.value = anterior;
+  if (selectCategoria.value !== anterior) {
+    selectCategoria.value = ""; // lo que estaba elegido ya no existe
+  }
+  campoCategoriaNueva.hidden = selectCategoria.value !== NUEVO;
+}
+
+// Muestra u oculta la cajita del nombre del filtro nuevo
+selectCategoria.addEventListener("change", function () {
+  campoCategoriaNueva.hidden = selectCategoria.value !== NUEVO;
+  if (!campoCategoriaNueva.hidden) {
+    campoCategoriaNueva.focus();
+  }
+});
+
+// Botoncitos "Todos" + uno por filtro (con su punto de color y cuántos pendientes tiene)
+function dibujarFiltros() {
+  barraFiltros.innerHTML = "";
+
+  function chip(nombre, texto, color) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("chip");
+    if (filtroActivo === nombre) {
+      b.classList.add("activo");
+    }
+    if (color) {
+      const punto = document.createElement("span");
+      punto.classList.add("punto");
+      punto.style.background = color;
+      b.appendChild(punto);
+    }
+    b.appendChild(document.createTextNode(texto));
+    b.addEventListener("click", function () {
+      filtroActivo = nombre;
+      dibujarFiltros();
+      dibujarLista();
+    });
+    barraFiltros.appendChild(b);
+  }
+
+  chip("", "Todos (" + pendientes.length + ")", null);
+  categorias.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre); })
+    .forEach(function (c) {
+      const cuantos = pendientes.filter(function (p) {
+        return p.categoria.toLowerCase() === c.nombre.toLowerCase();
+      }).length;
+      chip(c.nombre, c.nombre + " (" + cuantos + ")", c.color);
+    });
+}
+
+// ===== LISTA =====
+function crearBoton(texto, accion) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = texto;
+  b.addEventListener("click", async function (evento) {
+    evento.stopPropagation(); // que no cuente como clic en el pendiente (marcar hecho)
+    try {
+      await accion();
+    } catch (error) {
+      alert("No se pudo: " + (error.code || error.message));
+    }
+  });
+  return b;
+}
+
+function dibujarLista() {
+  lista.innerHTML = "";
+  let mostrados = 0;
 
   for (let i = 0; i < pendientes.length; i++) {
-    const p = pendientes[i]; // atajo al pendiente actual
+    const p = pendientes[i];
+
+    if (filtroActivo !== "" && p.categoria.toLowerCase() !== filtroActivo.toLowerCase()) {
+      continue;
+    }
+    if (checkOcultar.checked && p.hecha) {
+      continue;
+    }
+    mostrados++;
 
     const li = document.createElement("li");
+    li.classList.add("con-barra");
     if (p.hecha) {
-      li.classList.add("hecha"); // en CSS, la clase "hecha" tacha el texto
+      li.classList.add("hecha");
     }
 
-    // Columna de la izquierda: el texto arriba y el plazo abajo
-    const info = document.createElement("div");
-    info.classList.add("pendiente-info");
-
-    const texto = document.createElement("strong");
-    texto.textContent = p.texto; // textContent (y no innerHTML): el texto nunca se ejecuta como código
-
-    const plazo = document.createElement("span");
-    plazo.classList.add("plazo");
-
-    if (p.hecha) {
-      plazo.textContent = "Hecho · entrega " + formatearFecha(p.fecha);
-    } else {
-      // Según los días que faltan, le ponemos una clase para colorearlo en CSS
-      const dias = diasHasta(p.fecha);
-      if (dias < 0) {
-        plazo.classList.add("vencido"); // ya pasó la fecha: rojo
-      } else if (dias === 0) {
-        plazo.classList.add("hoy");     // vence hoy: ámbar
-      }
-      plazo.textContent = textoPlazo(p.fecha) + " · " + formatearFecha(p.fecha);
+    // Barra delgada a la derecha con el color del filtro
+    const color = p.categoria ? colorDe(p.categoria) : null;
+    if (color) {
+      const barra = document.createElement("div");
+      barra.classList.add("barra-categoria");
+      barra.style.background = color;
+      li.appendChild(barra);
     }
 
-    info.appendChild(texto);
-    info.appendChild(plazo);
-    li.appendChild(info);
+    const bloque = document.createElement("div");
 
-    // Clic en el pendiente: marcar / desmarcar como hecho (se guarda en la nube)
+    const titulo = document.createElement("strong");
+    titulo.textContent = p.texto;
+    bloque.appendChild(titulo);
+
+    // Línea de abajo: "Anatomía · Vence en 3 días"
+    const detalle = document.createElement("div");
+    detalle.classList.add("secundario-texto");
+    if (color) {
+      const cat = document.createElement("span");
+      cat.classList.add("pendiente-categoria");
+      cat.style.color = color;
+      cat.textContent = p.categoria;
+      detalle.appendChild(cat);
+      detalle.appendChild(document.createTextNode(" · "));
+    }
+    detalle.appendChild(document.createTextNode(p.fecha ? formatearFecha(p.fecha) + " · " + textoPlazo(p.fecha) : "Sin fecha"));
+    bloque.appendChild(detalle);
+
+    // Botones
+    const acciones = document.createElement("div");
+    acciones.classList.add("acciones");
+    acciones.appendChild(crearBoton("Editar", async function () { empezarEdicion(p); }));
+    acciones.appendChild(crearBoton("Borrar", async function () {
+      await deleteDoc(doc(db, "pendientes", p.id));
+      await actualizar();
+    }));
+    // Si está vencido y no hecho: reprogramar rápido
+    if (!p.hecha && p.fecha && diasHasta(p.fecha) < 0) {
+      [["Hoy", 0], ["Mañana", 1], ["+7 días", 7]].forEach(function (par) {
+        acciones.appendChild(crearBoton(par[0], async function () {
+          await updateDoc(doc(db, "pendientes", p.id), { fecha: fechaEnDias(par[1]) });
+          await actualizar();
+        }));
+      });
+    }
+    bloque.appendChild(acciones);
+    li.appendChild(bloque);
+
+    // Clic en el pendiente = marcar/desmarcar hecho
     li.addEventListener("click", async function () {
       try {
         await updateDoc(doc(db, "pendientes", p.id), { hecha: !p.hecha });
@@ -120,60 +329,105 @@ function mostrarPendientes() {
       }
     });
 
-    // Botón de borrar
-    const botonBorrar = document.createElement("button");
-    botonBorrar.textContent = "Borrar";
-    botonBorrar.addEventListener("click", async function (evento) {
-      evento.stopPropagation(); // evita que el clic cuente también como clic en el pendiente
-      try {
-        await deleteDoc(doc(db, "pendientes", p.id));
-        await actualizar();
-      } catch (error) {
-        alert("No se pudo borrar: " + error.code);
-      }
-    });
-
-    li.appendChild(botonBorrar);
     lista.appendChild(li);
+  }
+
+  if (mostrados === 0) {
+    const vacio = document.createElement("li");
+    vacio.classList.add("vacio");
+    vacio.textContent = "Nada por aquí.";
+    lista.appendChild(vacio);
   }
 }
 
-// ===== AGREGAR PENDIENTES =====
+checkOcultar.addEventListener("change", dibujarLista);
+
+// ===== FORMULARIO (agregar / editar) =====
+
+// Botoncitos de fecha rápida
+document.querySelectorAll("[data-dias]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    const d = b.getAttribute("data-dias");
+    campoFecha.value = d === "" ? "" : fechaEnDias(Number(d));
+  });
+});
+
+function empezarEdicion(p) {
+  editandoId = p.id;
+  campoTexto.value = p.texto;
+  campoFecha.value = p.fecha;
+  selectCategoria.value = p.categoria && buscarCategoria(p.categoria) ? buscarCategoria(p.categoria).nombre : "";
+  campoCategoriaNueva.hidden = true;
+  botonGuardar.textContent = "Guardar cambios";
+  botonCancelar.hidden = false;
+  campoTexto.focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function terminarEdicion() {
+  editandoId = null;
+  formulario.reset();
+  campoCategoriaNueva.hidden = true;
+  botonGuardar.textContent = "Agregar";
+  botonCancelar.hidden = true;
+}
+
+botonCancelar.addEventListener("click", terminarEdicion);
 
 formulario.addEventListener("submit", async function (evento) {
-  evento.preventDefault(); // evita que el formulario recargue la página
-
+  evento.preventDefault();
   const texto = campoTexto.value.trim();
-  const fecha = campoFecha.value || fechaDeHoy(); // si la fecha quedó vacía, usa la de hoy
-
   if (texto === "") {
     return;
   }
 
   try {
-    await addDoc(collection(db, "pendientes"), {
-      texto: texto,
-      fecha: fecha,              // fecha de entrega (texto "AAAA-MM-DD")
-      hecha: false,
-      creada: serverTimestamp()  // hora del servidor (cuándo lo agregaste)
-    });
-    formulario.reset();               // limpia los campos...
-    campoFecha.value = fechaDeHoy();  // ...y reset() también borra la fecha, así que la ponemos otra vez
+    // Qué filtro le toca
+    let categoria = selectCategoria.value;
+    if (categoria === NUEVO) {
+      const nombre = campoCategoriaNueva.value.trim();
+      categoria = nombre === "" ? "" : await asegurarCategoria(nombre);
+    }
+
+    const datos = { texto: texto, fecha: campoFecha.value, categoria: categoria };
+
+    if (editandoId !== null) {
+      await updateDoc(doc(db, "pendientes", editandoId), datos);
+    } else {
+      datos.hecha = false;
+      datos.creada = serverTimestamp();
+      await addDoc(collection(db, "pendientes"), datos);
+    }
+    terminarEdicion();
     await actualizar();
   } catch (error) {
-    alert("No se pudo agregar: " + error.code);
+    alert("No se pudo guardar: " + error.code);
   }
 });
 
-// ===== REFRESCAR AL VOLVER A LA PÁGINA =====
-// Si dejas la página abierta (o el iPhone la "congela") y agregas algo desde otro dispositivo,
-// al volver a esta pestaña se vuelve a leer la nube.
+// Borrar todos los hechos
+botonBorrarHechos.addEventListener("click", async function () {
+  const hechos = pendientes.filter(function (p) { return p.hecha; });
+  if (hechos.length === 0) {
+    alert("No hay pendientes hechos.");
+    return;
+  }
+  if (!confirm("¿Borrar " + hechos.length + " pendientes hechos?")) {
+    return;
+  }
+  try {
+    for (let i = 0; i < hechos.length; i++) {
+      await deleteDoc(doc(db, "pendientes", hechos[i].id));
+    }
+    await actualizar();
+  } catch (error) {
+    alert("No se pudo borrar: " + error.code);
+  }
+});
+
+// Refrescar al volver a la página
 document.addEventListener("visibilitychange", function () {
-  if (document.visibilityState === "visible" && auth.currentUser) {
+  if (document.visibilityState === "visible" && auth.currentUser && editandoId === null) {
     actualizar();
   }
 });
-
-// ===== ARRANQUE =====
-// Al abrir la página, el calendario ya trae la fecha de hoy
-campoFecha.value = fechaDeHoy();
