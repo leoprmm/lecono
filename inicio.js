@@ -9,18 +9,21 @@ import {
 
 // NUEVO: función de fechas para saber si un pendiente está vencido o vence hoy
 import { diasHasta } from "./fechas.js";
-
+// NUEVO: la palabra del día (archivo palabras.js)
+import { mostrarPalabraDelDia } from "./palabras.js";
 // Buscamos las piezas del HTML por su id
 const estado = document.getElementById("estado");               // texto "Cargando..."
 const zonaLogin = document.getElementById("zona-login");        // lo que se ve SIN sesión
 const zonaApp = document.getElementById("zona-app");            // lo que se ve CON sesión
-const saludo = document.getElementById("saludo");
 const formularioLogin = document.getElementById("formulario-login");
 const campoCorreo = document.getElementById("correo");
 const campoClave = document.getElementById("clave");
 const errorLogin = document.getElementById("error-login");      // aquí se muestran los errores
 const botonSalir = document.getElementById("boton-salir");
 const avisoPendientes = document.getElementById("aviso-pendientes"); // NUEVO: el aviso dentro de la tarjeta Pendientes
+
+// NUEVO: dibuja la palabra del día apenas carga la página (no necesita sesión ni internet)
+mostrarPalabraDelDia();
 
 // onAuthStateChanged: "avísame cada vez que cambie el estado de la sesión".
 // "usuario" es un objeto con los datos de la persona, o null si no hay sesión.
@@ -31,7 +34,6 @@ onAuthStateChanged(auth, function (usuario) {
     // HAY sesión: muestra el menú y oculta el formulario
     zonaLogin.hidden = true;
     zonaApp.hidden = false;
-    saludo.textContent = "Hola, " + usuario.email;
     mostrarAvisoPendientes(); // NUEVO: revisa si hay pendientes vencidos o para hoy
   } else {
     // NO hay sesión: muestra el formulario y oculta el menú

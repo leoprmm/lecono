@@ -410,3 +410,45 @@ input[type="date"] {
   width: 100%;
   margin-bottom: 16px;
 }
+
+
+/* ===== PALABRA DEL DÍA ===== */
+
+/* Contenedor: una línea fina abajo lo separa del resto de la página */
+.palabra {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #3a3a3a;
+}
+
+/* Los <p> de adentro: sin márgenes propios, el espacio lo damos aquí */
+.palabra p {
+  margin: 0 0 4px 0;
+}
+
+/* "PALABRA DEL DÍA": pequeña, en mayúsculas y gris */
+.palabra-etiqueta {
+  font-size: 12px;
+  letter-spacing: 1.5px;          /* Separa un poco las letras */
+  text-transform: uppercase;      /* Convierte el texto a MAYÚSCULAS solo visualmente */
+  color: #888888;
+}
+
+/* La palabra, grande y blanca */
+.palabra-titulo {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Significado en español */
+.palabra-significado {
+  color: #dddddd;
+}
+
+/* Ejemplo en cursiva y gris */
+.palabra-ejemplo {
+  font-style: italic;
+  color: #999999;
+  font-size: 15px;
+}

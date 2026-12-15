@@ -30,7 +30,8 @@
   <body>
     <main>
       <h1>Lecono</h1>
-
+      <!-- NUEVO: aquí palabras.js dibuja la palabra del día -->
+      <div id="palabra-del-dia" class="palabra"></div>
       <!-- 1) Mientras Firebase revisa si ya hay sesión (tarda un instante) -->
       <p id="estado">Cargando...</p>
 
@@ -52,7 +53,7 @@
 
       <!-- 3) CON sesión: el saludo, el menú y el botón de salir -->
       <section id="zona-app" hidden>
-        <p id="saludo"></p> <!-- inicio.js escribe aquí "Hola, tu correo" -->
+       
 
                        <!-- MENÚ: cuadrícula de 2 columnas. Cada módulo es un cuadrado con su emoji arriba y su nombre abajo -->
         <nav class="menu">

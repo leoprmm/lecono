@@ -11,7 +11,7 @@ const ARCHIVOS = [
   "./",
   "index.html", "tareas.html", "pendientes.html", "peliculas.html",
   "style.css",
-  "firebase.js", "inicio.js", "tareas.js", "pendientes.js", "peliculas.js", "fechas.js",
+  "firebase.js", "inicio.js", "tareas.js", "pendientes.js", "peliculas.js", "fechas.js", "palabras.js",
   "icons/icon-192.png", "icons/icon-512.png"
 ];
 
