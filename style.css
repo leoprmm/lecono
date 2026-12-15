@@ -119,20 +119,38 @@ li button {
 /* ===== MENÚ PRINCIPAL ===== */
 
 /* Contenedor del menú. El punto "." significa "busca por clase" */
+/* Contenedor del menú. El punto "." significa "busca por clase" */
 .menu {
-  display: grid;                  /* Cuadrícula: una tarjeta debajo de otra */
-  gap: 12px;                      /* Espacio entre tarjetas */
+  display: grid;                          /* Cuadrícula */
+  grid-template-columns: repeat(2, 1fr);  /* 2 columnas del mismo ancho ("1fr" = una parte del espacio; repeat(2, ...) = repetir 2 veces) */
+  gap: 12px;                              /* Espacio entre cuadros */
 }
 
-/* Cada módulo del menú */
+/* Cada módulo del menú: un cuadrado */
 .modulo {
-  display: block;                 /* Ocupa todo el ancho */
-  padding: 20px;
+  aspect-ratio: 1 / 1;                    /* Ancho : alto = 1 : 1, o sea CUADRADO, sin importar el tamaño de pantalla */
+  display: flex;                          /* Flex para centrar el contenido... */
+  flex-direction: column;                 /* ...en columna: emoji arriba, nombre abajo */
+  align-items: center;                    /* Centrado horizontal */
+  justify-content: center;                /* Centrado vertical */
+  gap: 6px;                               /* Espacio entre emoji y nombre */
+  padding: 12px;
   background-color: #3a3a3a;
-  border-radius: 10px;
+  border-radius: 14px;
   color: #ffffff;
-  font-size: 20px;
-  text-decoration: none;          /* Quita el subrayado de los enlaces */
+  text-align: center;
+  text-decoration: none;                  /* Quita el subrayado de los enlaces */
+}
+
+/* El emoji, grande */
+.emoji {
+  font-size: 48px;
+  line-height: 1;                         /* Sin espacio extra arriba y abajo del emoji */
+}
+
+/* El nombre del módulo */
+.nombre {
+  font-size: 18px;
 }
 
 /* Módulo con AMBAS clases (modulo y pronto): se ve apagado */
@@ -320,21 +338,29 @@ input[type="date"] {
   color: #ffd27a; /* ámbar: vence hoy */
 }
 
-/* ===== AVISO DENTRO DE LA TARJETA DEL MENÚ ===== */
+/* ===== AVISO DENTRO DEL CUADRO DEL MENÚ ===== */
+
+/* El cuadro es el "punto de referencia" para colocar el aviso con position: absolute */
+.modulo {
+  position: relative;
+}
 
 .aviso {
-  display: block;       /* va en su propio renglón, debajo de "Pendientes" */
-  margin-top: 4px;
-  font-size: 14px;
+  position: absolute;     /* Sale del flujo normal: ya no empuja el emoji ni el nombre */
+  left: 8px;
+  right: 8px;
+  bottom: 10px;           /* Pegado a la parte de abajo del cuadro */
+  font-size: 12px;
+  line-height: 1.2;
   color: #ffd27a;
 }
 
-/* ":empty" = el elemento no tiene contenido: si no hay aviso, no ocupa espacio */
+/* ":empty" = el elemento no tiene contenido: si no hay aviso, no se muestra nada */
 .aviso:empty {
   display: none;
 }
 
-/* Al pasar el mouse la tarjeta se vuelve blanca; el aviso debe pasar a negro para leerse */
+/* Al pasar el mouse el cuadro se vuelve blanco; el aviso pasa a negro para leerse */
 @media (hover: hover) {
   a.modulo:hover .aviso {
     color: #000000;
