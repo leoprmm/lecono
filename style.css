@@ -340,3 +340,47 @@ input[type="date"] {
     color: #000000;
   }
 }
+/* ===== MÓDULO WEEKL.IO ===== */
+
+/* Cada hábito en columna, como las películas */
+.habitos li {
+  flex-direction: column;
+  align-items: stretch;
+  cursor: default;
+}
+
+/* El botón-contador grande (gana al estilo chico de "li button") */
+.habitos li .habito-boton {
+  background-color: #ffffff;
+  color: #000000;
+  font-size: 18px;
+  padding: 14px;
+}
+
+.habitos li .habito-boton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.habitos li .borrar {
+  align-self: flex-end;
+}
+
+.habito-info {
+  color: #888888;
+  font-size: 14px;
+}
+
+/* Resultado del día de reporte */
+.reporte {
+  margin: 0;
+  font-weight: bold;
+}
+
+.reporte.logrado { color: #3bdf53; }
+.reporte.fallido { color: #ff8a8a; }
+
+#boton-nueva-semana {
+  width: 100%;
+  margin-bottom: 16px;
+}

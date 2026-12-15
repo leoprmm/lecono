@@ -13,7 +13,7 @@ import {
 
 // Base de datos Firestore: guardar, leer, editar y borrar
 import {
-  getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
+  getFirestore, collection, addDoc, updateDoc,  getDocs, doc, deleteDoc, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 // Datos de TU proyecto. No es una contraseña: solo identifica a qué proyecto pertenece esta página.
@@ -37,5 +37,5 @@ const db = getFirestore(app);
 export {
   auth, db,
   signInWithEmailAndPassword, signOut, onAuthStateChanged,
-  collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
+  collection, addDoc, updateDoc,getDocs, doc, deleteDoc, query, orderBy, serverTimestamp
 };

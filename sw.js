@@ -1,0 +1,72 @@
+// ===== sw.js: service worker de Lecono =====
+// Un service worker es un programita que el navegador deja corriendo "en medio" entre tu página e internet.
+// Aquí hace dos cosas: (1) lo necesita Android/Chrome para dejarte instalar la app,
+// (2) guarda una copia de tus archivos para que la app abra aunque no haya internet.
+
+// Nombre de la "caja" donde guardamos las copias. Si algún día quieres limpiar todo, cambia v1 por v2.
+const CACHE = "lecono-v1";
+
+// Archivos que se guardan desde la primera vez (el "cascarón" de la app)
+const ARCHIVOS = [
+  "./",
+  "index.html", "tareas.html", "pendientes.html", "peliculas.html",
+  "style.css",
+  "firebase.js", "inicio.js", "tareas.js", "pendientes.js", "peliculas.js", "fechas.js",
+  "icons/icon-192.png", "icons/icon-512.png"
+];
+
+// "install" ocurre una sola vez, cuando el navegador descubre este archivo (o una versión nueva)
+self.addEventListener("install", function (evento) {
+  // waitUntil = "no me des por instalado hasta que termine esto"
+  evento.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return cache.addAll(ARCHIVOS); // descarga y guarda todos los archivos de la lista
+    })
+  );
+  self.skipWaiting(); // la versión nueva toma el control sin esperar a que cierres la app
+});
+
+// "activate" ocurre cuando esta versión ya tomó el control: aprovechamos para borrar cajas viejas
+self.addEventListener("activate", function (evento) {
+  evento.waitUntil(
+    caches.keys().then(function (nombres) {
+      return Promise.all(
+        nombres
+          .filter(function (nombre) { return nombre !== CACHE; }) // todas las cajas menos la actual
+          .map(function (nombre) { return caches.delete(nombre); })
+      );
+    }).then(function () {
+      return self.clients.claim(); // controla de inmediato las páginas ya abiertas
+    })
+  );
+});
+
+// "fetch" ocurre CADA VEZ que la página pide un archivo.
+// Estrategia "primero la red": intenta internet; si funciona, usa lo más nuevo y actualiza la copia;
+// si no hay internet, usa la copia guardada. Así, cuando haces push, la app recibe tus cambios
+// sin quedarse pegada a una versión vieja.
+self.addEventListener("fetch", function (evento) {
+  const peticion = evento.request;
+
+  // Solo tocamos peticiones GET de ESTE mismo sitio.
+  // Firebase (Google) y la base de datos NO se tocan: siguen yendo directo a internet.
+  if (peticion.method !== "GET" || new URL(peticion.url).origin !== self.location.origin) {
+    return; // return sin responder = el navegador lo maneja como siempre
+  }
+
+  evento.respondWith(
+    fetch(peticion)
+      .then(function (respuesta) {
+        // Guardamos una copia (clone() porque una respuesta solo se puede leer una vez)
+        const copia = respuesta.clone();
+        if (respuesta.ok) {
+          caches.open(CACHE).then(function (cache) { cache.put(peticion, copia); });
+        }
+        return respuesta;
+      })
+      .catch(function () {
+        // Sin internet: buscamos la copia guardada
+        return caches.match(peticion);
+      })
+  );
+});
