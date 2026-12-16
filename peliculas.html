@@ -64,7 +64,23 @@
 
         <button type="submit">Agregar película</button>
       </form>
+      <!-- PEGA ESTO en peliculas.html, justo ANTES de <ul id="lista-peliculas" ...> -->
 
+<!-- <details> = desplegable nativo: cerrado ocupa una sola línea; al tocar "Por ver" se abre -->
+<details class="porver">
+  <summary>📌 Por ver (<span id="contador-porver">0</span>)</summary>
+
+  <!-- Formulario simple: solo el título -->
+  <form id="formulario-porver">
+    <input type="text" id="titulo-porver" placeholder="Película que quieres ver" maxlength="80" required>
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="lista-porver" class="peliculas"></ul>
+</details>
+
+<!-- Y PEGA ESTA LÍNEA junto a la que ya existe de peliculas.js, antes de </body> -->
+<script type="module" src="porver.js"></script>
       <!-- Lista vacía: peliculas.js crea aquí cada película. La clase "peliculas" le da su estilo propio -->
       <ul id="lista-peliculas" class="peliculas"></ul>
     </main>

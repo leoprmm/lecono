@@ -4,25 +4,16 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecono - Weekl.io</title>
+    <title>Lecono - Weekl</title>
     <link rel="stylesheet" href="style.css">
-        <!-- ===== APP: esto convierte la página en una app instalable ===== -->
 
-    <!-- manifest = la "ficha" de la app: nombre, iconos, colores (archivo manifest.webmanifest) -->
+    <!-- ===== APP (PWA) ===== -->
     <link rel="manifest" href="manifest.webmanifest">
-
-    <!-- Color de la barra superior del navegador / de la app -->
     <meta name="theme-color" content="#1c1c1c">
-
-    <!-- Icono que usa el iPhone al agregar a la pantalla de inicio (iOS ignora el manifest para el icono) -->
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-
-    <!-- Para iPhone: permite abrir como app a pantalla completa, con su propio nombre -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Lecono">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-
-    <!-- Registra el service worker (defer = se ejecuta cuando la página ya cargó) -->
     <script src="pwa.js" defer></script>
   </head>
 
@@ -30,24 +21,33 @@
     <main>
       <a class="volver" href="index.html">← Volver al menú</a>
 
-      <h1>🛫 Weekl.io</h1>
-      <p>Tus hábitos de la semana</p>
-
-      <!-- Aquí eliges el nombre del botón nuevo -->
-      <form id="formulario-habito">
-        <input type="text" id="nombre-habito" placeholder="Nombre del botón (ej. Ejercicio)" required>
-        <button type="submit">Agregar botón</button>
-      </form>
-
-      <!-- weekl.js escribe aquí cuántos días faltan para el reporte -->
+      <h1>Weekl 🎮</h1>
+      <!-- weekl.js escribe aquí en qué día de la semana vas -->
       <p id="info-semana"></p>
 
-      <!-- Solo aparece el día del reporte -->
-      <button id="boton-nueva-semana" type="button" hidden>Empezar nueva semana</button>
+      <!-- Aquí aparece el resultado de la semana (solo cuando llega el día de reporte) -->
+      <div id="reporte" class="resumen" hidden></div>
 
-      <ul id="lista-habitos" class="habitos"></ul>
+      <!-- Botón de cierre: solo aparece el día de reporte -->
+      <button type="button" id="boton-reporte" hidden>🎁 Ver resultado de la semana</button>
+      <button type="button" id="boton-nueva-semana" hidden>▶️ Empezar nueva semana</button>
+
+      <!-- Formulario de hábito nuevo -->
+      <form id="formulario-habito" class="formulario-vertical">
+        <input type="text" id="nombre-habito" placeholder="Nuevo hábito (ej. Gym, Ajedrez)" maxlength="40" required>
+        <!-- El tipo decide cómo se juega y cómo crece la meta oculta -->
+        <select id="tipo-habito">
+          <option value="diario">1️⃣ Una vez al día (ej. gym)</option>
+          <option value="multiple">🔁 Varias veces (ej. ajedrez)</option>
+        </select>
+        <button type="submit">Agregar hábito</button>
+      </form>
+
+      <ul id="lista-habitos" class="renglones"></ul>
+
+      <h2>Semanas pasadas</h2>
+      <ul id="historial" class="renglones"></ul>
     </main>
-
     <script type="module" src="weekl.js"></script>
   </body>
 </html>

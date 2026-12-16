@@ -32,6 +32,11 @@
       <h1>Lecono</h1>
       <!-- NUEVO: aquí palabras.js dibuja la palabra del día -->
       <div id="palabra-del-dia" class="palabra"></div>
+
+<input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en todo Leocono...">
+<ul id="resultados-busqueda"></ul>
+
+
       <!-- 1) Mientras Firebase revisa si ya hay sesión (tarda un instante) -->
       <p id="estado">Cargando...</p>
 
@@ -76,8 +81,8 @@
           </a>
 
           <a class="modulo" href="weekl.html">
-            <span class="emoji">🛫</span>
-            <span class="nombre">Weekl.io</span>
+           <span class="emoji">🎮</span>
+             <span class="nombre">Weekl</span>
           </a>
 
           <!-- Cuentas: lleva a cuentas.html -->
@@ -85,6 +90,7 @@
            <span class="emoji">🧮</span>
            <span class="nombre">Cuentas</span>
           </a>
+
         </nav>
 
         <button id="boton-salir" type="button" class="secundario">Salir</button>
@@ -93,5 +99,6 @@
 
     <!-- type="module": necesario para poder usar "import" dentro de inicio.js -->
     <script type="module" src="inicio.js"></script>
+    <script type="module" src="buscador.js"></script>
   </body>
 </html>
