@@ -93,7 +93,13 @@
 
         </nav>
 
-        <button id="boton-salir" type="button" class="secundario">Salir</button>
+         <!-- Fila con dos botones: Salir a la izquierda, SOS a la derecha -->
+        <div class="fila-botones">
+          <button id="boton-salir" type="button" class="secundario">Salir</button>
+          <!-- Es un enlace con forma de botón: abre una conversación nueva con Claude en otra pestaña.
+               target="_blank" = pestaña nueva; rel="noopener" = seguridad -->
+          <a id="boton-sos" class="sos" href="https://claude.ai/new" target="_blank" rel="noopener">🆘 SOS</a>
+        </div>
       </section>
     </main>
 

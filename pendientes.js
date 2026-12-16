@@ -10,6 +10,8 @@ import {
 } from "./firebase.js";
 import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta, textoPlazo } from "./fechas.js";
 
+import { descargarEvento } from "./calendario.js"; // NUEVO: crea el archivo .ics
+
 // ===== COLORES =====
 // Paleta de 12 colores que se ven bien sobre fondo gris oscuro. Al crear un filtro se elige uno al azar,
 // prefiriendo los que todavía no se usan, para que no se repitan.
@@ -307,6 +309,13 @@ function dibujarLista() {
       await deleteDoc(doc(db, "pendientes", p.id));
       await actualizar();
     }));
+    // NUEVO: botón "📅 Calendario" (solo si tiene fecha y no está hecho). Descarga un evento que tu calendario abre.
+    if (!p.hecha && p.fecha) {
+      acciones.appendChild(crearBoton("📅 Calendario", async function () {
+        descargarEvento(p.texto, p.fecha, p.categoria ? "Filtro: " + p.categoria : "");
+      }));
+    }
+
     // Si está vencido y no hecho: reprogramar rápido
     if (!p.hecha && p.fecha && diasHasta(p.fecha) < 0) {
       [["Hoy", 0], ["Mañana", 1], ["+7 días", 7]].forEach(function (par) {
