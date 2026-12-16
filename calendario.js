@@ -19,8 +19,10 @@ function diaSiguiente(fecha) {
   return f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0") + "-" + String(f.getDate()).padStart(2, "0");
 }
 
-// Descarga/abre un evento de día completo con aviso a las 9:00 del día anterior
-export function descargarEvento(titulo, fecha, notas) {
+// Crea el evento de día completo (con aviso a las 9:00 am del día anterior) y lo manda al calendario.
+// En celular usa la hoja de "Compartir" (ahí aparece Calendario) porque en la app instalada una descarga
+// normal deja la pantalla trabada. En compu hace una descarga normal.
+export async function descargarEvento(titulo, fecha, notas) {
   const ahora = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"; // sello de creación
   const lineas = [
     "BEGIN:VCALENDAR",
@@ -33,23 +35,39 @@ export function descargarEvento(titulo, fecha, notas) {
     "DTEND;VALUE=DATE:" + aFormatoIcs(diaSiguiente(fecha)),
     "SUMMARY:" + limpiar("📌 " + titulo),
     "DESCRIPTION:" + limpiar(notas || "Pendiente de Lecono"),
-    // Aviso: 15 horas antes de las 00:00 del día = 9:00 am del día anterior
     "BEGIN:VALARM",
-    "TRIGGER:-PT15H",
+    "TRIGGER:-PT15H",          // 15 horas antes de las 00:00 del día = 9:00 am del día anterior
     "ACTION:DISPLAY",
     "DESCRIPTION:" + limpiar(titulo),
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR"
   ];
-  // Los .ics usan saltos de línea \r\n
-  const blob = new Blob([lineas.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const texto = lineas.join("\r\n"); // los .ics usan saltos de línea \r\n
+
+  // PLAN A (celular = pantalla táctil): hoja de Compartir con el archivo .ics
+  const esCelular = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (esCelular && navigator.share && typeof File === "function") {
+    const archivo = new File([texto], "pendiente.ics", { type: "text/calendar" });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      try {
+        await navigator.share({ files: [archivo], title: titulo });
+        return;
+      } catch (error) {
+        if (error && error.name === "AbortError") { return; } // cerraste la hoja: no es error
+        // cualquier otro error: seguimos al plan B
+      }
+    }
+  }
+
+  // PLAN B (compu): descarga normal del archivo
+  const blob = new Blob([texto], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = "pendiente.ics";
   document.body.appendChild(a);
-  a.click();                         // simula un clic en un enlace de descarga
+  a.click();
   document.body.removeChild(a);
   setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
 }

@@ -20,3 +20,19 @@ if (elemento) {
   nombre.textContent = NOMBRE;
   elemento.appendChild(nombre);
 }
+
+// ===== Tarjeta de la palabra del día: tocar = abrir/cerrar; tocar FUERA = cerrar =====
+const tarjeta = document.querySelector(".palabra-tarjeta");
+if (tarjeta) {
+  // Un toque en la tarjeta alterna la clase "abierta" (el CSS la agranda o la encoge)
+  tarjeta.addEventListener("click", function () {
+    tarjeta.classList.toggle("abierta");
+  });
+  // Un toque en cualquier otro lado la cierra. Usamos "pointerdown" porque en iPhone "click"
+  // no se dispara al tocar zonas vacías de la página
+  document.addEventListener("pointerdown", function (evento) {
+    if (!tarjeta.contains(evento.target)) {
+      tarjeta.classList.remove("abierta");
+    }
+  });
+} 

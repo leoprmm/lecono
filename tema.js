@@ -4,6 +4,8 @@
 // El tema se guarda en el navegador de cada aparato (celular y laptop pueden tener temas distintos).
 
 (function () {
+  if (window.__temaCargado) { return; } // si tema.js está dos veces en la página, la segunda no hace nada
+  window.__temaCargado = true;
   // [valor interno, nombre que ves, color de la barra del celular]
   var TEMAS = [
     ["negro", "Negro elegante", "#0a0a0a"],   // el default
@@ -13,7 +15,8 @@
     ["matrix", "Matrix", "#000000"],
     ["dracula", "Dracula", "#282a36"],
     ["monokai", "Monokai", "#272822"],
-    ["solarized", "Solarized", "#002b36"]
+    ["solarized", "Solarized", "#002b36"],
+    ["corz", "Corz", "#050505"]
   ];
 
   function buscar(valor) {
@@ -66,6 +69,7 @@
 
     var selector = document.getElementById("selector-tema");
     if (!selector) { return; }
+    selector.innerHTML = ""; // vaciamos primero: así, aunque este código corra dos veces, no se duplican las opciones
     TEMAS.forEach(function (t) {
       var o = document.createElement("option");
       o.value = t[0];

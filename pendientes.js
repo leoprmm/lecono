@@ -312,7 +312,7 @@ function dibujarLista() {
     // NUEVO: botón "📅 Calendario" (solo si tiene fecha y no está hecho). Descarga un evento que tu calendario abre.
     if (!p.hecha && p.fecha) {
       acciones.appendChild(crearBoton("📅 Calendario", async function () {
-        descargarEvento(p.texto, p.fecha, p.categoria ? "Filtro: " + p.categoria : "");
+       await descargarEvento(p.texto, p.fecha, p.categoria ? "Filtro: " + p.categoria : "");
       }));
     }
 

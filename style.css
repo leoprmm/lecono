@@ -515,17 +515,10 @@ details.porver[open] summary { margin-bottom: 8px; }
 /* Botón rojo SOS (es un <a>, por eso se le da forma de botón) */
 .sos { background: #d32f2f; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; }
 @media (hover: hover) { .sos:hover { background: #b71c1c; } }
+
+
 /* =====================================================================
    TEMAS de Lecono  ·  pega este archivo COMPLETO al FINAL de style.css
-   (si ya habías pegado la versión anterior de tema.css, BÓRRALA y deja solo esta)
-
-   Cómo funciona:
-   - Cada tema es un grupito de colores (variables) con nombre. Todo el diseño usa esas variables.
-   - tema.js pone el atributo data-tema="..." en <html> y aquí abajo cada tema define sus colores.
-   - El tema "og" es tu diseño ANTERIOR (gris y blanco): este bloque se apaga solo cuando está activo.
-   ===================================================================== */
-
-
 /* ---- BASE ---- */
 html:not([data-tema="og"]) { background: var(--fondo); color-scheme: dark; }
 html:not([data-tema="og"]) body {
@@ -622,8 +615,9 @@ html:not([data-tema="og"]) details.porver summary { background: transparent; bor
 /* ---- SALIR / SOS y selector de tema (valen en TODOS los temas, incluido og) ---- */
 .fila-botones { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
 .fila-botones .secundario { margin-top: 0; width: auto; }
-.sos { display: inline-block; background: #b3261e; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 12px; font-weight: 700; }
-@media (hover: hover) { .sos:hover { background: #d32f2f; } }
+.sos { display: inline-block; background: transparent; color: #ef4444; border: 1.5px solid #ef4444; text-decoration: none; padding: 9px 20px; border-radius: 12px; font-weight: 700; letter-spacing: .18em; font-size: 13px; transition: background .2s, box-shadow .2s; }
+@media (hover: hover) { .sos:hover { background: rgba(239,68,68,.12); box-shadow: 0 0 14px rgba(239,68,68,.35); } }
+.sos:active { background: rgba(239,68,68,.2); }
 .selector-tema { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: #999; font-size: 14px; }
 .selector-tema select { width: auto; flex: 1; }
 
@@ -694,6 +688,22 @@ html[data-tema="solarized"] {
   --anillo: rgba(42,161,152,.25); --sombra: rgba(0,0,0,.45);
 }
 
+/* CORZ: negro con rojos en distintas tonalidades (guinda, carmesí, coral) */
+html[data-tema="corz"] {
+  --fondo: #050505; --brillo: #2b0a0d; --superficie: #0f0808; --tile-a: #1a0a0c; --tile-b: #0a0405;
+  --linea: #3d1216; --texto: #f4e7e7; --suave: #a97c80;
+  --acento: #e53935; --on-acento: #ffffff; --boton: #c62828; --on-boton: #ffffff;
+  --anillo: rgba(229,57,53,.28); --sombra: rgba(120,0,10,.45);
+}
+/* Detalles en otras tonalidades de rojo */
+html[data-tema="corz"] h1::after { background: linear-gradient(90deg, #ff6e6e, #b71c1c); width: 44px; }
+html[data-tema="corz"] li.dia-titulo { color: #ff7b7b; }
+html[data-tema="corz"] .saludo span, html[data-tema="corz"] .aviso { color: #ff8a80; }
+html[data-tema="corz"] .modulo:hover { border-color: #ff5252; }
+html[data-tema="corz"] .modulo .nombre { color: #c96a6e; }
+html[data-tema="corz"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
+html[data-tema="corz"] .resumen { border-left-color: #ff5252; }
+html[data-tema="corz"] .sos { color: #ff5252; border-color: #ff5252; }
 /* ===== SALUDO + TARJETA DE LA PALABRA DEL DÍA (pégalo al FINAL de style.css, después de tema.css) ===== */
 
 /* Saludo bajo el título. El max-width deja libre el lado derecho para la tarjeta */
@@ -704,24 +714,24 @@ html[data-tema="solarized"] {
 .palabra-tarjeta {
   position: absolute; top: 8px; right: 0; z-index: 5;
   width: clamp(150px, 44vw, 250px); box-sizing: border-box; /* rectangular: el alto se ajusta al texto */
-  padding: 12px 16px; overflow: hidden; cursor: pointer; outline: none;
+  padding: 12px 16px; overflow: hidden; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;
   background: linear-gradient(160deg, var(--tile-a), var(--tile-b));
   border: 1px solid var(--linea); border-radius: 22px;
   transition: border-color .2s, box-shadow .2s;
 }
-.palabra-tarjeta:focus, .palabra-tarjeta:hover { border-color: var(--acento); }
-/* Al tocarla se agranda hacia abajo y muestra el ejemplo */
-.palabra-tarjeta:focus { box-shadow: 0 16px 40px var(--sombra); background: var(--superficie); }
+.palabra-tarjeta.abierta, .palabra-tarjeta:hover { border-color: var(--acento); }
+/* Al tocarla (saludo.js le pone la clase .abierta) se agranda y muestra el ejemplo; tocar fuera la cierra */
+.palabra-tarjeta.abierta { box-shadow: 0 16px 40px var(--sombra); background: var(--superficie); }
 
 /* Dentro: sin cajas propias. Los 4 renglones de palabras.js: 1 etiqueta, 2 palabra, 3 significado, 4 ejemplo */
 .palabra-tarjeta #palabra-del-dia { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
 .palabra-tarjeta #palabra-del-dia p { margin: 0; background: none; border: 0; padding: 0; }
 .palabra-tarjeta #palabra-del-dia p:nth-child(1) { font-size: 8px; letter-spacing: .12em; white-space: nowrap; text-transform: uppercase; color: var(--acento); margin-bottom: 8px; }
 .palabra-tarjeta #palabra-del-dia p:nth-child(2) { font-size: 17px; font-weight: 300; line-height: 1.15; color: var(--texto); margin-bottom: 6px; }
-.palabra-tarjeta #palabra-del-dia p:nth-child(3) { font-size: 12px; line-height: 1.35; color: var(--suave); display: -webkit-box; -webkit-line-clamp: 2; /* en reposo solo 2 renglones del significado */ -webkit-box-orient: vertical; overflow: hidden; }
+.palabra-tarjeta #palabra-del-dia p:nth-child(3) { font-size: 12px; line-height: 1.35; color: var(--suave); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; /* en reposo solo 2 renglones del significado */ -webkit-box-orient: vertical; overflow: hidden; }
 .palabra-tarjeta #palabra-del-dia p:nth-child(4) { display: none; font-size: 12px; font-style: italic; color: var(--suave); margin-top: 8px; }
-.palabra-tarjeta:focus #palabra-del-dia p:nth-child(3) { display: block; -webkit-line-clamp: unset; }
-.palabra-tarjeta:focus #palabra-del-dia p:nth-child(4) { display: block; }
+.palabra-tarjeta.abierta #palabra-del-dia p:nth-child(3) { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
+.palabra-tarjeta.abierta #palabra-del-dia p:nth-child(4) { display: block; }
 
 /* ===== CONFIGURACIÓN + VISTA DE LISTA (pégalo al FINAL de style.css) ===== */
 
@@ -751,3 +761,44 @@ html[data-vista="lista"] .modulo .emoji { font-size: 28px; }
 html[data-vista="lista"] .modulo .nombre { font-size: 14px; }
 html[data-vista="lista"] .modulo { flex-wrap: nowrap; }
 html[data-vista="lista"] .modulo .aviso { position: static; width: auto; margin: 0 0 0 auto; font-size: 12px; }
+
+/* ===== DISEÑO DE ESCRITORIO (solo pantallas anchas: laptop). El celular NO cambia. =====
+   Pégalo al FINAL de style.css. @media (min-width: 900px) = "solo si la ventana mide 900px o más de ancho". */
+@media (min-width: 900px) {
+
+  /* El inicio se ensancha (las demás páginas siguen angostas). :has() = "la main que contiene el menú" */
+  main:has(#zona-app) { max-width: 1040px; }
+
+  /* Cuadrícula de 4 columnas con rectángulos un poco más anchos que altos */
+  html[data-vista="cuadricula"] .menu { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  html[data-vista="cuadricula"] .modulo { aspect-ratio: 5 / 4; }
+
+  /* Un poco más de aire arriba y tarjeta de palabra más grande */
+  main:has(#zona-app) h1 { font-size: 44px; }
+  main:has(#zona-app) .saludo { font-size: 17px; padding-bottom: 56px; }
+  main:has(#zona-app) .palabra-tarjeta { width: 280px; }
+  main:has(#zona-app) .buscador-global { max-width: 520px; }
+}
+/* ===== ICONOS SVG DEL MENÚ (pégalo al FINAL de style.css, después de todo lo demás) ===== */
+
+/* El icono: del color de acento del tema, con un resplandor suave (como neón).
+   stroke="currentColor" en el SVG hace que tome este "color". */
+.modulo .icono {
+  width: 46px; height: 46px; flex: none;
+  color: var(--acento, #fff);
+  filter: drop-shadow(0 0 5px var(--acento, #fff));
+  transition: transform .25s;
+}
+@media (hover: hover) { .modulo:hover .icono { transform: scale(1.08); } }
+
+/* En vista de LISTA el icono es un poco más chico */
+html[data-vista="lista"] .modulo .icono { width: 32px; height: 32px; }
+
+/* En el tema OG (gris clásico) el icono es blanco y sin resplandor */
+html[data-tema="og"] .modulo .icono { color: #ffffff; filter: none; }
+
+/* En el tema Blanco el resplandor se vería como sombra sucia: sin brillo */
+html[data-tema="blanco"] .modulo .icono { filter: none; }
+
+/* Escritorio: iconos más grandes en los cuadros */
+@media (min-width: 900px) { html[data-vista="cuadricula"] .modulo .icono { width: 60px; height: 60px; } }
