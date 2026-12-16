@@ -1,0 +1,55 @@
+// ===== tema.js: aplica y guarda el tema de color =====
+// Se carga en el <head> de CADA página, SIN "defer" ni "module", para que el tema se ponga
+// antes de que se dibuje la página (así no ves un parpadeo con los colores equivocados).
+// El tema se guarda en el navegador de cada aparato (celular y laptop pueden tener temas distintos).
+
+(function () {
+  // [valor interno, nombre que ves, color de la barra del celular]
+  var TEMAS = [
+    ["negro", "Negro elegante", "#0a0a0a"],   // el default
+    ["og", "OG (gris clásico)", "#1c1c1c"],   // tu diseño anterior
+    ["blanco", "Blanco", "#ffffff"],
+    ["obsidiana", "Obsidiana", "#161616"],
+    ["matrix", "Matrix", "#000000"],
+    ["dracula", "Dracula", "#282a36"],
+    ["monokai", "Monokai", "#272822"],
+    ["solarized", "Solarized", "#002b36"]
+  ];
+
+  function buscar(valor) {
+    for (var i = 0; i < TEMAS.length; i++) {
+      if (TEMAS[i][0] === valor) { return TEMAS[i]; }
+    }
+    return TEMAS[0]; // si el valor guardado no existe, usamos el default
+  }
+
+  // Pone el tema en <html data-tema="..."> y pinta la barra superior del celular del mismo color
+  function aplicar(valor) {
+    var tema = buscar(valor);
+    document.documentElement.setAttribute("data-tema", tema[0]);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) { meta.setAttribute("content", tema[2]); }
+  }
+
+  var guardado = null;
+  try { guardado = localStorage.getItem("lecono-tema"); } catch (e) { /* modo privado: sin guardar */ }
+  aplicar(guardado);
+
+  // Cuando la página termine de cargar: si hay un <select id="selector-tema">, lo llenamos y lo conectamos
+  document.addEventListener("DOMContentLoaded", function () {
+    aplicar(guardado); // ahora sí existe el <meta theme-color>
+    var selector = document.getElementById("selector-tema");
+    if (!selector) { return; }
+    TEMAS.forEach(function (t) {
+      var o = document.createElement("option");
+      o.value = t[0];
+      o.textContent = t[1];
+      selector.appendChild(o);
+    });
+    selector.value = buscar(guardado)[0];
+    selector.addEventListener("change", function () {
+      aplicar(selector.value);
+      try { localStorage.setItem("lecono-tema", selector.value); } catch (e) { /* sin guardar */ }
+    });
+  });
+})();

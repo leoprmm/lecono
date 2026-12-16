@@ -8,6 +8,8 @@
     <title>Lecono</title> <!-- Título de la pestaña -->
     <link rel="stylesheet" href="style.css"> <!-- Estilos compartidos -->
         <!-- ===== APP: esto convierte la página en una app instalable ===== -->
+     <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
+
 
     <!-- manifest = la "ficha" de la app: nombre, iconos, colores (archivo manifest.webmanifest) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -30,8 +32,16 @@
   <body>
     <main>
       <h1>Lecono</h1>
-      <!-- NUEVO: aquí palabras.js dibuja la palabra del día -->
-      <div id="palabra-del-dia" class="palabra"></div>
+      <!-- Saludo según la hora: saludo.js lo escribe aquí -->
+      <p id="saludo-hora" class="saludo"></p>
+
+      <!-- Tarjeta cuadrada de la palabra del día (arriba a la derecha).
+           tabindex="0" permite "tocarla" para que se agrande y muestre el ejemplo.
+           El id "palabra-del-dia" es el mismo de siempre: palabras.js sigue funcionando -->
+      <div class="palabra-tarjeta" tabindex="0">
+        <div id="palabra-del-dia" class="palabra"></div>
+      </div>
+
 
 <input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en todo Leocono...">
 <ul id="resultados-busqueda"></ul>
@@ -100,11 +110,17 @@
                target="_blank" = pestaña nueva; rel="noopener" = seguridad -->
           <a id="boton-sos" class="sos" href="https://claude.ai/new" target="_blank" rel="noopener">🆘 SOS</a>
         </div>
+        <!-- Selector de tema: tema.js llena las opciones -->
+        <div class="selector-tema">
+          <span>🎨 Tema</span>
+          <select id="selector-tema"></select>
+        </div>
       </section>
     </main>
 
     <!-- type="module": necesario para poder usar "import" dentro de inicio.js -->
     <script type="module" src="inicio.js"></script>
     <script type="module" src="buscador.js"></script>
+    <script type="module" src="saludo.js"></script>
   </body>
 </html>
