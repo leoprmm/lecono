@@ -722,3 +722,32 @@ html[data-tema="solarized"] {
 .palabra-tarjeta #palabra-del-dia p:nth-child(4) { display: none; font-size: 12px; font-style: italic; color: var(--suave); margin-top: 8px; }
 .palabra-tarjeta:focus #palabra-del-dia p:nth-child(3) { display: block; -webkit-line-clamp: unset; }
 .palabra-tarjeta:focus #palabra-del-dia p:nth-child(4) { display: block; }
+
+/* ===== CONFIGURACIÓN + VISTA DE LISTA (pégalo al FINAL de style.css) ===== */
+
+/* Botón de tuerca: un <a> con un dibujo SVG (no es emoji; toma el color del texto) */
+.engrane { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px;
+  border: 1px solid var(--linea, #444); border-radius: 12px; color: var(--suave, #aaa); text-decoration: none; transition: color .2s, border-color .2s; }
+.engrane svg { width: 20px; height: 20px; }
+@media (hover: hover) { .engrane:hover { color: var(--acento, #fff); border-color: var(--acento, #fff); } }
+
+/* Página de configuración: apartados y ajustes (una etiqueta a la izquierda, el control a la derecha) */
+.apartado { margin-top: 18px; }
+.ajuste { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--linea, #444); }
+.ajuste select { width: auto; min-width: 170px; }
+
+/* Control segmentado: dos botones pegados, el activo se llena */
+.segmentado { display: flex; }
+.ajuste .segmentado button { margin: 0; width: auto; border-radius: 0; background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444); font-weight: 500; padding: 8px 14px; }
+.ajuste .segmentado button:first-child { border-radius: 10px 0 0 10px; }
+.ajuste .segmentado button:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+.ajuste .segmentado button:hover { color: var(--acento, #fff); background: transparent; }
+.ajuste .segmentado button.activo, .ajuste .segmentado button.activo:hover { background: var(--acento, #fff); color: var(--on-acento, #000); border-color: var(--acento, #fff); }
+
+/* ===== VISTA "LISTA": una columna con botones alargados (se activa con <html data-vista="lista">) ===== */
+html[data-vista="lista"] .menu { grid-template-columns: 1fr; gap: 10px; }
+html[data-vista="lista"] .modulo { aspect-ratio: auto; flex-direction: row; justify-content: flex-start; gap: 16px; padding: 18px 22px; }
+html[data-vista="lista"] .modulo .emoji { font-size: 28px; }
+html[data-vista="lista"] .modulo .nombre { font-size: 14px; }
+html[data-vista="lista"] .modulo { flex-wrap: nowrap; }
+html[data-vista="lista"] .modulo .aviso { position: static; width: auto; margin: 0 0 0 auto; font-size: 12px; }

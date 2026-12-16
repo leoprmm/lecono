@@ -43,7 +43,8 @@
       </div>
 
 
-<input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en todo Leocono...">
+<!-- hidden = arranca oculta; buscador.js la muestra solo cuando hay sesión iniciada -->
+<input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en todo Lecono..." hidden>
 <ul id="resultados-busqueda"></ul>
 
 
@@ -106,15 +107,20 @@
          <!-- Fila con dos botones: Salir a la izquierda, SOS a la derecha -->
         <div class="fila-botones">
           <button id="boton-salir" type="button" class="secundario">Salir</button>
-          <!-- Es un enlace con forma de botón: abre una conversación nueva con Claude en otra pestaña.
-               target="_blank" = pestaña nueva; rel="noopener" = seguridad -->
+
+          <!-- Tuerca = enlace a config.html. El dibujo es un SVG (se pinta con el color del texto) -->
+          <a class="engrane" href="config.html" aria-label="Configuración">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </a>
+
           <a id="boton-sos" class="sos" href="https://claude.ai/new" target="_blank" rel="noopener">🆘 SOS</a>
         </div>
+
         <!-- Selector de tema: tema.js llena las opciones -->
-        <div class="selector-tema">
-          <span>🎨 Tema</span>
-          <select id="selector-tema"></select>
-        </div>
+  
       </section>
     </main>
 

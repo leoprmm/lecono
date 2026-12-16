@@ -1,4 +1,4 @@
-// ===== tema.js: aplica y guarda el tema de color =====
+// ===== tema.js: aplica y guarda el TEMA de color y la VISTA del menú (cuadrícula / lista) =====
 // Se carga en el <head> de CADA página, SIN "defer" ni "module", para que el tema se ponga
 // antes de que se dibuje la página (así no ves un parpadeo con los colores equivocados).
 // El tema se guarda en el navegador de cada aparato (celular y laptop pueden tener temas distintos).
@@ -31,6 +31,16 @@
     if (meta) { meta.setAttribute("content", tema[2]); }
   }
 
+  // ----- VISTA DEL MENÚ: "cuadricula" (2 columnas de cuadros) o "lista" (1 columna, botones alargados) -----
+  function aplicarVista(v) {
+    var vista = v === "lista" ? "lista" : "cuadricula"; // cualquier otra cosa = cuadrícula (default)
+    document.documentElement.setAttribute("data-vista", vista);
+    return vista;
+  }
+  var vistaGuardada = null;
+  try { vistaGuardada = localStorage.getItem("lecono-vista"); } catch (e) { /* sin guardar */ }
+  var vistaActual = aplicarVista(vistaGuardada);
+
   var guardado = null;
   try { guardado = localStorage.getItem("lecono-tema"); } catch (e) { /* modo privado: sin guardar */ }
   aplicar(guardado);
@@ -38,6 +48,22 @@
   // Cuando la página termine de cargar: si hay un <select id="selector-tema">, lo llenamos y lo conectamos
   document.addEventListener("DOMContentLoaded", function () {
     aplicar(guardado); // ahora sí existe el <meta theme-color>
+    // Botones de vista (en config.html): <button data-vista-boton="cuadricula|lista">
+    var botonesVista = document.querySelectorAll("[data-vista-boton]");
+    function marcarVista() {
+      botonesVista.forEach(function (b) {
+        b.classList.toggle("activo", b.getAttribute("data-vista-boton") === vistaActual);
+      });
+    }
+    botonesVista.forEach(function (b) {
+      b.addEventListener("click", function () {
+        vistaActual = aplicarVista(b.getAttribute("data-vista-boton"));
+        try { localStorage.setItem("lecono-vista", vistaActual); } catch (e) { /* sin guardar */ }
+        marcarVista();
+      });
+    });
+    marcarVista();
+
     var selector = document.getElementById("selector-tema");
     if (!selector) { return; }
     TEMAS.forEach(function (t) {

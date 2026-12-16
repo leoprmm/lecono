@@ -1,0 +1,49 @@
+<!DOCTYPE html> <!-- HTML moderno -->
+<html lang="es">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecono - Configuración</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="tema.js"></script> <!-- aplica tema y vista guardados (sin defer, a propósito) -->
+
+    <!-- ===== APP (PWA) ===== -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Lecono">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <script src="pwa.js" defer></script>
+    <script src="tema.js"></script>
+  </head>
+
+  <body>
+    <main>
+      <a class="volver" href="index.html">← Volver al menú</a>
+      <h1>Configuración</h1>
+
+      <!-- ===== APARTADO: PERSONALIZACIÓN =====
+           Aquí caben más apartados después: solo se agrega otro <section class="apartado"> -->
+      <section class="apartado">
+        <h2>Personalización</h2>
+
+        <!-- Ajuste 1: tema de color. tema.js llena las opciones de este <select> -->
+        <div class="ajuste">
+          <span>Tema</span>
+          <select id="selector-tema"></select>
+        </div>
+
+        <!-- Ajuste 2: cómo se ve el menú. tema.js conecta los botones por su atributo data-vista-boton -->
+        <div class="ajuste">
+          <span>Menú</span>
+          <div class="segmentado">
+            <button type="button" data-vista-boton="cuadricula">▦ Cuadros</button>
+            <button type="button" data-vista-boton="lista">☰ Lista</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

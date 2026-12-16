@@ -122,7 +122,8 @@ caja.addEventListener("focus", async function () {
 });
 caja.addEventListener("input", buscar);
 
-// Si cierras sesión, borramos el índice de la memoria
+// Mostramos la caja solo con sesión iniciada. Al cerrar sesión: se oculta, se borra el índice y lo escrito
 onAuthStateChanged(auth, function (usuario) {
+  caja.hidden = !usuario;   // sin sesión (usuario vacío) = oculta; con sesión = visible
   if (!usuario) { indice = null; resultados.innerHTML = ""; caja.value = ""; }
 });

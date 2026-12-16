@@ -4,14 +4,14 @@
 // (2) guarda una copia de tus archivos para que la app abra aunque no haya internet.
 
 // Nombre de la "caja" donde guardamos las copias. Si algún día quieres limpiar todo, cambia v1 por v2.
-const CACHE = "lecono-v2";
+const CACHE = "lecono-v4";
 
 // Archivos que se guardan desde la primera vez (el "cascarón" de la app)
 const ARCHIVOS = [
   "./",
   "index.html", "blog.html", "pendientes.html", "peliculas.html", "weekl.html", "cuentas.html",
   "style.css", "firebase.js", "inicio.js", "blog.js", "pendientes.js", "peliculas.js", "fechas.js",
-  "palabras.js", "weekl.js", "cuentas.js", "porver.js", "buscador.js", "calendario.js", "tema.js", "saludo.js",
+  "palabras.js", "weekl.js", "cuentas.js", "porver.js", "buscador.js", "calendario.js", "tema.js", "saludo.js", "config.html",
   "icons/icon-192.png", "icons/icon-512.png"
 ];
 
