@@ -1141,8 +1141,8 @@ body.con-banner .palabra-tarjeta { top: calc(120px + 28px); }
    Los banners de dibujo de la tienda NO cambian: siguen siendo tarjeta.
    Ajustes rápidos (cámbialos aquí): */
 :root {
-  --fondo-difuminado: 9px;   /* qué tan borrosa se ve la foto (0 = nítida) */
-  --fondo-oscuro: .6;        /* qué tanto se tapa la foto con el color del tema para que se lean las letras (0 a 1) */
+  --fondo-difuminado: 2px;   /* qué tan borrosa se ve la foto (0 = nítida) */
+  --fondo-oscuro: .3;        /* qué tanto se tapa la foto con el color del tema para que se lean las letras (0 a 1) */
   --alto-fondo: 280px;       /* hasta dónde baja la foto (el último tramo es el desvanecido) */
 }
 @media (min-width: 900px) { :root { --alto-fondo: 330px; } }
@@ -1179,3 +1179,35 @@ body.con-fondo .saludo { color: var(--texto); }
 
 /* El deslizador de "Posición de la foto" con el color del tema (antes salía azul) */
 .posicion input { accent-color: var(--acento); }
+
+/* ===== BOTÓN "CLAUDE" (manda tus ideas como archivo) ===== */
+:root { --claude: #d97757; --claude-fuerte: #c6613f; }
+.btn-claude, html:not([data-tema="og"]) .nota-botones .btn-claude, html:not([data-tema="og"]) .acciones-blog .btn-claude {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--claude); color: #fff; border: 1px solid var(--claude);
+  font-weight: 600; letter-spacing: .02em; border-radius: 999px; cursor: pointer;
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
+}
+.btn-claude svg { width: 16px; height: 16px; flex: none; }
+.btn-claude.chico { padding: 6px 12px; font-size: 13px; }
+.acciones-blog .btn-claude { margin-top: 0; padding: 10px 16px; }
+.btn-claude:active { transform: scale(.96); background: var(--claude-fuerte); }
+@media (hover: hover) { .btn-claude:hover, html:not([data-tema="og"]) .nota-botones .btn-claude:hover { background: var(--claude-fuerte); color: #fff; border-color: var(--claude-fuerte); box-shadow: 0 6px 16px rgba(217,119,87,.35); } }
+.acciones-blog { flex-wrap: wrap; }
+
+/* ===== TRANSICIONES SUAVES (tipo app) ===== */
+@keyframes item-entra { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes item-sale { to { opacity: 0; transform: translateX(24px); } }
+.entra-item { animation: item-entra .3s cubic-bezier(.2,.8,.2,1) both; }
+.sale-item { animation: item-sale .18s ease-in both; }
+.entradas li, .blogs li, .menu .modulo { transition: opacity .2s ease, transform .2s ease; }
+.blogs li a:active, .menu .modulo:active { transform: scale(.98); }
+/* Entre páginas: el navegador mezcla la anterior con la nueva en vez de dejar un parpadeo en blanco */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: .12s ease-out both vt-fuera; }
+::view-transition-new(root) { animation: .22s ease-out both vt-entra; }
+@keyframes vt-fuera { to { opacity: 0; } }
+@keyframes vt-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .entra-item, .sale-item { animation: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }
+.acciones-blog { margin-bottom: 14px; }
+.acciones-blog .btn-claude { padding: 9px 14px; font-size: 14px; }

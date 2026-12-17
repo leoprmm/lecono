@@ -44,10 +44,10 @@ async function construirIndice() {
   for (let i = 0; i < blogs.length; i++) {
     const b = blogs[i];
     const enlace = "blog.html?id=" + encodeURIComponent(b.id);
-    lista.push({ modulo: "📝 Blog", texto: b.titulo || "", detalle: "", enlace: enlace });
+    lista.push({ modulo: "📝 Moi", texto: b.titulo || "", detalle: "", enlace: enlace });
     const entradas = await leer("blogs", b.id, "entradas");
     entradas.forEach(function (e) {
-      lista.push({ modulo: "📝 Blog · " + (b.titulo || ""), texto: e.texto || "", detalle: "", enlace: enlace });
+      lista.push({ modulo: "📝 Moi · " + (b.titulo || ""), texto: e.texto || "", detalle: "", enlace: enlace });
     });
   }
   // Cuentas: el nombre y cada renglón
