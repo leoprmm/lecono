@@ -58,7 +58,95 @@ function pinos(semilla, y0, escala, op) {
   return out + "</g>";
 }
 
+
+// ---- Ayudas para los banners nuevos (tormenta, telaraña y amanecer) ----
+
+// Nube esponjosa hecha de varias bolitas (círculos) con relleno suave: x,y = centro, w = ancho
+function nube(x, y, w, op) {
+  const r = w / 5;
+  return '<g fill="currentColor" stroke="none" opacity="' + op + '">' +
+    '<circle cx="' + (x - r * 1.6) + '" cy="' + y + '" r="' + r * 0.9 + '"/>' +
+    '<circle cx="' + (x - r * 0.6) + '" cy="' + (y - r * 0.5) + '" r="' + r * 1.25 + '"/>' +
+    '<circle cx="' + (x + r * 0.8) + '" cy="' + (y - r * 0.2) + '" r="' + r * 1.1 + '"/>' +
+    '<circle cx="' + (x + r * 1.9) + '" cy="' + (y + r * 0.1) + '" r="' + r * 0.8 + '"/>' +
+    '<rect x="' + (x - r * 2.4) + '" y="' + y + '" width="' + r * 5.1 + '" height="' + r * 0.7 + '" rx="' + r * 0.35 + '"/></g>';
+}
+
+// Rayo en zigzag que baja desde (x, y) con n tramos. Puede llevar una ramita.
+function rayo(x, y, n, semilla, op) {
+  const r = azar(semilla);
+  let d = "M" + x + " " + y, px = x, py = y, rama = "";
+  for (let i = 0; i < n; i++) {
+    px += (r() - 0.5) * 46; py += 26 + r() * 20;
+    d += "L" + Math.round(px) + " " + Math.round(py);
+    if (i === 1) { rama = '<path d="M' + Math.round(px) + ' ' + Math.round(py) + 'l' + (14 + r() * 18) + ' ' + (24 + r() * 10) + 'l-8 14" stroke-width="1.5"/>'; }
+  }
+  return '<g opacity="' + op + '"><path d="' + d + '" stroke-width="3"/>' + rama + '</g>' +
+    '<path d="' + d + '" stroke-width="9" opacity="' + (op * 0.12) + '"/>';   // resplandor del rayo
+}
+
+// Lluvia: rayitas inclinadas
+function lluvia(semilla, n) {
+  const r = azar(semilla);
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const x = Math.round(r() * 1250), y = Math.round(80 + r() * 210), l = 12 + r() * 14;
+    d += "M" + x + " " + y + "l-" + (l * 0.3).toFixed(1) + " " + l.toFixed(1);
+  }
+  return '<path d="' + d + '" stroke-width="1.4" opacity=".4"/>';
+}
+
+// Telaraña de verdad: rayos desde el centro + anillos curvos entre ellos + gotas de rocío
+function telarana(cx, cy, radio, rayos, anillos, semilla) {
+  const r = azar(semilla);
+  const ang = [];
+  for (let k = 0; k < rayos; k++) { ang.push(k * 2 * Math.PI / rayos + (r() - 0.5) * 0.12); }
+  let radiales = "", aros = "", gotas = "";
+  ang.forEach(function (a) {
+    radiales += "M" + cx + " " + cy + "L" + Math.round(cx + Math.cos(a) * radio * 1.15) + " " + Math.round(cy + Math.sin(a) * radio * 1.15);
+  });
+  for (let i = 1; i <= anillos; i++) {
+    const rad = (radio * i / anillos) * (0.92 + r() * 0.1);
+    for (let k = 0; k < rayos; k++) {
+      const a1 = ang[k], a2 = ang[(k + 1) % rayos];
+      const x1 = cx + Math.cos(a1) * rad, y1 = cy + Math.sin(a1) * rad;
+      const x2 = cx + Math.cos(a2) * rad, y2 = cy + Math.sin(a2) * rad;
+      const am = (a1 + (k === rayos - 1 ? a2 + 2 * Math.PI : a2)) / 2;
+      const cr = rad * 0.9;                      // el hilo se "cuelga" hacia el centro (curva)
+      aros += "M" + x1.toFixed(0) + " " + y1.toFixed(0) + "Q" + (cx + Math.cos(am) * cr).toFixed(0) + " " + (cy + Math.sin(am) * cr).toFixed(0) + " " + x2.toFixed(0) + " " + y2.toFixed(0);
+      if (i % 2 === 0 && r() > 0.45) { gotas += '<circle cx="' + x1.toFixed(0) + '" cy="' + y1.toFixed(0) + '" r="' + (2 + r() * 2).toFixed(1) + '" fill="currentColor" stroke="none" opacity=".8"/>'; }
+    }
+  }
+  return '<path d="' + radiales + '" opacity=".75"/><path d="' + aros + '" stroke-width="1.4" opacity=".6"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="currentColor" stroke="none"/>' + gotas;
+}
+
+// Cordillera: una línea de montañas con relleno suave
+function monte(semilla, base, alto, op) {
+  const r = azar(semilla);
+  let d = "M-10 300L-10 " + base;
+  for (let x = 0; x <= 1210; x += 60) { d += "L" + x + " " + Math.round(base - r() * alto); }
+  d += "L1210 300Z";
+  return '<path d="' + d + '" fill="currentColor" opacity="' + op + '"/>';
+}
+
 const BANNERS = [
+  {
+    id: "amanecer", nombre: "Amanecer", precio: 0,   // GRATIS: viene incluido desde el inicio
+    svg: envolver(
+      (function () {
+        let rayos = "";
+        for (let k = 0; k < 28; k++) {
+          const a = Math.PI + (k + 0.5) * Math.PI / 28, ini = 82, fin = k % 2 ? 125 : 160;
+          rayos += "M" + Math.round(600 + Math.cos(a) * ini) + " " + Math.round(215 + Math.sin(a) * ini) + "L" + Math.round(600 + Math.cos(a) * fin) + " " + Math.round(215 + Math.sin(a) * fin);
+        }
+        return '<path d="' + rayos + '" opacity=".55"/>';
+      })() +
+      '<circle cx="600" cy="215" r="62" fill="currentColor" stroke="none" opacity=".28"/><circle cx="600" cy="215" r="62"/>' +
+      '<path d="M200 70C216 58 232 58 246 70M250 90C262 80 274 80 284 90M930 60C944 48 960 48 972 60" stroke-width="2.4"/>' +
+      monte(21, 230, 120, .18) + monte(5, 262, 90, .3) + monte(13, 292, 60, .5) +
+      estrellas(61, 18, 70))
+  },
   {
     id: "dunas", nombre: "Mar de arena", precio: 120,
     svg: envolver(
@@ -89,21 +177,21 @@ const BANNERS = [
   {
     id: "tormenta", nombre: "Tormenta", precio: 200,
     svg: envolver(
-      '<path d="M120 120C90 120 80 90 105 78C108 52 148 44 165 66C185 48 225 58 225 88C255 90 258 122 230 122Z"/>' +
-      '<path d="M520 100C480 100 470 66 500 54C505 24 552 14 572 40C598 20 645 34 645 68C680 70 684 102 652 102Z"/>' +
-      '<path d="M900 130C860 130 850 96 880 84C885 54 932 44 952 70C978 50 1025 64 1025 98C1060 100 1064 132 1032 132Z"/>' +
-      '<path d="M560 108L530 170H560L535 235"/><path d="M930 140L905 195H930L912 250" opacity=".8"/><path d="M160 128L142 175H160L148 215" opacity=".6"/>' +
-      '<path d="M60 262H1140" opacity=".3" stroke-dasharray="1 14"/>')
+      lluvia(5, 120) +
+      nube(180, 70, 330, .22) + nube(520, 50, 420, .28) + nube(900, 75, 380, .22) + nube(1120, 40, 300, .2) +
+      nube(330, 110, 300, .14) + nube(740, 100, 340, .14) +
+      rayo(520, 120, 6, 11, 1) + rayo(930, 135, 5, 23, .8) + rayo(190, 120, 4, 31, .55) +
+      '<path d="M0 270C120 255 200 285 320 268C440 252 520 285 660 266C780 250 900 284 1040 266C1110 258 1160 268 1200 264" opacity=".5"/>' +
+      '<path d="M0 290C140 278 260 296 400 286C560 276 700 298 860 286C980 278 1100 294 1200 286" opacity=".3"/>')
   },
   {
     id: "telarana", nombre: "Telaraña", precio: 200,
     svg: envolver(
-      '<path d="M1200 0L760 300M1200 0L900 300M1200 0L1060 300M1200 0L640 190M1200 0L600 95M1200 0L690 20M1200 0L1180 300"/>' +
-      '<path d="M1200 120Q1110 125 1110 205" opacity=".9"/><path d="M1200 220Q1050 205 1020 285" opacity=".8"/>' +
-      '<path d="M1200 60Q1160 70 1155 110" opacity=".9"/><path d="M1200 330Q950 250 860 300" opacity="0"/>' +
-      '<path d="M1200 170Q1010 150 940 250" opacity=".7"/><path d="M1200 270Q980 230 860 300" opacity=".55"/>' +
-      '<circle cx="1110" cy="205" r="3" fill="currentColor"/><circle cx="1020" cy="285" r="3" fill="currentColor"/><circle cx="940" cy="250" r="3" fill="currentColor"/>' +
-      estrellas(14, 28, 300))
+      telarana(900, 120, 250, 14, 7, 3) +
+      telarana(110, 250, 150, 10, 5, 8) +
+      '<path d="M900 120L1200 -20M900 120L640 0M900 120L1200 330" opacity=".4"/>' +
+      '<path d="M420 0V90" opacity=".5"/><circle cx="420" cy="96" r="3.5" fill="currentColor" stroke="none"/>' +
+      estrellas(14, 40, 300))
   },
   {
     id: "pulso", nombre: "Pulso", precio: 200,

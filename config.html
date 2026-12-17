@@ -48,43 +48,22 @@
           </div>
         </div>
 
-         <!-- Ajuste 3: banner de arriba del inicio -->
+        <!-- Ajuste 3: banner de arriba del inicio (se compran en la Tienda) -->
         <div class="ajuste ajuste-columna">
           <span>Banner</span>
           <div class="banner banner-mini" id="vista-banner" hidden></div>  <!-- vista previa -->
           <div class="botones-fila">
-            <!-- El <input type="file"> está oculto; el botón "Elegir foto" lo abre -->
-            <input type="file" id="archivo-banner" accept="image/*" hidden>
-
-            <button type="button" id="boton-foto" class="btn-banner principal">
-              <!-- icono de imagen (se pinta con el color del texto) -->
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-                <circle cx="9" cy="10" r="1.6"></circle>
-                <path d="M3.5 17L9 12.5L13 16L16 13.5L20.5 17.5"></path>
-              </svg>
-              <span>Elegir foto</span>
-            </button>
-
+            <a class="btn-banner principal" href="tienda.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-1.2 11H5.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+              <span>Ir a la Tienda</span>
+            </a>
             <button type="button" id="boton-quitar-banner" class="btn-banner">
-              <!-- icono de bote de basura -->
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 7H19"></path>
-                <path d="M10 7V4.5H14V7"></path>
-                <path d="M7 7L8 19.5H16L17 7"></path>
-                <path d="M10.5 11V16M13.5 11V16"></path>
-              </svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7H19"/><path d="M10 7V4.5H14V7"/><path d="M7 7L8 19.5H16L17 7"/><path d="M10.5 11V16M13.5 11V16"/></svg>
               <span>Quitar banner</span>
             </button>
           </div>
-          <!-- Control para mover la foto hacia arriba/abajo dentro del banner -->
-          <label class="posicion" id="caja-posicion" hidden>
-            Posición de la foto
-            <input type="range" id="posicion-foto" min="0" max="100" value="50">
-          </label>
           <small id="mensaje-banner" class="secundario-texto"></small>
         </div>
-
 
       </section>
     </main>

@@ -45,8 +45,8 @@ async function dibujar() {
     nombre.textContent = b.nombre;
     fila.appendChild(nombre);
 
-    const tengo = perfil.comprados.indexOf(b.id) !== -1;
-    const enUso = perfil.banner && perfil.banner.tipo === "tienda" && perfil.banner.id === b.id;
+    const tengo = b.precio === 0 || perfil.comprados.indexOf(b.id) !== -1; // precio 0 = gratis, ya es tuyo
+    const enUso = perfil.banner && perfil.banner.tipo === "tienda" ? perfil.banner.id === b.id : (!perfil.banner || perfil.banner.tipo !== "ninguno") && b.id === "amanecer"; // sin elegir = Amanecer
     const boton = document.createElement("button");
     boton.type = "button";
     let textoFaltan = ""; // NUEVO: aviso visible de cuántas monedas faltan (el "title" no se ve en el iPhone)
