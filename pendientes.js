@@ -37,7 +37,6 @@ const botonGuardar = document.getElementById("boton-guardar");
 const botonCancelar = document.getElementById("boton-cancelar");
 const barraFiltros = document.getElementById("barra-filtros");
 const checkOcultar = document.getElementById("ocultar-hechos");
-const botonBorrarHechos = document.getElementById("borrar-hechos");
 const lista = document.getElementById("lista-pendientes");
 
 // ===== SESIÓN =====
@@ -92,6 +91,7 @@ async function cargar() {
     });
 
     cargaOk = true;
+    try { localStorage.setItem("lecono-pendientes", JSON.stringify({ pendientes: pendientes, categorias: categorias })); } catch (e) { /* sin espacio: no pasa nada */ }
   } catch (error) {
     cargaOk = false;
     alert("No se pudieron cargar los pendientes: " + error.code);
@@ -308,6 +308,7 @@ function dibujarLista() {
     acciones.appendChild(crearBoton("Editar", async function () { empezarEdicion(p); }));
     acciones.appendChild(marcarBorrar(crearBoton("Borrar", async function () {
       await deleteDoc(doc(db, "pendientes", p.id));
+      darXP("borrar"); // +1 XP: borrar también es cerrar una acción (máx. 10 al día)
       await actualizar();
     }), "Borrar pendiente"));
     // Si está vencido y no hecho: reprogramar rápido
@@ -417,29 +418,20 @@ formulario.addEventListener("submit", async function (evento) {
   }
 });
 
-// Borrar todos los hechos
-botonBorrarHechos.addEventListener("click", async function () {
-  const hechos = pendientes.filter(function (p) { return p.hecha; });
-  if (hechos.length === 0) {
-    alert("No hay pendientes hechos.");
-    return;
-  }
-  if (!confirm("¿Borrar " + hechos.length + " pendientes hechos?")) {
-    return;
-  }
-  try {
-    for (let i = 0; i < hechos.length; i++) {
-      await deleteDoc(doc(db, "pendientes", hechos[i].id));
-    }
-    await actualizar();
-  } catch (error) {
-    alert("No se pudo borrar: " + error.code);
-  }
-});
-
 // Refrescar al volver a la página
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "visible" && auth.currentUser && editandoId === null) {
     actualizar();
   }
 });
+// ===== DIBUJO INMEDIATO CON LA COPIA GUARDADA =====
+// No espera a Firebase: pinta lo último que viste y luego "actualizar()" lo corrige si algo cambió.
+(function pintarDeCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem("lecono-pendientes"));
+    if (c && Array.isArray(c.pendientes)) {
+      pendientes = c.pendientes; categorias = c.categorias || [];
+      llenarSelect(); dibujarFiltros(); dibujarLista();
+    }
+  } catch (e) { /* copia dañada: se ignora */ }
+})();

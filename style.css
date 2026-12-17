@@ -1323,3 +1323,37 @@ button.btn-borrar:active { transform: scale(.86); background: var(--rojo-fuerte)
 .acciones-blog button.btn-borrar svg, #borrar-hechos svg { width: 19px; height: 19px; }
 /* en las filas de botones, que los círculos y los de texto queden alineados */
 .acciones, .nota-botones { align-items: center; }
+
+/* ===== RANK (tier list): rangos de colores ===== */
+:root { --t-S: #ff7f7f; --t-A: #ffbf7f; --t-B: #ffdf7f; --t-C: #bfff7f; --t-D: #7fffff; --t-E: #7f9fff; --t-F: #ff7fff; }
+.tier, .rank-insignia { color: #111 !important; font-weight: 800; border: 0; cursor: pointer; }
+.tier-S { background: var(--t-S) !important; } .tier-A { background: var(--t-A) !important; } .tier-B { background: var(--t-B) !important; } .tier-C { background: var(--t-C) !important; }
+.tier-D { background: var(--t-D) !important; } .tier-E { background: var(--t-E) !important; } .tier-F { background: var(--t-F) !important; }
+.tier-pv { background: transparent !important; color: var(--suave, #aaa) !important; border: 1px dashed var(--linea, #555); }
+
+/* Botones S..F del formulario y del selector: cuadritos de color; el elegido se ve grande y con aro */
+.rank-tiers, .rank-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tier { width: 40px; height: 40px; padding: 0; border-radius: 10px; font-size: 17px; opacity: .55; transition: transform .15s ease, opacity .2s ease, box-shadow .2s ease; }
+.tier.elegido { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 3px var(--anillo, rgba(255,255,255,.35)); }
+@media (hover: hover) { .tier:hover { opacity: 1; transform: translateY(-2px); } }
+.rank-pista { font-size: 12px; color: var(--suave, #aaa); }
+
+/* Filtros por rango: la letra de cada chip lleva su color cuando está activo */
+.filtros .chip.tier-S.activo { background: var(--t-S) !important; } .filtros .chip.tier-A.activo { background: var(--t-A) !important; }
+.filtros .chip.tier-B.activo { background: var(--t-B) !important; } .filtros .chip.tier-C.activo { background: var(--t-C) !important; }
+.filtros .chip.tier-D.activo { background: var(--t-D) !important; } .filtros .chip.tier-E.activo { background: var(--t-E) !important; }
+.filtros .chip.tier-F.activo { background: var(--t-F) !important; }
+.filtros .chip[class*="tier-"].activo { color: #111 !important; border-color: transparent; }
+
+/* Lista: cuadro de rango a la izquierda, datos en medio, borrar a la derecha */
+.rank-lista { list-style: none; padding: 0; display: grid; gap: 10px; }
+.rank-item { display: flex; align-items: flex-start; gap: 12px; }
+.rank-insignia { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 12px; font-size: 22px; transition: transform .15s ease; }
+.rank-insignia:active { transform: scale(.92); }
+.rank-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rank-cuerpo strong { overflow-wrap: anywhere; }
+.rank-item .btn-borrar { flex: none; align-self: center; }
+
+/* Weekl: contador de hoy (n/n) y de la semana */
+.meta-cumplida { color: var(--acento); }
+.weekl-semana { display: block; margin: 2px 0 8px; color: var(--suave, #aaa); }
