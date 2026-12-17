@@ -89,8 +89,8 @@ export const LUGARES = [
 export function mascotaDe(perfil) {
   const m = perfil && perfil.mascota;
   if (m && m.id === "ninguna") { return null; }
-  if (m && buscarMascota(m.id)) { return { def: buscarMascota(m.id), lugares: Array.isArray(m.lugares) ? m.lugares : ["barra"] }; }
-  return { def: MASCOTAS[0], lugares: ["barra"] };
+  if (m && buscarMascota(m.id)) { return { def: buscarMascota(m.id), lugares: Array.isArray(m.lugares) && m.lugares.length > 0 ? m.lugares : ["barra"] }; }
+  return { def: MASCOTAS[0], lugares: LUGARES.map(function (l) { return l.id; }) };   // sin elegir: puede salir en cualquier lugar
 }
 
 // ===== PONER LAS MASCOTAS EN EL INICIO =====
@@ -99,7 +99,11 @@ export function pintarMascotas(perfil) {
   document.querySelectorAll(".mascota").forEach(function (e) { e.remove(); });   // limpia las anteriores
   const m = mascotaDe(perfil);
   if (!m) { return; }
-  m.lugares.forEach(function (lugar) {
+  // Solo UN lugar a la vez: cada vez que abres el inicio se escoge uno al azar entre los que tengas prendidos.
+  // Si el elegido no existe en esa pantalla, se prueba con los demás.
+  const barajados = m.lugares.slice().sort(function () { return Math.random() - 0.5; });
+  for (let k = 0; k < barajados.length; k++) {
+    const lugar = barajados[k];
     let ancla = null, pose = m.def.usa[lugar] || "tumbado";
     if (lugar === "barra") { ancla = document.getElementById("barra-xp"); }
     else if (lugar === "titulo") { ancla = document.querySelector("main > h1"); }
@@ -109,10 +113,11 @@ export function pintarMascotas(perfil) {
       ancla = document.querySelector('.menu .modulo[href^="' + lugar.slice(4) + '"]');
       pose = m.def.usa.modulo;
     }
-    if (!ancla || ancla.hidden) { return; }
+    if (!ancla || ancla.hidden) { continue; }
     const div = document.createElement("div");
     div.classList.add("mascota", "mascota-" + lugar.split("-")[0]);
     div.innerHTML = m.def.poses[pose] || m.def.poses.tumbado;
     ancla.appendChild(div);
-  });
+    break;   // ya quedó puesta: una sola
+  }
 }
