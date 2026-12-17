@@ -34,11 +34,14 @@ onAuthStateChanged(auth, function (usuario) {
     // HAY sesión: muestra el menú y oculta el formulario
     zonaLogin.hidden = true;
     zonaApp.hidden = false;
+    try { localStorage.setItem("lecono-sesion", "1"); } catch (e) { /* nada */ }
     mostrarAvisoPendientes(); // NUEVO: revisa si hay pendientes vencidos o para hoy
   } else {
     // NO hay sesión: muestra el formulario y oculta el menú
     zonaLogin.hidden = false;
     zonaApp.hidden = true;
+    try { localStorage.removeItem("lecono-sesion"); localStorage.removeItem("lecono-perfil-ui"); } catch (e) { /* nada */ }
+    document.documentElement.classList.remove("sesion");
   }
 });
 

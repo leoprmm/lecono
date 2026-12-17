@@ -175,18 +175,36 @@ export function pintarBarraXP(contenedor, perfil) {
 // ===== INICIO: lo que hace la página principal al abrir =====
 // Necesita en index.html: <div id="banner" class="banner" hidden></div> y <div id="barra-xp" class="barra-xp" hidden></div>
 export function iniciarPerfil() {
+  const elBanner = document.getElementById("banner");
+  const elBarra = document.getElementById("barra-xp");
+  const CLAVE = "lecono-perfil-ui";
+  const huella = function (x) { return JSON.stringify([x.xp, x.monedas, x.banner]); };
+
+  // 1) AL INSTANTE: dibujamos el banner y la barra con lo último que supimos (guardado en el teléfono).
+  //    Así no aparecen "de la nada" cuando termina de cargar Firebase.
+  let pintado = null;
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE));
+    if (guardado && localStorage.getItem("lecono-sesion") === "1") {
+      if (elBarra) { pintarBarraXP(elBarra, guardado); }
+      if (elBanner) { pintarBanner(elBanner, guardado); }
+      pintado = huella(guardado);
+    }
+  } catch (e) { /* sin copia: no pasa nada */ }
+
   onAuthStateChanged(auth, async function (usuario) {
-    const elBanner = document.getElementById("banner");
-    const elBarra = document.getElementById("barra-xp");
     if (!usuario) {
       if (elBanner) { elBanner.hidden = true; }
       if (elBarra) { elBarra.hidden = true; }
       document.body.classList.remove("con-banner");
+      pintado = null;
       return;
     }
     try {
       await darXP("visitaDiaria");       // +5 XP por abrir la app hoy (solo la primera vez del día)
       const perfil = await leerPerfil();  // lectura fresca (ya con la visita sumada)
+      try { localStorage.setItem(CLAVE, JSON.stringify({ xp: perfil.xp, monedas: perfil.monedas, banner: perfil.banner })); } catch (e) { /* nada */ }
+      if (pintado === huella(perfil)) { return; }   // igual que lo que ya se ve: no se redibuja (nada parpadea)
       if (elBarra) { pintarBarraXP(elBarra, perfil); }
       if (elBanner) { await pintarBanner(elBanner, perfil); }
     } catch (error) {

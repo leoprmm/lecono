@@ -3,6 +3,8 @@
   window.__temaCargado = true;
   // Las animaciones de ENTRADA solo corren al abrir la página (1.2 s). Así, cuando una lista se vuelve a dibujar (borrar, buscar, refrescar) no "parpadea".
   document.documentElement.classList.add("entrada");
+  // Si ya habías entrado antes, el menú se muestra desde el primer instante (sin pantalla de "Cargando...")
+  try { if (localStorage.getItem("lecono-sesion") === "1") { document.documentElement.classList.add("sesion"); } } catch (e) { /* nada */ }
   setTimeout(function () { document.documentElement.classList.remove("entrada"); }, 1200);
   // [valor interno, nombre que ves, color de la barra del celular]
   var TEMAS = [
