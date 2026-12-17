@@ -13,3 +13,15 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+
+// Cuando sale una versión nueva de la app, el service worker nuevo toma el control: recargamos UNA vez para ver lo nuevo.
+// (Solo si ya había una versión antes; en la primera instalación no hace falta.)
+if ("serviceWorker" in navigator) {
+  const habiaControl = !!navigator.serviceWorker.controller;
+  let recargado = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!habiaControl || recargado) { return; }
+    recargado = true;
+    window.location.reload();
+  });
+}

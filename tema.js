@@ -1,6 +1,9 @@
 (function () {
   if (window.__temaCargado) { return; } // si tema.js está dos veces en la página, la segunda no hace nada
   window.__temaCargado = true;
+  // Las animaciones de ENTRADA solo corren al abrir la página (1.2 s). Así, cuando una lista se vuelve a dibujar (borrar, buscar, refrescar) no "parpadea".
+  document.documentElement.classList.add("entrada");
+  setTimeout(function () { document.documentElement.classList.remove("entrada"); }, 1200);
   // [valor interno, nombre que ves, color de la barra del celular]
   var TEMAS = [
     ["panda", "Panda", "#000000"],

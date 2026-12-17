@@ -92,3 +92,8 @@ document.getElementById("formulario-pelicula").addEventListener("submit", functi
     cargar();
   }, 1500);
 });
+
+// Refrescar al volver a la página (y cuando la nube trae algo nuevo)
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible" && auth.currentUser) { cargar(); }
+});
