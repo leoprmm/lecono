@@ -192,3 +192,6 @@ export function iniciarPerfil() {
     }
   });
 }
+
+// Los demás archivos (tienda.js) piden el catálogo desde aquí
+export { BANNERS };
