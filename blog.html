@@ -10,7 +10,7 @@
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=16"> <!-- Estilos compartidos -->
+    <link rel="stylesheet" href="style.css?v=17"> <!-- Estilos compartidos -->
      <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
     <!-- ===== APP: esto convierte la página en una app instalable ===== -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -36,7 +36,7 @@
         <!-- Formulario en fila: título + botón. maxlength = máximo de letras permitidas -->
         <form id="formulario-blog">
           <input type="text" id="titulo-blog" placeholder="Título del nuevo blog" maxlength="60" required>
-          <button type="submit">Crear</button>
+          <button type="submit" class="btn-add">ADD</button>
         </form>
 
         <!-- Aquí blog.js dibuja una tarjeta por cada blog. La clase "blogs" le da su estilo -->
@@ -54,13 +54,13 @@
         <div class="acciones-blog">
           <button type="button" id="boton-claude-todo" class="btn-claude"></button>
           <button type="button" id="boton-renombrar" class="secundario">Cambiar título</button>
-          <button type="button" id="boton-borrar-blog" class="secundario">Borrar blog</button>
+          <button type="button" id="boton-borrar-blog" class="btn-borrar" aria-label="Borrar blog" title="Borrar blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10 11v5.2M14 11v5.2"/></svg></button>
         </div>
 
         <!-- Formulario para escribir una entrada nueva -->
         <form id="formulario-entrada" class="formulario-vertical">
           <textarea id="texto-entrada" placeholder="Escribe una entrada... (Ctrl + Enter para guardar)" required></textarea>
-          <button type="submit">Agregar entrada</button>
+          <button type="submit" class="btn-add">ADD</button>
         </form>
 
         <!-- type="search" = cajita de búsqueda; filtra las entradas mientras escribes -->

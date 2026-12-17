@@ -9,7 +9,7 @@
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=17">
  <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
 
 
@@ -39,7 +39,7 @@
             <option value="dinero">💲 Dinero (suma y resta: mandado, gastos)</option>
             <option value="promedio">🎓 Promedio ponderado (calificaciones)</option>
           </select>
-          <button type="submit">Crear cuenta</button>
+          <button type="submit" class="btn-add">ADD</button>
         </form>
 
         <ul id="lista-cuentas" class="blogs"></ul>
@@ -70,7 +70,7 @@
           <!-- Cantidad (dinero) o peso/porcentaje (promedio) -->
           <input type="number" id="extra" step="any" inputmode="decimal" placeholder="Cantidad" min="0">
 
-          <button type="submit" id="boton-agregar">Agregar</button>
+          <button type="submit" id="boton-agregar" class="btn-add">ADD</button>
           <button type="button" id="boton-cancelar" class="secundario" hidden>Cancelar edición</button>
         </form>
 
@@ -79,7 +79,7 @@
         <div class="acciones-blog">
           <button type="button" id="boton-meta" class="secundario"></button>
           <button type="button" id="boton-renombrar" class="secundario">Cambiar nombre</button>
-          <button type="button" id="boton-borrar" class="secundario">Borrar cuenta</button>
+          <button type="button" id="boton-borrar" class="btn-borrar" aria-label="Borrar cuenta" title="Borrar cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10 11v5.2M14 11v5.2"/></svg></button>
         </div>
       </section>
 

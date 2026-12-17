@@ -15,6 +15,7 @@ import {
 } from "./firebase.js";
 import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta } from "./fechas.js";
 import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
+import { marcarBorrar } from "./ui.js";
 
 // ===== AJUSTES DEL JUEGO (cámbialos a tu gusto) =====
 const DIAS_SEMANA = 7;
@@ -207,11 +208,11 @@ function dibujar() {
         await updateDoc(doc(db, "habitos", h.id), { conteo: h.conteo });
       }));
     }
-    acciones.appendChild(boton("Borrar", async function () {
+    acciones.appendChild(marcarBorrar(boton("Borrar", async function () {
       if (!confirm("¿Borrar el hábito «" + h.nombre + "»?")) { return; }
       await deleteDoc(doc(db, "habitos", h.id));
       await actualizar();
-    }));
+    }), "Borrar hábito"));
     li.appendChild(acciones);
     lista.appendChild(li);
   });

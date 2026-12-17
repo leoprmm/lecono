@@ -10,7 +10,7 @@
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=16"> <!-- Mismos estilos compartidos -->
+    <link rel="stylesheet" href="style.css?v=17"> <!-- Mismos estilos compartidos -->
         <!-- ===== APP: esto convierte la página en una app instalable ===== -->
  <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
 
@@ -68,7 +68,7 @@
         <!-- <textarea> = cajita de texto de varias líneas. Sin "required" = la reseña es opcional -->
         <textarea id="resena" placeholder="Reseña (opcional)"></textarea>
 
-        <button type="submit">Agregar película</button>
+        <button type="submit" class="btn-add">ADD</button>
       </form>
       <!-- PEGA ESTO en peliculas.html, justo ANTES de <ul id="lista-peliculas" ...> -->
 
@@ -79,7 +79,7 @@
   <!-- Formulario simple: solo el título -->
   <form id="formulario-porver">
     <input type="text" id="titulo-porver" placeholder="Película que quieres ver" maxlength="80" required>
-    <button type="submit">Agregar</button>
+    <button type="submit" class="btn-add">ADD</button>
   </form>
 
   <ul id="lista-porver" class="peliculas"></ul>

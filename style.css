@@ -1289,3 +1289,37 @@ body.con-banner .palabra-tarjeta { top: 8px; }
 html.sesion #zona-app[hidden], html.sesion #buscador-global[hidden] { display: block; }
 html.sesion #estado, html.sesion #zona-login { display: none; }
 #barra-xp { min-height: 15px; }   /* reserva su lugar: nada se mueve cuando aparece */
+
+/* ===== SISTEMA DE BOTONES (rebranding) =====
+   Tres tipos, siempre iguales en todos los módulos:
+   1) ADD ............ píldora con el color del tema: la acción principal (agregar / crear)
+   2) Círculo ......... solo un ícono: rojo = borrar, naranja = Claude (mismo tamaño, misma forma)
+   3) Texto fino ...... Editar, Cancelar, Guardar cambios... (borde delgado, sin relleno) */
+:root { --rojo: #e5484d; --rojo-fuerte: #c93a3f; }
+
+/* 1) ADD */
+html:not([data-tema="og"]) button.btn-add, button.btn-add {
+  width: auto; min-width: 92px; align-self: flex-start; padding: 10px 24px; margin-top: 4px;
+  border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--acento, #fff); color: var(--on-acento, #000);
+  font-weight: 800; font-size: 13px; letter-spacing: .18em; text-transform: uppercase;
+  transition: transform .15s ease, box-shadow .25s ease, filter .2s ease;
+}
+button.btn-add:active { transform: scale(.94); }
+@media (hover: hover) { html:not([data-tema="og"]) button.btn-add:hover { transform: translateY(-1px); box-shadow: 0 6px 18px var(--anillo, rgba(255,255,255,.2)); filter: brightness(1.08); } }
+#formulario-blog button.btn-add, #formulario-porver button.btn-add { align-self: auto; margin-top: 0; }
+
+/* 2) Círculo rojo de borrar (hermano del círculo de Claude) */
+html:not([data-tema="og"]) button.btn-borrar, button.btn-borrar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 32px; height: 32px; min-width: 0; padding: 0; margin: 0; border-radius: 50%; border: 0;
+  background: var(--rojo); color: #fff; cursor: pointer;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), background .2s ease, box-shadow .2s ease;
+}
+button.btn-borrar svg { width: 16px; height: 16px; transition: transform .25s ease; }
+button.btn-borrar:active { transform: scale(.86); background: var(--rojo-fuerte); }
+@media (hover: hover) { html:not([data-tema="og"]) button.btn-borrar:hover { background: var(--rojo-fuerte); color: #fff; box-shadow: 0 0 0 4px rgba(229,72,77,.25); transform: none; } button.btn-borrar:hover svg { transform: rotate(-10deg) scale(1.1); } }
+.acciones-blog button.btn-borrar, #borrar-hechos { width: 38px; height: 38px; align-self: center; }
+.acciones-blog button.btn-borrar svg, #borrar-hechos svg { width: 19px; height: 19px; }
+/* en las filas de botones, que los círculos y los de texto queden alineados */
+.acciones, .nota-botones { align-items: center; }

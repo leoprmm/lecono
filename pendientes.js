@@ -10,6 +10,7 @@ import {
 } from "./firebase.js";
 import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta, textoPlazo } from "./fechas.js";
 import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
+import { marcarBorrar } from "./ui.js";
 
 // ===== COLORES =====
 // Paleta de 12 colores que se ven bien sobre fondo gris oscuro. Al crear un filtro se elige uno al azar,
@@ -305,10 +306,10 @@ function dibujarLista() {
     const acciones = document.createElement("div");
     acciones.classList.add("acciones");
     acciones.appendChild(crearBoton("Editar", async function () { empezarEdicion(p); }));
-    acciones.appendChild(crearBoton("Borrar", async function () {
+    acciones.appendChild(marcarBorrar(crearBoton("Borrar", async function () {
       await deleteDoc(doc(db, "pendientes", p.id));
       await actualizar();
-    }));
+    }), "Borrar pendiente"));
     // Si está vencido y no hecho: reprogramar rápido
     if (!p.hecha && p.fecha && diasHasta(p.fecha) < 0) {
       [["Hoy", 0], ["Mañana", 1], ["+7 días", 7]].forEach(function (par) {
@@ -379,7 +380,7 @@ function terminarEdicion() {
   editandoId = null;
   formulario.reset();
   campoCategoriaNueva.hidden = true;
-  botonGuardar.textContent = "Agregar";
+  botonGuardar.textContent = "ADD";
   botonCancelar.hidden = true;
 }
 
