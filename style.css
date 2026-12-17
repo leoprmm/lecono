@@ -1267,3 +1267,21 @@ a.btn-banner { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* ===== BANNER DE FONDO (detrás del título, saludo, palabra y barra de nivel; se difumina hacia el buscador) =====
+   Solo el banner del INICIO (#banner). Las vistas previas de Tienda/Configuración siguen siendo tarjetas. */
+main:has(#banner) { position: relative; isolation: isolate; }   /* isolation: deja que el banner quede DETRÁS del texto pero DELANTE del gris de main */
+#banner {
+  --alto-fondo: 350px;                      /* hasta dónde baja el banner (el último tramo es el desvanecido) */
+  position: absolute; top: 0; left: 0; right: 0; z-index: -1;
+  height: var(--alto-fondo); margin: 0; border: 0; border-radius: 12px 12px 0 0;
+  background: none; pointer-events: none;
+  /* MÁSCARA: sólido arriba y transparente abajo = el degradado (lo "azul" del dibujo) */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+}
+#banner svg { opacity: .9; animation: none; }                 /* un poco suave para que se lean las letras */
+@media (min-width: 900px) { #banner { --alto-fondo: 440px; } }
+/* La palabra del día vuelve a su lugar de siempre (ya no hay tarjeta de banner que esquivar) */
+body.con-banner .palabra-tarjeta { top: 8px; }
+@media (min-width: 900px) { body.con-banner .palabra-tarjeta { top: 8px; } }
