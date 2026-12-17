@@ -4,7 +4,7 @@
 // (2) guarda una copia de tus archivos para que la app abra aunque no haya internet.
 
 // Nombre de la "caja" donde guardamos las copias. Si algún día quieres limpiar todo, cambia v1 por v2.
-const CACHE = "lecono-v8";
+const CACHE = "lecono-v9";
 
 // Archivos que se guardan desde la primera vez (el "cascarón" de la app)
 const ARCHIVOS = [
@@ -20,7 +20,14 @@ self.addEventListener("install", function (evento) {
   // waitUntil = "no me des por instalado hasta que termine esto"
   evento.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(ARCHIVOS); // descarga y guarda todos los archivos de la lista
+      // ANTES era cache.addAll(ARCHIVOS): si UN solo archivo daba error 404, no se guardaba NINGUNO
+      // y el service worker ni siquiera se instalaba. AHORA se guarda uno por uno:
+      // si alguno falla, solo ese se salta (y queda anotado en la consola) y los demás sí se guardan.
+      return Promise.all(ARCHIVOS.map(function (archivo) {
+        return cache.add(archivo).catch(function () {
+          console.log("sin copia (no se pudo guardar):", archivo);
+        });
+      }));
     })
   );
   self.skipWaiting(); // la versión nueva toma el control sin esperar a que cierres la app

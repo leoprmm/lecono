@@ -10,12 +10,21 @@ onAuthStateChanged(auth, function (usuario) {
   dibujar();
 });
 
+// NUEVO: escribe un mensaje en la propia página. En el iPhone un alert() se pierde fácil
+// y, si algo falla al cargar, antes la tienda se quedaba en blanco sin decir nada.
+function mensaje(texto) {
+  vitrina.innerHTML = "";
+  const p = document.createElement("p");
+  p.textContent = texto;
+  vitrina.appendChild(p);
+}
+
 async function dibujar() {
   let perfil;
   try {
     perfil = await leerPerfil();
   } catch (error) {
-    alert("No se pudo cargar tu perfil: " + (error.code || error.message));
+    mensaje("No se pudo cargar tu perfil: " + (error.code || error.message));
     return;
   }
   pintarBarraXP(barra, perfil);
@@ -40,6 +49,7 @@ async function dibujar() {
     const enUso = perfil.banner && perfil.banner.tipo === "tienda" && perfil.banner.id === b.id;
     const boton = document.createElement("button");
     boton.type = "button";
+    let textoFaltan = ""; // NUEVO: aviso visible de cuántas monedas faltan (el "title" no se ve en el iPhone)
 
     if (enUso) {
       boton.textContent = "En uso ✓";
@@ -47,24 +57,36 @@ async function dibujar() {
     } else if (tengo) {
       boton.textContent = "Usar";
       boton.addEventListener("click", async function () {
+        boton.disabled = true; // evita doble toque mientras guarda
         try { await usarBanner({ tipo: "tienda", id: b.id }); await dibujar(); }
-        catch (error) { alert("No se pudo: " + (error.code || error.message)); }
+        catch (error) { boton.disabled = false; alert("No se pudo: " + (error.code || error.message)); }
       });
     } else {
       boton.textContent = b.precio + " monedas";
-      if (perfil.monedas < b.precio) { boton.disabled = true; boton.title = "Te faltan " + (b.precio - perfil.monedas); }
+      if (perfil.monedas < b.precio) {
+        boton.disabled = true;
+        textoFaltan = "Te faltan " + (b.precio - perfil.monedas) + " monedas";
+      }
       boton.addEventListener("click", async function () {
         if (!confirm("¿Comprar «" + b.nombre + "» por " + b.precio + " monedas?")) { return; }
+        boton.disabled = true; // evita doble compra
         try {
           await comprarBanner(b.id);
           await usarBanner({ tipo: "tienda", id: b.id }); // al comprarlo se pone de una vez
           aviso("¡Banner «" + b.nombre + "» desbloqueado!", true);
           await dibujar();
-        } catch (error) { alert("No se pudo: " + (error.code || error.message)); }
+        } catch (error) { boton.disabled = false; alert("No se pudo: " + (error.code || error.message)); }
       });
     }
     fila.appendChild(boton);
     tarjeta.appendChild(fila);
+
+    if (textoFaltan !== "") {
+      const faltan = document.createElement("div");
+      faltan.classList.add("secundario-texto");
+      faltan.textContent = textoFaltan;
+      tarjeta.appendChild(faltan);
+    }
     vitrina.appendChild(tarjeta);
   });
 }
