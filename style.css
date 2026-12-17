@@ -512,9 +512,6 @@ details.porver[open] summary { margin-bottom: 8px; }
 /* Fila de botones: uno en cada extremo */
 .fila-botones { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
 .fila-botones .secundario { margin-top: 0; }
-/* Botón rojo SOS (es un <a>, por eso se le da forma de botón) */
-.sos { background: #d32f2f; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; }
-@media (hover: hover) { .sos:hover { background: #b71c1c; } }
 
 
 /* =====================================================================
@@ -612,12 +609,9 @@ html:not([data-tema="og"]) details.porver summary { background: transparent; bor
 .palabra-popover .palabra p { margin: 0 0 6px; }
 .palabra-popover .palabra p:first-child { color: var(--texto); font-size: 24px; font-weight: 300; }
 
-/* ---- SALIR / SOS y selector de tema (valen en TODOS los temas, incluido og) ---- */
+/* ---- SALIR y selector de tema (valen en TODOS los temas, incluido og) ---- */
 .fila-botones { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
 .fila-botones .secundario { margin-top: 0; width: auto; }
-.sos { display: inline-block; background: transparent; color: #ef4444; border: 1.5px solid #ef4444; text-decoration: none; padding: 9px 20px; border-radius: 12px; font-weight: 700; letter-spacing: .18em; font-size: 13px; transition: background .2s, box-shadow .2s; }
-@media (hover: hover) { .sos:hover { background: rgba(239,68,68,.12); box-shadow: 0 0 14px rgba(239,68,68,.35); } }
-.sos:active { background: rgba(239,68,68,.2); }
 .selector-tema { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: #999; font-size: 14px; }
 .selector-tema select { width: auto; flex: 1; }
 
@@ -704,7 +698,6 @@ html[data-tema="corz"] .modulo:hover { border-color: #ff5252; }
 html[data-tema="corz"] .modulo .nombre { color: #c96a6e; }
 html[data-tema="corz"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
 html[data-tema="corz"] .resumen { border-left-color: #ff5252; }
-html[data-tema="corz"] .sos { color: #ff5252; border-color: #ff5252; }
 
 /* =====================================================================
    TEMAS de Lecono  ·  pega este archivo COMPLETO al FINAL de style.css
@@ -810,12 +803,9 @@ html:not([data-tema="og"]) details.porver summary { background: transparent; bor
 .palabra-popover .palabra p { margin: 0 0 6px; }
 .palabra-popover .palabra p:first-child { color: var(--texto); font-size: 24px; font-weight: 300; }
 
-/* ---- SALIR / SOS y selector de tema (valen en TODOS los temas, incluido og) ---- */
+/* ---- SALIR y selector de tema (valen en TODOS los temas, incluido og) ---- */
 .fila-botones { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
 .fila-botones .secundario { margin-top: 0; width: auto; }
-.sos { display: inline-block; background: transparent; color: #ef4444; border: 1.5px solid #ef4444; text-decoration: none; padding: 9px 20px; border-radius: 12px; font-weight: 700; letter-spacing: .18em; font-size: 13px; transition: background .2s, box-shadow .2s; }
-@media (hover: hover) { .sos:hover { background: rgba(239,68,68,.12); box-shadow: 0 0 14px rgba(239,68,68,.35); } }
-.sos:active { background: rgba(239,68,68,.2); }
 .selector-tema { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: #999; font-size: 14px; }
 .selector-tema select { width: auto; flex: 1; }
 
@@ -901,7 +891,6 @@ html[data-tema="corz"] .modulo:hover { border-color: #ff5252; }
 html[data-tema="corz"] .modulo .nombre { color: #c96a6e; }
 html[data-tema="corz"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
 html[data-tema="corz"] .resumen { border-left-color: #ff5252; }
-html[data-tema="corz"] .sos { color: #ff5252; border-color: #ff5252; }
 
 /* MENA: rosa kawaii, claro y suavecito */
 html[data-tema="mena"] {
@@ -1122,9 +1111,71 @@ body.con-banner .palabra-tarjeta { top: calc(120px + 28px); }
 
 /* ---- Configuración: ajuste del banner ---- */
 .ajuste-columna { flex-direction: column; align-items: stretch; }
-.botones-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.botones-fila .secundario { width: auto; margin: 0; }
-.enlace-boton { display: inline-block; padding: 10px 16px; border: 1px solid var(--linea, #444); border-radius: 12px; color: var(--suave, #aaa); text-decoration: none; }
-@media (hover: hover) { .enlace-boton:hover { color: var(--acento, #fff); border-color: var(--acento, #fff); } }
+/* Los dos botones del banner (Elegir foto / Quitar banner): iguales, uno junto al otro y con icono */
+.botones-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.botones-fila .btn-banner {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: auto; margin: 0; padding: 12px 14px; border-radius: 14px;
+  font-size: 14px; font-weight: 600; letter-spacing: .03em; cursor: pointer;
+  background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444);
+  transition: color .2s, border-color .2s, background .2s, box-shadow .2s, transform .15s;
+}
+.btn-banner svg { width: 18px; height: 18px; flex: none; }
+/* El principal ("Elegir foto") lleva el color de acento del tema */
+.botones-fila .btn-banner.principal {
+  color: var(--acento, #fff); border-color: var(--acento, #fff);
+  background: rgba(255,255,255,.06);                                           /* respaldo para navegadores viejos */
+  background: color-mix(in srgb, var(--acento, #fff) 12%, transparent);       /* un toque del color del tema */
+}
+.botones-fila .btn-banner:active { transform: scale(.97); }
+@media (hover: hover) {
+  .botones-fila .btn-banner:hover { color: var(--acento, #fff); border-color: var(--acento, #fff); background: transparent; }
+  .botones-fila .btn-banner.principal:hover { background: var(--acento, #fff); color: var(--on-acento, #000); box-shadow: 0 6px 18px var(--anillo, rgba(255,255,255,.15)); }
+}
 .posicion { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--suave, #aaa); }
 .posicion input { width: 100%; padding: 0; }
+
+/* ===== BANNER DE FOTO COMO FONDO (solo cuando tu banner es una FOTO) =====
+   La foto se queda DETRÁS del título, el saludo, la palabra del día y la barra de nivel, difuminada para que
+   no haga ruido, y se desvanece hacia abajo para que no se note dónde termina (el buscador queda limpio).
+   Los banners de dibujo de la tienda NO cambian: siguen siendo tarjeta.
+   Ajustes rápidos (cámbialos aquí): */
+:root {
+  --fondo-difuminado: 9px;   /* qué tan borrosa se ve la foto (0 = nítida) */
+  --fondo-oscuro: .6;        /* qué tanto se tapa la foto con el color del tema para que se lean las letras (0 a 1) */
+  --alto-fondo: 280px;       /* hasta dónde baja la foto (el último tramo es el desvanecido) */
+}
+@media (min-width: 900px) { :root { --alto-fondo: 330px; } }
+
+body.con-fondo { position: relative; }   /* el fondo se mide desde arriba de la página */
+
+.banner-fondo {
+  position: absolute; top: 0; left: 0; right: 0; height: var(--alto-fondo);
+  z-index: 0; overflow: hidden; pointer-events: none;
+  /* El degradado de salida: firme arriba y cada vez más transparente hacia abajo */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,.55) 76%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,.55) 76%, transparent 100%);
+  animation: fondo-entra .8s ease-out both;
+}
+@keyframes fondo-entra { from { opacity: 0; } to { opacity: 1; } }
+
+/* La foto: un poco más grande que la caja para que el borde borroso no deje un marco */
+.banner-fondo .foto-fondo {
+  position: absolute; inset: calc(var(--fondo-difuminado) * -3);
+  background-size: cover; background-repeat: no-repeat;
+  filter: blur(var(--fondo-difuminado));
+}
+
+/* Capa del color del tema encima de la foto: oscurece en temas oscuros y aclara en los claros */
+.banner-fondo::after {
+  content: ""; position: absolute; inset: 0;
+  background: rgba(0,0,0,.45);                                                                          /* respaldo */
+  background: color-mix(in srgb, var(--fondo) calc(var(--fondo-oscuro) * 100%), transparent);
+}
+
+/* Con la foto detrás, las letras llevan una sombrita del color del fondo para leerse mejor */
+body.con-fondo h1, body.con-fondo .saludo, body.con-fondo .barra-xp { text-shadow: 0 1px 10px var(--fondo); }
+body.con-fondo .saludo { color: var(--texto); }
+
+/* El deslizador de "Posición de la foto" con el color del tema (antes salía azul) */
+.posicion input { accent-color: var(--acento); }
