@@ -130,7 +130,50 @@ function monte(semilla, base, alto, op) {
   return '<path d="' + d + '" fill="currentColor" opacity="' + op + '"/>';
 }
 
+// Tablero de ajedrez en perspectiva (casillas alternadas)
+function tablero() {
+  const filas = [208, 222, 241, 268, 340], vpy = 170, columnas = [];
+  for (let j = -6; j <= 6; j++) { columnas.push(600 + j * 150); } // posiciones abajo (y = 300)
+  const xEn = function (xb, y) { return 600 + (xb - 600) * (y - vpy) / (300 - vpy); };
+  let out = "";
+  for (let i = 0; i < filas.length - 1; i++) {
+    for (let j = 0; j < columnas.length - 1; j++) {
+      const pts = [[columnas[j], filas[i]], [columnas[j + 1], filas[i]], [columnas[j + 1], filas[i + 1]], [columnas[j], filas[i + 1]]]
+        .map(function (p) { return xEn(p[0], p[1]).toFixed(1) + " " + p[1]; });
+      const oscura = (i + j) % 2 === 0;
+      out += '<path d="M' + pts.join("L") + 'Z" ' + (oscura ? 'fill="currentColor" stroke="none" opacity=".16"' : 'opacity=".3" stroke-width="1.2"') + '/>';
+    }
+  }
+  return out;
+}
+
+// Piezas de ajedrez de solo líneas, paradas en (x, y)
+function pieza(tipo, x, y, s) {
+  const base = '<path d="M-34 0H34L28 -14H-28Z"/>';
+  let cuerpo = "";
+  if (tipo === "rey") {
+    cuerpo = '<path d="M-22 -14C-18 -50-14 -80-10 -96H10C14 -80 18 -50 22 -14"/><path d="M-18 -96H18L16 -106H-16Z"/>' +
+      '<path d="M-14 -106C-14 -134 14 -134 14 -106"/><path d="M0 -130V-156M-10 -145H10"/><path d="M-12 -60H12" opacity=".5"/>';
+  } else if (tipo === "dama") {
+    cuerpo = '<path d="M-22 -14C-18 -50-14 -80-10 -96H10C14 -80 18 -50 22 -14"/><path d="M-18 -96H18L16 -106H-16Z"/>' +
+      '<path d="M-16 -106L-24 -136L-10 -122L0 -142L10 -122L24 -136L16 -106"/><circle cx="-24" cy="-140" r="3.5" fill="currentColor"/><circle cx="0" cy="-146" r="3.5" fill="currentColor"/><circle cx="24" cy="-140" r="3.5" fill="currentColor"/>';
+  } else if (tipo === "torre") {
+    cuerpo = '<path d="M-20 -14L-16 -70H16L20 -14"/><path d="M-24 -70H24V-96H14V-84H6V-96H-6V-84H-14V-96H-24Z"/><path d="M-12 -40H12" opacity=".5"/>';
+  } else {
+    cuerpo = '<path d="M-18 -14C-14 -34-8 -42-8 -50H8C8 -42 14 -34 18 -14"/><path d="M-14 -50H14"/><circle cx="0" cy="-66" r="14"/>';
+  }
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + base + cuerpo + '</g>';
+}
+
 const BANNERS = [
+  {
+    id: "jaque", nombre: "Jaque mate", precio: 0, foco: "Mid",   // GRATIS
+    svg: envolver('<g transform="translate(0 -40)">' +
+      '<circle cx="1010" cy="70" r="30"/><path d="M1024 50C1008 56 1002 76 1011 92" opacity=".45"/>' +
+      tablero() +
+      pieza("peon", 300, 262, .8) + pieza("torre", 440, 266, 1.0) + pieza("dama", 590, 258, 1.1) + pieza("rey", 760, 268, 1.25) + pieza("peon", 900, 262, .85) +
+      '</g>' + estrellas(61, 40, 110))
+  },
   {
     id: "amanecer", nombre: "Amanecer", precio: 0,   // GRATIS: viene incluido desde el inicio
     svg: envolver(
@@ -185,7 +228,7 @@ const BANNERS = [
       '<path d="M0 290C140 278 260 296 400 286C560 276 700 298 860 286C980 278 1100 294 1200 286" opacity=".3"/>')
   },
   {
-    id: "telarana", nombre: "Telaraña", precio: 200,
+    id: "telarana", nombre: "Telaraña", precio: 200, foco: "Max",
     svg: envolver(
       telarana(900, 120, 250, 14, 7, 3) +
       telarana(110, 250, 150, 10, 5, 8) +

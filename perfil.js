@@ -5,7 +5,7 @@
 
 import {
   auth, db, onAuthStateChanged,
-  collection, addDoc, getDocs, doc, updateDoc, serverTimestamp
+  collection, addDoc, getDocsFresco as getDocs, doc, updateDoc, serverTimestamp
 } from "./firebase.js";
 import { fechaDeHoy } from "./fechas.js";
 import { BANNERS, buscarBanner } from "./banners.js";
@@ -151,7 +151,9 @@ export async function pintarBanner(contenedor, perfil) {
   const b = perfil.banner;
   if (b && b.tipo === "ninguno") { contenedor.hidden = true; document.body.classList.remove("con-banner"); return; }
   const def = (b && b.tipo === "tienda" && buscarBanner(b.id)) || buscarBanner("amanecer");
-  contenedor.innerHTML = def.svg;          // dibujo SVG: toma el color del tema
+  // En el inicio el banner es un fondo alto y angosto: "foco" dice qué parte del dibujo se queda a la vista (Min = izquierda, Mid = centro, Max = derecha)
+  const foco = contenedor.id === "banner" ? (def.foco || "Mid") : "Mid";
+  contenedor.innerHTML = def.svg.replace("xMidYMid slice", "x" + foco + "YMid slice");  // dibujo SVG: toma el color del tema
   contenedor.hidden = false;
   document.body.classList.add("con-banner"); // el CSS baja la tarjeta de la palabra para que no tape el banner
 }

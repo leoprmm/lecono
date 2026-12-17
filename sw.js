@@ -4,7 +4,7 @@
 // (2) guarda una copia de tus archivos para que la app abra aunque no haya internet.
 
 // Nombre de la "caja" donde guardamos las copias. Si algún día quieres limpiar todo, cambia v1 por v2.
-const CACHE = "lecono-v14";
+const CACHE = "lecono-v15";
 
 // Archivos que se guardan desde la primera vez (el "cascarón" de la app)
 const ARCHIVOS = [
@@ -12,7 +12,7 @@ const ARCHIVOS = [
   "index.html", "blog.html", "pendientes.html", "peliculas.html", "weekl.html", "cuentas.html",
   "style.css", "firebase.js", "inicio.js", "blog.js", "pendientes.js", "peliculas.js", "fechas.js",
   "palabras.js", "weekl.js", "cuentas.js", "porver.js", "buscador.js", "calendario.js", "tema.js", "saludo.js", "config.html", "banners.js", "perfil.js", "tienda.html", "tienda.js", "config.js",
-  "icons/icon-192.png", "icons/icon-512.png"
+  "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
 
 // "install" ocurre una sola vez, cuando el navegador descubre este archivo (o una versión nueva)
@@ -24,7 +24,7 @@ self.addEventListener("install", function (evento) {
       // y el service worker ni siquiera se instalaba. AHORA se guarda uno por uno:
       // si alguno falla, solo ese se salta (y queda anotado en la consola) y los demás sí se guardan.
       return Promise.all(ARCHIVOS.map(function (archivo) {
-        return cache.add(new Request(archivo, { cache: "reload" })).catch(function () {
+        return fetch(new Request(archivo, { cache: "reload" })).then(function (r) { if (!r.ok) { throw new Error(r.status); } return cache.put(llave(new URL(archivo, self.location).href), r); }).catch(function () {
           console.log("sin copia (no se pudo guardar):", archivo);
         });
       }));
@@ -49,9 +49,11 @@ self.addEventListener("activate", function (evento) {
 });
 
 // "fetch" ocurre CADA VEZ que la página pide un archivo.
-// Estrategia "primero la red": intenta internet; si funciona, usa lo más nuevo y actualiza la copia;
-// si no hay internet, usa la copia guardada. Así, cuando haces push, la app recibe tus cambios
-// sin quedarse pegada a una versión vieja.
+// Estrategia "copia primero, y actualizo por detrás" (stale-while-revalidate): la app abre AL INSTANTE con la copia
+// guardada en el teléfono y, mientras tanto, baja la versión nueva para la próxima vez. Cuando haces un cambio en
+// GitHub, la app lo detecta, se actualiza en segundo plano y se recarga sola una vez (lo hace pwa.js).
+function llave(url) { const u = new URL(url); return new Request(u.origin + u.pathname); } // sin "?v=..." ni "?id=...": una sola copia por archivo
+
 self.addEventListener("fetch", function (evento) {
   const peticion = evento.request;
 
@@ -61,19 +63,21 @@ self.addEventListener("fetch", function (evento) {
     return; // return sin responder = el navegador lo maneja como siempre
   }
 
+  const clave = llave(peticion.url);
   evento.respondWith(
-    fetch(peticion, { cache: "no-cache" }) // revalida siempre: GitHub Pages guarda 10 min en cache HTTP
-      .then(function (respuesta) {
-        // Guardamos una copia (clone() porque una respuesta solo se puede leer una vez)
-        const copia = respuesta.clone();
-        if (respuesta.ok) {
-          caches.open(CACHE).then(function (cache) { cache.put(peticion, copia); });
+    caches.open(CACHE).then(function (cache) {
+      return cache.match(clave).then(function (copia) {
+        const red = fetch(peticion, { cache: "no-cache" }).then(function (respuesta) {
+          if (respuesta.ok) { cache.put(clave, respuesta.clone()); }
+          return respuesta;
+        });
+        if (copia) {
+          red.catch(function () { /* sin internet: ya respondimos con la copia */ });
+          evento.waitUntil(red.catch(function () {}));   // deja que termine de actualizar aunque la página ya cargó
+          return copia;
         }
-        return respuesta;
-      })
-      .catch(function () {
-        // Sin internet: buscamos la copia guardada
-        return caches.match(peticion, { ignoreSearch: true });
-      })
+        return red;
+      });
+    })
   );
 });

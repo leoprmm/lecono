@@ -59,8 +59,13 @@ onAuthStateChanged(auth, async function (usuario) {
 async function cargarPeliculas() {
   try {
     // "desc" = descendente: la película agregada más recientemente primero
-    const consulta = query(collection(db, "peliculas"), orderBy("creada", "desc"));
-    const resultado = await getDocs(consulta);
+    // (Se lee la colección completa y se ordena aquí: así la lectura se puede guardar en caché y abre al instante)
+    const resultado = await getDocs(collection(db, "peliculas"));
+    const orden = resultado.docs.slice().sort(function (a, b) {
+      const ta = a.data().creada, tb = b.data().creada;
+      return (tb && tb.toMillis ? tb.toMillis() : Infinity) - (ta && ta.toMillis ? ta.toMillis() : Infinity); // las que aún no tienen hora (recién guardadas) arriba
+    });
+    resultado.docs = orden;
 
     peliculas = [];
     for (let i = 0; i < resultado.docs.length; i++) {
@@ -183,3 +188,8 @@ formulario.addEventListener("submit", async function (evento) {
 // ===== ARRANQUE =====
 // NUEVO: al abrir la página, el calendario ya trae la fecha de hoy
 campoFecha.value = fechaDeHoy();
+
+// Refrescar al volver a la página (y cuando la nube trae algo nuevo)
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible" && auth.currentUser) { actualizar(); }
+});
