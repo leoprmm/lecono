@@ -1074,3 +1074,57 @@ html[data-tema="blanco"] .modulo .icono { filter: none; }
   #borrar-hechos, #boton-reporte, #boton-nueva-semana { width: auto; }
   .acciones-blog .secundario { width: auto; }
 }
+
+/* ===== PERFIL: BANNER, BARRA DE NIVEL, AVISOS Y TIENDA (pégalo al FINAL de style.css) ===== */
+
+/* ---- Banner de arriba del inicio ---- */
+.banner {
+  --alto-banner: 120px;
+  height: var(--alto-banner); border-radius: 22px; overflow: hidden; margin-bottom: 16px;
+  color: var(--acento, #fff);                                  /* los dibujos SVG toman este color */
+  background: linear-gradient(160deg, var(--tile-a, #222), var(--tile-b, #111));
+  border: 1px solid var(--linea, #333);
+  background-size: cover; background-repeat: no-repeat;       /* para banners de FOTO */
+}
+.banner svg { width: 100%; height: 100%; display: block; }
+.banner-foto { background-size: cover; }
+.banner-mini { --alto-banner: 90px; margin-bottom: 0; }
+@media (min-width: 900px) { .banner { --alto-banner: 190px; } .banner-mini { --alto-banner: 110px; } }
+
+/* Con banner visible, la tarjeta de la palabra baja para no taparlo */
+body.con-banner .palabra-tarjeta { top: calc(120px + 28px); }
+@media (min-width: 900px) { body.con-banner .palabra-tarjeta { top: calc(190px + 28px); } }
+
+/* ---- Barra de nivel: una sola línea fina ---- */
+.barra-xp { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; font-size: 12px; letter-spacing: .06em; color: var(--suave, #aaa); max-width: 100%; }
+.xp-nivel { color: var(--acento, #fff); font-weight: 700; white-space: nowrap; }
+.xp-pista { flex: 1; height: 5px; border-radius: 5px; background: var(--linea, #333); overflow: hidden; min-width: 40px; }
+.xp-relleno { display: block; height: 100%; border-radius: 5px; background: var(--acento, #fff); transition: width .6s ease; }
+.xp-num { white-space: nowrap; }
+.xp-monedas { display: inline-flex; align-items: center; gap: 4px; color: var(--acento, #fff); white-space: nowrap; }
+
+/* ---- Avisos flotantes ---- */
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 50; padding: 10px 18px; border-radius: 14px;
+  background: var(--superficie, #222); color: var(--texto, #fff); border: 1px solid var(--acento, #fff); font-size: 14px; letter-spacing: .03em;
+  box-shadow: 0 10px 30px var(--sombra, rgba(0,0,0,.5)); animation: toast-entra .25s ease-out both; pointer-events: none; }
+@keyframes toast-entra { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.toast-grande { bottom: 78px; font-size: 17px; font-weight: 700; color: var(--acento, #fff); }
+.toast-sale { opacity: 0; transition: opacity .5s; }
+
+/* ---- Tienda ---- */
+.vitrina { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 10px; }
+@media (min-width: 700px) { .vitrina { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .vitrina { grid-template-columns: repeat(3, 1fr); } }
+.articulo .banner { margin-bottom: 8px; }
+.articulo-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.articulo-fila button { width: auto; }
+.articulo-fila button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---- Configuración: ajuste del banner ---- */
+.ajuste-columna { flex-direction: column; align-items: stretch; }
+.botones-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.botones-fila .secundario { width: auto; margin: 0; }
+.enlace-boton { display: inline-block; padding: 10px 16px; border: 1px solid var(--linea, #444); border-radius: 12px; color: var(--suave, #aaa); text-decoration: none; }
+@media (hover: hover) { .enlace-boton:hover { color: var(--acento, #fff); border-color: var(--acento, #fff); } }
+.posicion { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--suave, #aaa); }
+.posicion input { width: 100%; padding: 0; }

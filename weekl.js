@@ -14,6 +14,7 @@ import {
   collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta } from "./fechas.js";
+import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
 
 // ===== AJUSTES DEL JUEGO (cámbialos a tu gusto) =====
 const DIAS_SEMANA = 7;
@@ -187,6 +188,8 @@ function dibujar() {
           await updateDoc(doc(db, "habitos", h.id), { conteo: Math.max(0, h.conteo - 1), ultimoDia: "" });
         } else {
           await updateDoc(doc(db, "habitos", h.id), { conteo: h.conteo + 1, ultimoDia: hoy });
+          // NUEVO: XP por marcarlo; tope de 1 vez por día por cada hábito (así deshacer y volver a marcar no repite el premio)
+          darXP("weeklDiario", 1, { claveCap: "diario" + h.id, limite: 1 });
         }
         await actualizar();
       }));
@@ -195,6 +198,7 @@ function dibujar() {
         h.conteo += 1;                 // actualiza en pantalla al instante...
         cuenta.textContent = h.conteo + "  / ???";
         await updateDoc(doc(db, "habitos", h.id), { conteo: h.conteo }); // ...y guarda en la nube
+        darXP("weeklMultiple"); // NUEVO: XP chiquito (máx. 10 veces al día)
       }));
       acciones.appendChild(boton("−1", async function () {
         if (h.conteo === 0) { return; }
@@ -313,6 +317,13 @@ botonNueva.addEventListener("click", async function () {
       inicio: fechaDeHoy(), cierre: fechaEnDias(DIAS_SEMANA), abierta: true, creada: serverTimestamp()
     });
     reporteVisible = false;
+    // NUEVO: premio por cerrar la semana. Ganada = al menos la mitad de los hábitos cumplidos
+    if (resultados.length > 0 && ganadas * 2 >= resultados.length) {
+      darXP("weeklSemanaGanada");
+      if (ganadas > 0) { setTimeout(function () { darXP("weeklPorHabito", ganadas, { limite: 99 }); }, 1500); }
+    } else {
+      darXP("weeklSemanaPerdida");
+    }
     await actualizar();
   } catch (error) {
     alert("No se pudo cerrar la semana: " + error.code);

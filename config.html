@@ -43,7 +43,29 @@
             <button type="button" data-vista-boton="lista">☰ Lista</button>
           </div>
         </div>
+
+         <!-- Ajuste 3: banner de arriba del inicio -->
+        <div class="ajuste ajuste-columna">
+          <span>Banner</span>
+          <div class="banner banner-mini" id="vista-banner" hidden></div>  <!-- vista previa -->
+          <div class="botones-fila">
+            <!-- El <input type="file"> está oculto; el botón "Elegir foto" lo abre -->
+            <input type="file" id="archivo-banner" accept="image/*" hidden>
+            <button type="button" id="boton-foto" class="secundario">Elegir foto</button>
+            <button type="button" id="boton-quitar-banner" class="secundario">Quitar banner</button>
+            <a class="secundario enlace-boton" href="tienda.html">Abrir tienda</a>
+          </div>
+          <!-- Control para mover la foto hacia arriba/abajo dentro del banner -->
+          <label class="posicion" id="caja-posicion" hidden>
+            Posición de la foto
+            <input type="range" id="posicion-foto" min="0" max="100" value="50">
+          </label>
+          <small id="mensaje-banner" class="secundario-texto"></small>
+        </div>
+
+
       </section>
     </main>
+      <script type="module" src="config.js"></script>
   </body>
 </html>

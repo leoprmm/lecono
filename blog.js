@@ -9,6 +9,7 @@ import {
   auth, db, onAuthStateChanged,
   collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
+import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
 
 // ===== QUÉ VISTA MOSTRAR =====
 
@@ -134,6 +135,21 @@ async function cargarBlogs() {
         ultima: aMilisegundos(datos.ultima)
       });
     }
+    // CONTEO REAL: en vez de fiarnos del número guardado en cada blog (que se podía quedar viejo),
+    // contamos las entradas de verdad en la nube. Así la lista siempre dice la cantidad correcta.
+    const lecturas = await Promise.all(nuevos.map(function (b) {
+      return getDocs(collection(db, "blogs", b.id, "entradas")).catch(function () { return null; });
+    }));
+    lecturas.forEach(function (res, i) {
+      if (res === null) { return; } // si esa lectura falló, nos quedamos con el número guardado
+      nuevos[i].numEntradas = res.docs.length;
+      let masReciente = 0; // fecha de la última entrada (para ordenar la lista por actividad)
+      res.docs.forEach(function (d) {
+        const t = aMilisegundos(d.data().creada);
+        if (t > masReciente) { masReciente = t; }
+      });
+      if (masReciente > 0) { nuevos[i].ultima = masReciente; }
+    });
     // El blog con la actividad más reciente va arriba
     nuevos.sort(function (a, b) {
       return (b.ultima || b.creada) - (a.ultima || a.creada);
@@ -402,6 +418,7 @@ formularioEntrada.addEventListener("submit", async function (evento) {
       creada: serverTimestamp() // hora del servidor: de aquí salen el día y la hora que se muestran
     });
     formularioEntrada.reset();
+    darXP("entradaBlog"); // NUEVO: XP por escribir (máx. 3 veces al día)
     await actualizarBlog();
     await guardarResumen(true);
   } catch (error) {
@@ -464,5 +481,13 @@ document.addEventListener("visibilitychange", function () {
     actualizarLista();
   } else {
     actualizarBlog();
+  }
+});
+
+// Al volver con el botón "atrás", Safari muestra la página guardada tal como estaba (con datos viejos).
+// "pageshow" con persisted = true avisa que pasó eso, y volvemos a leer la nube.
+window.addEventListener("pageshow", function (evento) {
+  if (evento.persisted && auth.currentUser && editandoId === null) {
+    if (blogId === null) { actualizarLista(); } else { actualizarBlog(); }
   }
 });

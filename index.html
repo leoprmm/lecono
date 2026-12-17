@@ -86,9 +86,10 @@
 </svg>
     <main>
       <h1>Lecono</h1>
+      <div id="banner" class="banner" hidden></div>
       <!-- Saludo según la hora: saludo.js lo escribe aquí -->
       <p id="saludo-hora" class="saludo"></p>
-
+      <div id="barra-xp" class="barra-xp" hidden></div>
       <!-- Tarjeta cuadrada de la palabra del día (arriba a la derecha).
            tabindex="0" permite "tocarla" para que se agrande y muestre el ejemplo.
            El id "palabra-del-dia" es el mismo de siempre: palabras.js sigue funcionando -->
@@ -120,10 +121,8 @@
         <!-- Aquí inicio.js escribe los mensajes de error -->
         <p id="error-login"></p>
       </section>
-
       <!-- 3) CON sesión: el saludo, el menú y el botón de salir -->
       <section id="zona-app" hidden>
-       
 
                        <!-- MENÚ: cuadrícula de 2 columnas. Cada módulo es un cuadrado con su emoji arriba y su nombre abajo -->
         <nav class="menu">

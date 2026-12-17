@@ -11,6 +11,7 @@ import {
   auth, db, onAuthStateChanged,
   collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
+import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
 
 const cuentaId = new URLSearchParams(window.location.search).get("id"); // null = vista de lista
 
@@ -352,6 +353,7 @@ formRenglon.addEventListener("submit", async function (evento) {
     } else {
       datos.creada = serverTimestamp();
       await addDoc(collection(db, "cuentas", cuentaId, "renglones"), datos);
+      darXP("cuentasRenglon"); // NUEVO: XP (máx. 5 al día)
     }
     terminarEdicion();
     await actualizarCuenta();

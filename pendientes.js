@@ -9,8 +9,7 @@ import {
   collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta, textoPlazo } from "./fechas.js";
-
-import { descargarEvento } from "./calendario.js"; // NUEVO: crea el archivo .ics
+import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
 
 // ===== COLORES =====
 // Paleta de 12 colores que se ven bien sobre fondo gris oscuro. Al crear un filtro se elige uno al azar,
@@ -69,6 +68,7 @@ async function cargar() {
         texto: x.texto || "",
         fecha: x.fecha || "",
         hecha: x.hecha === true,
+        premiado: x.premiado === true, // NUEVO: ¿ya te dio XP? (para no repetirlo al marcar/desmarcar)
         categoria: x.categoria || ""
       };
     });
@@ -309,13 +309,6 @@ function dibujarLista() {
       await deleteDoc(doc(db, "pendientes", p.id));
       await actualizar();
     }));
-    // NUEVO: botón "📅 Calendario" (solo si tiene fecha y no está hecho). Descarga un evento que tu calendario abre.
-    if (!p.hecha && p.fecha) {
-      acciones.appendChild(crearBoton("📅 Calendario", async function () {
-       await descargarEvento(p.texto, p.fecha, p.categoria ? "Filtro: " + p.categoria : "");
-      }));
-    }
-
     // Si está vencido y no hecho: reprogramar rápido
     if (!p.hecha && p.fecha && diasHasta(p.fecha) < 0) {
       [["Hoy", 0], ["Mañana", 1], ["+7 días", 7]].forEach(function (par) {
@@ -331,7 +324,16 @@ function dibujarLista() {
     // Clic en el pendiente = marcar/desmarcar hecho
     li.addEventListener("click", async function () {
       try {
-        await updateDoc(doc(db, "pendientes", p.id), { hecha: !p.hecha });
+        const marcando = !p.hecha;
+        const cambios = { hecha: marcando };
+        let premio = null;
+        // NUEVO: la primera vez que lo marcas como hecho gana XP (más si lo hiciste a tiempo)
+        if (marcando && !p.premiado) {
+          cambios.premiado = true;
+          premio = !p.fecha ? "pendienteSinFecha" : (diasHasta(p.fecha) >= 0 ? "pendienteATiempo" : "pendienteTarde");
+        }
+        await updateDoc(doc(db, "pendientes", p.id), cambios);
+        if (premio) { darXP(premio); } // sin await: el aviso sale sin frenar la lista
         await actualizar();
       } catch (error) {
         alert("No se pudo actualizar: " + error.code);

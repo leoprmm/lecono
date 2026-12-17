@@ -1,6 +1,8 @@
 // ===== saludo.js: "Buenos días / Buenas tardes / Buenas noches, Leo" según la hora =====
 // Se carga en index.html. No necesita sesión ni internet.
 
+import { iniciarPerfil } from "./perfil.js"; // NUEVO: banner, barra de nivel y XP diario
+
 const NOMBRE = "Leo"; // cámbialo aquí si quieres otro nombre
 
 function saludoSegunHora(hora) {
@@ -35,4 +37,7 @@ if (tarjeta) {
       tarjeta.classList.remove("abierta");
     }
   });
-} 
+}
+
+// NUEVO: carga tu perfil (banner, nivel, monedas) cuando hay sesión
+iniciarPerfil();

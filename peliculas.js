@@ -5,7 +5,7 @@ import {
   auth, db, onAuthStateChanged,
   collection, addDoc, getDocs, doc, deleteDoc, query, orderBy, serverTimestamp
 } from "./firebase.js";
-
+import { darXP } from "./perfil.js";
 // ===== DATOS =====
 
 // Copia local de las películas, solo para dibujarlas.
@@ -171,6 +171,7 @@ formulario.addEventListener("submit", async function (evento) {
       resena: resena,
       creada: serverTimestamp()  // hora del servidor (cuándo la agregaste); sirve para ordenar
     });
+    darXP(resena ? "peliculaConResena" : "pelicula");
     formulario.reset();                  // limpia todos los campos...
     campoFecha.value = fechaDeHoy();     // NUEVO: ...y reset() también borra la fecha, así que la volvemos a poner
     await actualizar();
