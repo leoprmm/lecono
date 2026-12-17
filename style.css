@@ -1265,18 +1265,27 @@ a.btn-banner { text-decoration: none; }
 
 /* ===== BANNER DE FONDO (detrás del título, saludo, palabra y barra de nivel; se difumina hacia el buscador) =====
    Solo el banner del INICIO (#banner). Las vistas previas de Tienda/Configuración siguen siendo tarjetas. */
-main:has(#banner) { position: relative; isolation: isolate; }   /* isolation: deja que el banner quede DETRÁS del texto pero DELANTE del gris de main */
+main:has(#banner) { position: relative; isolation: isolate; }   /* isolation: deja que el banner quede DETRÁS del texto pero DELANTE del fondo */
 #banner {
-  --alto-fondo: 236px;                      /* hasta dónde baja el banner (el último tramo es el desvanecido) */
-  position: absolute; top: 0; left: 0; right: 0; z-index: -1;
-  height: var(--alto-fondo); margin: 0; border: 0; border-radius: 12px 12px 0 0;
-  background: none; pointer-events: none;
-  /* MÁSCARA: sólido arriba y transparente abajo = el degradado (lo "azul" del dibujo) */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.5) 74%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.5) 74%, transparent 100%);
+  /* Banner estilo X / TikTok: de borde a borde de la pantalla, pegado ARRIBA, y baja hasta la barra de búsqueda */
+  --alto-fondo: 226px;
+  position: absolute; z-index: -1; pointer-events: none;
+  top: -20px;                                   /* sube hasta el borde de arriba (el cuerpo tiene 20px de margen) */
+  left: calc(50% - 50vw); width: 100vw;         /* ancho completo de la pantalla */
+  height: var(--alto-fondo); margin: 0; border: 0; border-radius: 0; background: none;
+  /* Difuminado como TikTok: la imagen se funde con el negro de abajo en un degradado largo y suave */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.82) 54%, rgba(0,0,0,.55) 66%, rgba(0,0,0,.28) 78%, rgba(0,0,0,.1) 90%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.82) 54%, rgba(0,0,0,.55) 66%, rgba(0,0,0,.28) 78%, rgba(0,0,0,.1) 90%, transparent 100%);
 }
 #banner svg { opacity: .9; animation: none; }                 /* un poco suave para que se lean las letras */
+#banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.35), transparent 60%); }  /* sombrita arriba: las letras se leen mejor */
+html { overflow-x: clip; }
 @media (min-width: 900px) { #banner { --alto-fondo: 300px; } }
 /* La palabra del día vuelve a su lugar de siempre (ya no hay tarjeta de banner que esquivar) */
 body.con-banner .palabra-tarjeta { top: 8px; }
 @media (min-width: 900px) { body.con-banner .palabra-tarjeta { top: 8px; } }
+
+/* ===== SIN PARPADEO AL ABRIR: con sesión recordada, el menú y el buscador salen desde el primer cuadro ===== */
+html.sesion #zona-app[hidden], html.sesion #buscador-global[hidden] { display: block; }
+html.sesion #estado, html.sesion #zona-login { display: none; }
+#barra-xp { min-height: 15px; }   /* reserva su lugar: nada se mueve cuando aparece */
