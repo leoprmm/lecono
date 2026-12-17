@@ -54,8 +54,15 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
 
 // Convierte la hora de Firestore (un objeto "Timestamp") en milisegundos (un número).
 // Si todavía no tiene hora, devuelve 0.
+// Acepta Timestamp de Firestore, {seconds}, número, Date o texto de fecha (antes solo aceptaba Timestamp y lo demás salía "Sin fecha")
 function aMilisegundos(marca) {
-  return marca && marca.toMillis ? marca.toMillis() : 0;
+  if (!marca) { return 0; }
+  if (typeof marca === "number") { return marca; }
+  if (typeof marca.toMillis === "function") { return marca.toMillis(); }
+  if (typeof marca.seconds === "number") { return marca.seconds * 1000 + Math.floor((marca.nanoseconds || 0) / 1e6); }
+  if (marca instanceof Date) { return marca.getTime(); }
+  const t = Date.parse(marca);
+  return isNaN(t) ? 0 : t;
 }
 
 // "martes 15 de diciembre de 2026" (con la primera letra en mayúscula)
@@ -158,7 +165,7 @@ const ICONO_CLAUDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="cur
   } else {
     const c = cacheLeer(CLAVE_BLOG);
     if (c && c.blog) {
-      blogActual = c.blog; entradas = c.entradas || [];
+      blogActual = c.blog; entradas = (c.entradas || []).map(function (x) { x.creada = x.creada || 0; return x; });
       vistaBlog.hidden = false; mostrarEncabezado(); mostrarEntradas();
     }
   }
@@ -316,10 +323,12 @@ async function cargarBlogAbierto() {
     for (let i = 0; i < resEntradas.docs.length; i++) {
       const d = resEntradas.docs[i];
       const datos = d.data();
+      const previa = entradas.filter(function (x) { return x.id === d.id; })[0];
       nuevas.push({
         id: d.id,
         texto: datos.texto || "",
-        creada: aMilisegundos(datos.creada),
+        // si la hora del servidor aún no llega (null), usamos la que ya teníamos en pantalla o, en último caso, ahora
+        creada: aMilisegundos(datos.creada) || (previa && previa.creada) || Date.now(),
         editada: datos.editada === true
       });
     }
@@ -463,6 +472,7 @@ function mostrarEntradas() {
         mostrarEncabezado(); mostrarEntradas(); guardarCacheBlog();
         try {
           await deleteDoc(doc(db, "blogs", blogId, "entradas", idBorrar));
+          darXP("borrar"); // +1 XP: borrar también es terminar una acción (máx. 10 al día)
           await guardarResumen(false);
         } catch (error) {
           alert("No se pudo borrar en la nube: " + (error.code || error.message));

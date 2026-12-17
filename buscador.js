@@ -23,8 +23,8 @@ async function leer(...ruta) {
 // Construye el índice con todo lo "buscable"
 async function construirIndice() {
   const lista = [];
-  const [pend, peli, porver, blogs, cuentas, habitos] = await Promise.all([
-    leer("pendientes"), leer("peliculas"), leer("porver"), leer("blogs"), leer("cuentas"), leer("habitos")
+  const [pend, peli, porver, rank, blogs, cuentas, habitos] = await Promise.all([
+    leer("pendientes"), leer("peliculas"), leer("porver"), leer("rank"), leer("blogs"), leer("cuentas"), leer("habitos")
   ]);
 
   pend.forEach(function (p) {
@@ -35,6 +35,9 @@ async function construirIndice() {
   });
   porver.forEach(function (p) {
     lista.push({ modulo: "📌 Por ver", texto: p.titulo || "", detalle: "", enlace: "peliculas.html" });
+  });
+  rank.forEach(function (r) {
+    lista.push({ modulo: "🏆 Rank · " + (r.tipo || ""), texto: r.titulo || "", detalle: (r.tier ? "Rango " + r.tier + " " : "Por ver ") + (r.resena || ""), enlace: "peliculas.html" });
   });
   habitos.forEach(function (h) {
     lista.push({ modulo: "🎮 Weekl", texto: h.nombre || "", detalle: "", enlace: "weekl.html" });

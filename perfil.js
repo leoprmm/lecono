@@ -25,11 +25,14 @@ export const XP = {
   weeklPorHabito: 10,       // por cada hábito cumplido al cerrar la semana
   weeklSemanaPerdida: 10,   // cerrar una semana (aunque la hayas perdido, cuenta por el intento)
   cuentasRenglon: 2,        // agregar un renglón en Cuentas
+  rank: 8,                  // calificar algo en Rank (película, serie, libro...)
+  rankConResena: 12,        // calificarlo con reseña
+  borrar: 1,                // borrar algo (una entrada, un pendiente...): también es terminar una acción
   visitaDiaria: 5           // abrir Lecono por primera vez en el día
 };
 
 // Máximo de veces POR DÍA que da puntos (para que no se pueda "fabricar" experiencia)
-const LIMITES = { entradaBlog: 3, pelicula: 3, weeklMultiple: 10, cuentasRenglon: 5, visitaDiaria: 1 };
+const LIMITES = { entradaBlog: 3, pelicula: 3, rank: 5, rankConResena: 5, borrar: 10, weeklMultiple: 10, cuentasRenglon: 5, visitaDiaria: 1 };
 
 const MONEDAS_POR_XP = 0.4; // cada 10 XP dan 4 monedas
 

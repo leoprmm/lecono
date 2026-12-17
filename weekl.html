@@ -9,7 +9,7 @@
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=17">
+    <link rel="stylesheet" href="style.css?v=18">
  <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
 
 
@@ -41,11 +41,9 @@
       <!-- Formulario de hábito nuevo -->
       <form id="formulario-habito" class="formulario-vertical">
         <input type="text" id="nombre-habito" placeholder="Nuevo hábito (ej. Gym, Ajedrez)" maxlength="40" required>
-        <!-- El tipo decide cómo se juega y cómo crece la meta oculta -->
-        <select id="tipo-habito">
-          <option value="diario">1️⃣ Una vez al día (ej. gym)</option>
-          <option value="multiple">🔁 Varias veces (ej. ajedrez)</option>
-        </select>
+        <!-- Cuántas veces al día quieres hacerlo (1 = una vez, 10 = diez veces...). La meta de la semana sale de aquí ×7 con un poco de sesgo -->
+        <label for="meta-dia">Veces al día</label>
+        <input type="number" id="meta-dia" min="1" max="99" value="1" inputmode="numeric" required>
         <button type="submit" class="btn-add">ADD</button>
       </form>
 

@@ -133,11 +133,16 @@ async function actualizarLista() {
       return { id: d.id, titulo: x.titulo || "(sin nombre)", tipo: x.tipo || "dinero", creada: aMs(x.creada) };
     });
     cuentas.sort(function (a, b) { return b.creada - a.creada; });
+    try { localStorage.setItem("lecono-cuentas-lista", JSON.stringify(cuentas)); } catch (e) { /* sin espacio: no pasa nada */ }
   } catch (error) {
     alert("No se pudieron cargar las cuentas: " + error.code);
     return;
   }
+  dibujarListaCuentas();
+}
 
+// Dibuja la lista de cuentas (se usa con la copia guardada y con la de la nube)
+function dibujarListaCuentas() {
   listaCuentas.innerHTML = "";
   cuentas.forEach(function (c) {
     const li = document.createElement("li");
@@ -207,6 +212,7 @@ async function actualizarCuenta() {
     // Del más viejo al más nuevo: así el "acumulado" se lee como una cuenta de arriba hacia abajo
     renglones.sort(function (a, b) { return a.creada - b.creada; });
     cuenta = encontrada;
+    try { localStorage.setItem("lecono-cuenta-" + cuentaId, JSON.stringify({ cuenta: cuenta, renglones: renglones })); } catch (e) { /* sin espacio */ }
   } catch (error) {
     alert("No se pudo cargar la cuenta: " + error.code);
     return;
@@ -403,3 +409,15 @@ document.addEventListener("visibilitychange", function () {
   if (document.visibilityState !== "visible" || !auth.currentUser || editandoId !== null) { return; }
   if (cuentaId === null) { actualizarLista(); } else { actualizarCuenta(); }
 });
+// ===== DIBUJO INMEDIATO CON LA COPIA GUARDADA (sin esperar a Firebase) =====
+(function pintarDeCache() {
+  try {
+    if (cuentaId === null) {
+      const c = JSON.parse(localStorage.getItem("lecono-cuentas-lista"));
+      if (Array.isArray(c)) { cuentas = c; vistaLista.hidden = false; dibujarListaCuentas(); }
+    } else {
+      const c = JSON.parse(localStorage.getItem("lecono-cuenta-" + cuentaId));
+      if (c && c.cuenta) { cuenta = c.cuenta; renglones = c.renglones || []; vistaCuenta.hidden = false; prepararFormulario(); dibujar(); }
+    }
+  } catch (e) { /* copia dañada: se ignora */ }
+})();

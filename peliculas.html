@@ -5,12 +5,12 @@
     <meta charset="UTF-8"> <!-- Acentos y ñ -->
     <!-- Ajuste al ancho del celular -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecono - Películas</title> <!-- Título de la pestaña -->
+    <title>Lecono - Rank</title> <!-- Título de la pestaña -->
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=17"> <!-- Mismos estilos compartidos -->
+    <link rel="stylesheet" href="style.css?v=18"> <!-- Mismos estilos compartidos -->
         <!-- ===== APP: esto convierte la página en una app instalable ===== -->
  <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
 
@@ -37,61 +37,38 @@
     <main>
       <a class="volver" href="index.html">← Volver al menú</a>
 
-      <h1>Películas</h1>
-      <p>Mi registro de películas vistas</p>
+      <h1>Rank</h1>
+      <p>Califica lo que sea con rangos, como una tier list</p>
 
-      <!-- Formulario con DOS clases de estilo: "formulario-vertical" lo acomoda en columna -->
-      <form id="formulario-pelicula" class="formulario-vertical">
+      <!-- Formulario: título + tipo + rango (S a F) o "Por ver" -->
+      <form id="formulario-rank" class="formulario-vertical">
+        <input type="text" id="rank-titulo" placeholder="¿Qué vas a calificar?" maxlength="80" required>
 
-        <!-- "required" = el navegador NO deja enviar el formulario si está vacío -->
-        <input type="text" id="titulo" placeholder="Título de la película" required>
+        <!-- Tipo de cosa: lo dibuja rank.js a partir de la lista TIPOS -->
+        <select id="rank-tipo"></select>
 
-        <!-- <select> = menú desplegable. Cada <option> es una opción; value es lo que lee JavaScript -->
-        <select id="calificacion" required>
-          <!-- Opción inicial: "disabled" = no se puede elegir; "selected" = aparece por defecto -->
-          <option value="" disabled selected>Calificación (1 a 5)</option>
-          <option value="5">★★★★★  (5)</option>
-          <option value="4">★★★★☆  (4)</option>
-          <option value="3">★★★☆☆  (3)</option>
-          <option value="2">★★☆☆☆  (2)</option>
-          <option value="1">★☆☆☆☆  (1)</option>
-        </select>
+        <!-- Rangos: botones de colores. rank.js los dibuja y guarda cuál elegiste -->
+        <div id="rank-tiers" class="rank-tiers" role="group" aria-label="Rango"></div>
 
-        <!-- NUEVO: <label> es la etiqueta de un campo. "for" apunta al id del campo al que pertenece
-             (así, al tocar la etiqueta, también se selecciona el campo) -->
-        <label for="fecha">Fecha</label>
-        <!-- NUEVO: type="date" muestra un calendario para elegir el día.
-             Su valor siempre es texto con el formato AAAA-MM-DD (por ejemplo "2026-12-14").
-             peliculas.js la rellena con la fecha de hoy al abrir la página -->
-        <input type="date" id="fecha">
+        <label for="rank-fecha">Fecha</label>
+        <input type="date" id="rank-fecha">
 
-        <!-- <textarea> = cajita de texto de varias líneas. Sin "required" = la reseña es opcional -->
-        <textarea id="resena" placeholder="Reseña (opcional)"></textarea>
+        <!-- Reseña opcional (se esconde si eliges "Por ver") -->
+        <textarea id="rank-resena" placeholder="Reseña (opcional)"></textarea>
 
         <button type="submit" class="btn-add">ADD</button>
       </form>
-      <!-- PEGA ESTO en peliculas.html, justo ANTES de <ul id="lista-peliculas" ...> -->
 
-<!-- <details> = desplegable nativo: cerrado ocupa una sola línea; al tocar "Por ver" se abre -->
-<details class="porver">
-  <summary>📌 Por ver (<span id="contador-porver">0</span>)</summary>
+      <!-- Buscar por texto (también funciona junto con los filtros de abajo) -->
+      <input type="search" id="rank-buscar" class="buscador" placeholder="Buscar... (ej. matrix)">
 
-  <!-- Formulario simple: solo el título -->
-  <form id="formulario-porver">
-    <input type="text" id="titulo-porver" placeholder="Película que quieres ver" maxlength="80" required>
-    <button type="submit" class="btn-add">ADD</button>
-  </form>
+      <!-- Filtros: por tipo y por rango. Se pueden combinar (ej. Películas + S) -->
+      <div id="rank-filtro-tipo" class="filtros"></div>
+      <div id="rank-filtro-tier" class="filtros"></div>
 
-  <ul id="lista-porver" class="peliculas"></ul>
-</details>
-
-<!-- Y PEGA ESTA LÍNEA junto a la que ya existe de peliculas.js, antes de </body> -->
-<script type="module" src="porver.js"></script>
-      <!-- Lista vacía: peliculas.js crea aquí cada película. La clase "peliculas" le da su estilo propio -->
-      <ul id="lista-peliculas" class="peliculas"></ul>
+      <ul id="rank-lista" class="rank-lista"></ul>
     </main>
 
-    <!-- type="module" permite usar "import" (necesario para Firebase) -->
-    <script type="module" src="peliculas.js"></script>
+    <script type="module" src="rank.js"></script>
   </body>
 </html>
