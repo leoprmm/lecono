@@ -12,6 +12,7 @@ import {
   collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
+import { marcarBorrar } from "./ui.js";
 
 const cuentaId = new URLSearchParams(window.location.search).get("id"); // null = vista de lista
 
@@ -294,10 +295,10 @@ function dibujar() {
     const botones = document.createElement("div");
     botones.classList.add("acciones");
     botones.appendChild(crearBoton("Editar", async function () { empezarEdicion(rg); }));
-    botones.appendChild(crearBoton("Borrar", async function () {
+    botones.appendChild(marcarBorrar(crearBoton("Borrar", async function () {
       await deleteDoc(doc(db, "cuentas", cuentaId, "renglones", rg.id));
       await actualizarCuenta();
-    }));
+    }), "Borrar renglón"));
     izq.appendChild(botones);
 
     // Color del aporte: rojo si resta, verde si suma (solo en dinero)
@@ -330,7 +331,7 @@ function empezarEdicion(rg) {
 function terminarEdicion() {
   editandoId = null;
   formRenglon.reset();
-  botonAgregar.textContent = "Agregar";
+  botonAgregar.textContent = "ADD";
   botonCancelar.hidden = true;
 }
 botonCancelar.addEventListener("click", terminarEdicion);

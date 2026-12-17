@@ -6,6 +6,7 @@ import {
   collection, addDoc, getDocs, doc, deleteDoc, query, orderBy, serverTimestamp
 } from "./firebase.js";
 import { darXP } from "./perfil.js";
+import { marcarBorrar } from "./ui.js";
 // ===== DATOS =====
 
 // Copia local de las películas, solo para dibujarlas.
@@ -135,7 +136,7 @@ function mostrarPeliculas() {
 
     // --- Botón de borrar ---
     const botonBorrar = document.createElement("button");
-    botonBorrar.textContent = "Borrar";
+    marcarBorrar(botonBorrar, "Borrar película");
     botonBorrar.addEventListener("click", async function () {
       try {
         await deleteDoc(doc(db, "peliculas", p.id)); // borra el documento de la nube

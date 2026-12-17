@@ -9,7 +9,7 @@
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=17">
  <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
 
 
@@ -53,7 +53,7 @@
         <!-- Solo aparece al elegir "Añadir filtro nuevo": aquí escribes el nombre del filtro -->
         <input type="text" id="categoria-nueva" placeholder="Nombre del filtro (ej. Anatomía)" maxlength="30" hidden>
 
-        <button type="submit" id="boton-guardar">Agregar</button>
+        <button type="submit" id="boton-guardar" class="btn-add">ADD</button>
         <button type="button" id="boton-cancelar" class="secundario" hidden>Cancelar edición</button>
       </form>
 
@@ -64,7 +64,7 @@
       <label class="check">
         <input type="checkbox" id="ocultar-hechos"> Ocultar hechos
       </label>
-      <button type="button" id="borrar-hechos" class="secundario">Borrar los hechos</button>
+      <button type="button" id="borrar-hechos" class="btn-borrar" aria-label="Borrar los hechos" title="Borrar los hechos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10 11v5.2M14 11v5.2"/></svg></button>
 
       <ul id="lista-pendientes"></ul>
     </main>

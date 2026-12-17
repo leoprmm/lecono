@@ -9,7 +9,8 @@ import {
   auth, db, onAuthStateChanged,
   collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
-import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
+import { darXP, XP } from "./perfil.js";
+import { marcarBorrar } from "./ui.js"; // NUEVO: experiencia y monedas
 
 // ===== QUÉ VISTA MOSTRAR =====
 
@@ -454,7 +455,7 @@ function mostrarEntradas() {
         editandoId = e.id;
         mostrarEntradas();
       }));
-      botones.appendChild(crearBoton("Borrar", async function () {
+      botones.appendChild(marcarBorrar(crearBoton("Borrar", async function () {
         const idBorrar = e.id;
         const li = botones.closest("li");
         if (li) { li.classList.add("sale-item"); await new Promise(function (r) { setTimeout(r, 180); }); }
@@ -467,7 +468,7 @@ function mostrarEntradas() {
           alert("No se pudo borrar en la nube: " + (error.code || error.message));
           actualizarBlog(); // volvemos a leer la nube para que la pantalla diga la verdad
         }
-      }));
+      }), "Borrar entrada"));
       pie.appendChild(botones);
 
       li.appendChild(pie);

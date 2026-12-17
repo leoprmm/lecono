@@ -5,6 +5,7 @@ import {
   auth, db, onAuthStateChanged,
   collection, addDoc, getDocs, doc, deleteDoc, serverTimestamp
 } from "./firebase.js";
+import { marcarBorrar } from "./ui.js";
 
 const formulario = document.getElementById("formulario-porver");
 const campo = document.getElementById("titulo-porver");
@@ -52,7 +53,7 @@ function dibujar() {
 
     const borrar = document.createElement("button");
     borrar.type = "button";
-    borrar.textContent = "Quitar";
+    marcarBorrar(borrar, "Quitar de la lista");
     borrar.addEventListener("click", async function () {
       try { await deleteDoc(doc(db, "porver", it.id)); await cargar(); }
       catch (error) { alert("No se pudo: " + error.code); }
