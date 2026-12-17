@@ -3,68 +3,143 @@
 // Para agregar una mascota nueva: copia el elemento de MASCOTAS, cambia id/nombre/precio y dibuja sus poses.
 // Las mascotas se colocan con CSS (ver "MASCOTAS" en style.css); aquí solo se crean y se enganchan a su lugar.
 
-// ---- Colores del perezoso ----
-const PELO = "#9b6b4f", PELO_OSC = "#6e4636", CREMA = "#efe0c8", ANTIFAZ = "#3d2a22", GARRA = "#f4ecdc";
+// ---- Estilo "tamagotchi suave": cuerpos redondos, ojitos de punto, cachetes y un contorno fino ----
 
-// Cara del perezoso centrada en (x, y) con escala s. cerrados = ojos cerrados (dormido)
-function cara(x, y, s, cerrados) {
-  const ojos = cerrados
-    ? '<path d="M-10 -1q4 4 8 0M2 -1q4 4 8 0" fill="none" stroke="' + ANTIFAZ + '" stroke-width="1.8" stroke-linecap="round"/>'
-    : '<ellipse cx="-6" cy="-1" rx="5.5" ry="3.2" transform="rotate(-25 -6 -1)" fill="' + ANTIFAZ + '"/><ellipse cx="6" cy="-1" rx="5.5" ry="3.2" transform="rotate(25 6 -1)" fill="' + ANTIFAZ + '"/>' +
-      '<circle cx="-6" cy="-1" r="1.5" fill="#fff"/><circle cx="6" cy="-1" r="1.5" fill="#fff"/>';
-  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
-    '<ellipse cx="0" cy="2" rx="15" ry="13" fill="' + CREMA + '"/>' + ojos +
-    '<ellipse cx="0" cy="5" rx="3.2" ry="2.2" fill="' + ANTIFAZ + '"/>' +
-    '<path d="M-5 9q5 4 10 0" fill="none" stroke="' + ANTIFAZ + '" stroke-width="1.6" stroke-linecap="round"/></g>';
+// Cara en el círculo de la cabeza (centro cx,cy; radio r). a.ojo = color de los ojos; dormido = ojos cerrados.
+function cara(a, cx, cy, r, dormido) {
+  const ex = r * 0.38, ey = cy - r * 0.02, ojo = a.ojo || "#3a2c28";
+  const ojos = dormido
+    ? '<path d="M' + (cx - ex - r * .13) + ' ' + ey + 'q' + r * .13 + ' ' + r * .14 + ' ' + r * .26 + ' 0M' + (cx + ex - r * .13) + ' ' + ey + 'q' + r * .13 + ' ' + r * .14 + ' ' + r * .26 + ' 0" fill="none" stroke="' + ojo + '" stroke-width="1.8" stroke-linecap="round"/>'
+    : '<circle cx="' + (cx - ex) + '" cy="' + ey + '" r="' + r * .11 + '" fill="' + ojo + '"/><circle cx="' + (cx + ex) + '" cy="' + ey + '" r="' + r * .11 + '" fill="' + ojo + '"/>' +
+      '<circle cx="' + (cx - ex + r * .04) + '" cy="' + (ey - r * .04) + '" r="' + r * .035 + '" fill="#fff"/><circle cx="' + (cx + ex + r * .04) + '" cy="' + (ey - r * .04) + '" r="' + r * .035 + '" fill="#fff"/>';
+  const cachetes = '<circle cx="' + (cx - r * .62) + '" cy="' + (cy + r * .3) + '" r="' + r * .15 + '" fill="#ff8aa0" opacity=".45"/><circle cx="' + (cx + r * .62) + '" cy="' + (cy + r * .3) + '" r="' + r * .15 + '" fill="#ff8aa0" opacity=".45"/>';
+  const boca = a.sinBoca ? "" : '<path d="M' + (cx - r * .12) + ' ' + (cy + r * .3) + 'q' + r * .12 + ' ' + r * .14 + ' ' + r * .24 + ' 0" fill="none" stroke="' + ojo + '" stroke-width="1.5" stroke-linecap="round"/>';
+  return ojos + cachetes + boca;
 }
 
-// Tres garritas curvas que terminan en (x, y); dir = 1 apunta a la derecha, -1 a la izquierda
-function garras(x, y, dir) {
-  let d = "";
-  for (let i = -1; i <= 1; i++) { d += "M" + (x + dir * 1) + " " + (y + i * 4) + "q" + dir * 6 + " " + 1 + " " + dir * 8 + " " + 5; }
-  return '<path d="' + d + '" fill="none" stroke="' + GARRA + '" stroke-width="2.4" stroke-linecap="round"/>';
+// Forma redondeada con contorno
+function el(tipo, atrib, a) { return '<' + tipo + ' ' + atrib + ' fill="' + a.f + '" stroke="' + a.lin + '" stroke-width="1.6"/>'; }
+function elipse(cx, cy, rx, ry, color, lin, rot) {
+  return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '" stroke="' + lin + '" stroke-width="1.6"' + (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '/>';
 }
 
-// Mechones de pelo en el lomo (rayitas oscuras)
-function pelitos(x, y, n) {
-  let d = "";
-  for (let i = 0; i < n; i++) { d += "M" + (x + i * 11) + " " + (y + (i % 2) * 5) + "l3 5"; }
-  return '<path d="' + d + '" stroke="' + PELO_OSC + '" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>';
+// La cabeza completa: orejas/detalles de atrás, círculo, rasgos propios del animal, cara y hocico
+function cabeza(a, cx, cy, r, dormido) {
+  return (a.atras ? a.atras(cx, cy, r) : '') +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + a.cabeza + '" stroke="' + a.lin + '" stroke-width="1.6"/>' +
+    (a.base ? a.base(cx, cy, r) : '') + cara(a, cx, cy, r, dormido) + (a.frente ? a.frente(cx, cy, r) : '');
 }
 
-// POSE "tumbado": acostado de panza sobre una superficie, cabeza apoyada en el brazo (ocupa 200 × 74)
-function tumbado(dormido) {
+// POSE "tumbado" (acostado de panza sobre una superficie; ocupa 200 × 74). Si el animal tiene su propia pose, la usa.
+function tumbado(a, dormido) {
+  if (a.tumbadoPropio) { return a.tumbadoPropio(a, dormido); }
   return '<svg viewBox="0 0 200 74" aria-hidden="true">' +
-    '<ellipse cx="38" cy="61" rx="21" ry="11" fill="' + PELO_OSC + '"/>' + garras(22, 63, -1) +
-    '<ellipse cx="92" cy="47" rx="57" ry="23" fill="' + PELO + '"/>' + pelitos(52, 32, 7) +
-    '<ellipse cx="150" cy="63" rx="27" ry="9" fill="' + PELO_OSC + '"/>' + garras(172, 62, 1) +
-    '<circle cx="148" cy="44" r="22" fill="' + PELO + '"/>' +
-    '<path d="M133 27l4 6M141 24l2 7M150 23l-1 7" stroke="' + PELO_OSC + '" stroke-width="1.8" stroke-linecap="round"/>' +
-    cara(149, 45, 1.05, dormido) +
+    (a.cola ? a.cola(34, 52) : '') +
+    elipse(40, 62, 20, 10, a.patas, a.lin) +
+    elipse(92, 47, 57, 23, a.cuerpo, a.lin) + (a.lomo ? a.lomo(92, 47) : '') +
+    elipse(150, 63, 27, 9, a.patas, a.lin) +
+    cabeza(a, 148, 44, 22, dormido) +
     (dormido ? '<path d="M176 22h7l-7 8h7M188 10h5l-5 6h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>' : '') +
     '</svg>';
 }
 
-// POSE "asomado": solo cabeza y manitas agarradas del borde de arriba de un cuadro (ocupa 110 × 70)
-function asomado() {
+// POSE "asomado": cabeza y manitas agarradas del borde de un cuadro (ocupa 110 × 70)
+function asomado(a) {
   return '<svg viewBox="0 0 110 70" aria-hidden="true">' +
-    '<circle cx="55" cy="36" r="25" fill="' + PELO + '"/>' +
-    '<path d="M40 14l3 6M50 11l1 7M60 11l-1 7M70 14l-3 6" stroke="' + PELO_OSC + '" stroke-width="1.8" stroke-linecap="round"/>' +
-    cara(55, 38, 1.15, false) +
-    '<ellipse cx="22" cy="60" rx="13" ry="7" fill="' + PELO_OSC + '"/><ellipse cx="88" cy="60" rx="13" ry="7" fill="' + PELO_OSC + '"/>' +
-    '<path d="M14 62q-1 5 1 8M21 63q0 5 1 8M28 62q1 5 3 7M80 62q-1 5-3 7M87 63q0 5-1 8M94 62q1 5 0 8" fill="none" stroke="' + GARRA + '" stroke-width="2.4" stroke-linecap="round"/>' +
+    cabeza(a, 55, 38, 27, false) +
+    elipse(22, 62, 12, 7, a.patas, a.lin) + elipse(88, 62, 12, 7, a.patas, a.lin) +
     '</svg>';
 }
 
+// Arma las 3 poses de un animal a partir de su descripción
+function poses(a) { return { tumbado: tumbado(a, false), dormido: tumbado(a, true), asomado: asomado(a) }; }
+
+// ===== LOS ANIMALES (cada uno es una descripción: colores + detalles propios) =====
+const PEREZOSO = {
+  cuerpo: "#b08968", patas: "#8a6a50", cabeza: "#b08968", lin: "#6b4f3a", ojo: "#fff",
+  base: function (cx, cy, r) {   // carita crema con antifaz oscuro
+    return '<ellipse cx="' + cx + '" cy="' + (cy + r * .06) + '" rx="' + r * .8 + '" ry="' + r * .68 + '" fill="#f1e3cc"/>' +
+      '<ellipse cx="' + (cx - r * .38) + '" cy="' + (cy - r * .02) + '" rx="' + r * .25 + '" ry="' + r * .17 + '" transform="rotate(-28 ' + (cx - r * .38) + ' ' + (cy - r * .02) + ')" fill="#4a352b"/>' +
+      '<ellipse cx="' + (cx + r * .38) + '" cy="' + (cy - r * .02) + '" rx="' + r * .25 + '" ry="' + r * .17 + '" transform="rotate(28 ' + (cx + r * .38) + ' ' + (cy - r * .02) + ')" fill="#4a352b"/>';
+  },
+  frente: function (cx, cy, r) { return '<ellipse cx="' + cx + '" cy="' + (cy + r * .2) + '" rx="' + r * .1 + '" ry="' + r * .07 + '" fill="#4a352b"/>'; },
+  lomo: function (x, y) { return '<path d="M' + (x - 30) + ' ' + (y - 14) + 'l3 5M' + (x - 14) + ' ' + (y - 18) + 'l3 5M' + x + ' ' + (y - 19) + 'l3 5M' + (x + 14) + ' ' + (y - 17) + 'l3 5" stroke="#8a6a50" stroke-width="1.6" stroke-linecap="round"/>'; }
+};
+const AJOLOTE = {
+  cuerpo: "#f8bdd0", patas: "#f1a4bd", cabeza: "#f8bdd0", lin: "#d97b9c",
+  atras: function (cx, cy, r) {   // branquias: tres plumitas a cada lado
+    let d = "";
+    [-1, 1].forEach(function (s) {
+      d += "M" + (cx + s * r * .8) + " " + (cy - r * .25) + "L" + (cx + s * r * 1.45) + " " + (cy - r * .65) +
+           "M" + (cx + s * r * .85) + " " + (cy + r * .02) + "L" + (cx + s * r * 1.55) + " " + (cy - r * .12) +
+           "M" + (cx + s * r * .8) + " " + (cy + r * .28) + "L" + (cx + s * r * 1.4) + " " + (cy + r * .45);
+    });
+    return '<path d="' + d + '" stroke="#ff7f9f" stroke-width="4" stroke-linecap="round"/>';
+  },
+  cola: function (x, y) { return elipse(x - 12, y + 6, 20, 9, "#f8bdd0", "#d97b9c", -8); },
+  base: function (cx, cy, r) { return '<ellipse cx="' + cx + '" cy="' + (cy + r * .42) + '" rx="' + r * .5 + '" ry="' + r * .16 + '" fill="#fff" opacity=".35"/>'; }
+};
+const CERDITO = {
+  cuerpo: "#f7b2c0", patas: "#f099ac", cabeza: "#f7b2c0", lin: "#d97a92", sinBoca: true,
+  atras: function (cx, cy, r) {   // orejitas triangulares
+    return '<path d="M' + (cx - r * .85) + ' ' + (cy - r * .3) + 'L' + (cx - r * .55) + ' ' + (cy - r * 1.15) + 'L' + (cx - r * .1) + ' ' + (cy - r * .8) + 'Z" fill="#f099ac" stroke="#d97a92" stroke-width="1.6" stroke-linejoin="round"/>' +
+           '<path d="M' + (cx + r * .85) + ' ' + (cy - r * .3) + 'L' + (cx + r * .55) + ' ' + (cy - r * 1.15) + 'L' + (cx + r * .1) + ' ' + (cy - r * .8) + 'Z" fill="#f099ac" stroke="#d97a92" stroke-width="1.6" stroke-linejoin="round"/>';
+  },
+  frente: function (cx, cy, r) {   // hocico con dos narices
+    return elipse(cx, cy + r * .33, r * .36, r * .24, "#f099ac", "#d97a92") +
+      '<circle cx="' + (cx - r * .13) + '" cy="' + (cy + r * .33) + '" r="' + r * .045 + '" fill="#b4566f"/><circle cx="' + (cx + r * .13) + '" cy="' + (cy + r * .33) + '" r="' + r * .045 + '" fill="#b4566f"/>';
+  },
+  cola: function (x, y) { return '<path d="M' + (x + 4) + ' ' + (y + 2) + 'q-14 -8 -8 -16q6 -6 9 1q2 5 -4 6" fill="none" stroke="#d97a92" stroke-width="2.4" stroke-linecap="round"/>'; }
+};
+const PANDA = {
+  cuerpo: "#fbfbfb", patas: "#33302f", cabeza: "#fbfbfb", lin: "#8d8a89", ojo: "#fff",
+  atras: function (cx, cy, r) { return '<circle cx="' + (cx - r * .72) + '" cy="' + (cy - r * .78) + '" r="' + r * .3 + '" fill="#33302f"/><circle cx="' + (cx + r * .72) + '" cy="' + (cy - r * .78) + '" r="' + r * .3 + '" fill="#33302f"/>'; },
+  base: function (cx, cy, r) {   // manchas de los ojos
+    return '<ellipse cx="' + (cx - r * .4) + '" cy="' + (cy - r * .02) + '" rx="' + r * .24 + '" ry="' + r * .3 + '" transform="rotate(20 ' + (cx - r * .4) + ' ' + cy + ')" fill="#33302f"/>' +
+           '<ellipse cx="' + (cx + r * .4) + '" cy="' + (cy - r * .02) + '" rx="' + r * .24 + '" ry="' + r * .3 + '" transform="rotate(-20 ' + (cx + r * .4) + ' ' + cy + ')" fill="#33302f"/>';
+  },
+  frente: function (cx, cy, r) { return '<ellipse cx="' + cx + '" cy="' + (cy + r * .22) + '" rx="' + r * .1 + '" ry="' + r * .07 + '" fill="#33302f"/>'; },
+  cola: function (x, y) { return '<circle cx="' + (x - 4) + '" cy="' + (y + 4) + '" r="9" fill="#fbfbfb" stroke="#8d8a89" stroke-width="1.6"/>'; },
+  lomo: function (x, y) { return '<path d="M' + (x + 20) + ' ' + (y - 22) + 'q-10 22 0 44" fill="none" stroke="#33302f" stroke-width="9" stroke-linecap="round" opacity=".9"/>'; }
+};
+const PERRITO = {
+  cuerpo: "#ffffff", patas: "#ffffff", cabeza: "#ffffff", lin: "#9a9a9a",
+  atras: function (cx, cy, r) {   // orejas caídas negras
+    return elipse(cx - r * .9, cy + r * .02, r * .3, r * .58, "#3b3b3b", "#2a2a2a", 12) + elipse(cx + r * .9, cy + r * .02, r * .3, r * .58, "#3b3b3b", "#2a2a2a", -12);
+  },
+  frente: function (cx, cy, r) { return '<ellipse cx="' + cx + '" cy="' + (cy + r * .2) + '" rx="' + r * .13 + '" ry="' + r * .09 + '" fill="#2a2a2a"/>'; },
+  lomo: function (x, y) { return '<ellipse cx="' + (x - 12) + '" cy="' + (y - 4) + '" rx="16" ry="11" fill="#3b3b3b" opacity=".9"/>'; },
+  cola: function (x, y) { return '<path d="M' + (x + 2) + ' ' + (y + 2) + 'q-14 -4 -12 -16" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/><path d="M' + (x + 2) + ' ' + (y + 2) + 'q-14 -4 -12 -16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'; }
+};
+const PULPO = {
+  cuerpo: "#86cfae", patas: "#6fbd9b", cabeza: "#86cfae", lin: "#4a9a7a",
+  // Pulpo: cúpula grande con los tentáculos abiertos sobre la superficie
+  tumbadoPropio: function (a, dormido) {
+    let tent = "";
+    [[40, 62, 24], [72, 63, 14], [128, 63, 14], [160, 62, 24]].forEach(function (t) {
+      const dir = t[0] < 100 ? -1 : 1;
+      tent += '<path d="M' + (100 + dir * 18) + ' 58q' + (dir * (t[0] < 100 ? (100 - t[0]) * .4 : (t[0] - 100) * .4)) + ' 12 ' + (t[0] - 100 - dir * 18) + ' ' + (t[1] - 58) + 'q' + dir * 8 + ' ' + (t[2] > 20 ? -8 : 2) + ' ' + dir * 10 + ' 0" fill="none" stroke="' + a.patas + '" stroke-width="9" stroke-linecap="round"/>';
+    });
+    return '<svg viewBox="0 0 200 74" aria-hidden="true">' + tent +
+      '<ellipse cx="100" cy="38" rx="40" ry="32" fill="' + a.cuerpo + '" stroke="' + a.lin + '" stroke-width="1.6"/>' +
+      '<circle cx="86" cy="22" r="4" fill="#fff" opacity=".45"/>' + cara(a, 100, 40, 28, dormido) +
+      (dormido ? '<path d="M150 22h7l-7 8h7M162 10h5l-5 6h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>' : '') + '</svg>';
+  },
+  cola: null
+};
+
 // ===== CATÁLOGO =====
-// poses: qué dibujo usa cada LUGAR. Lugares: barra (sobre el XP), titulo (sobre el nombre), banner, palabra (sobre la tarjeta),
-// y "mod-..." (asomada arriba de un cuadro del menú).
+// pack = a qué colección pertenece (la Tienda lo muestra como etiqueta y se puede filtrar por él).
+// usa: qué pose se usa en cada lugar del inicio (barra, titulo, banner, palabra, modulo).
+const USA = { barra: "tumbado", titulo: "dormido", banner: "tumbado", palabra: "dormido", modulo: "asomado" };
+export const PACKS = ["Animales"];
 export const MASCOTAS = [
-  {
-    id: "perezoso", nombre: "Lulu, la perezosa", precio: 0,   // GRATIS: viene incluida
-    poses: { tumbado: tumbado(false), dormido: tumbado(true), asomado: asomado() },
-    usa: { barra: "tumbado", titulo: "dormido", banner: "tumbado", palabra: "dormido", modulo: "asomado" }
-  }
+  { id: "perezoso", nombre: "Tumbadito", pack: "Animales", precio: 0,   poses: poses(PEREZOSO), usa: USA },   // GRATIS: viene incluido
+  { id: "ajolote",  nombre: "Axo",       pack: "Animales", precio: 150, poses: poses(AJOLOTE),  usa: USA },
+  { id: "cerdito",  nombre: "Trufa",     pack: "Animales", precio: 150, poses: poses(CERDITO),  usa: USA },
+  { id: "pulpo",    nombre: "Tinta",     pack: "Animales", precio: 200, poses: poses(PULPO),    usa: USA },
+  { id: "perrito",  nombre: "Manchas",   pack: "Animales", precio: 250, poses: poses(PERRITO),  usa: USA },
+  { id: "panda",    nombre: "Bambú",     pack: "Animales", precio: 300, poses: poses(PANDA),    usa: USA }
 ];
 
 export function buscarMascota(id) {
@@ -89,7 +164,7 @@ export const LUGARES = [
 export function mascotaDe(perfil) {
   const m = perfil && perfil.mascota;
   if (m && m.id === "ninguna") { return null; }
-  if (m && buscarMascota(m.id)) { return { def: buscarMascota(m.id), lugares: Array.isArray(m.lugares) && m.lugares.length > 0 ? m.lugares : ["barra"] }; }
+  if (m && buscarMascota(m.id)) { return { def: buscarMascota(m.id), lugares: LUGARES.map(function (l) { return l.id; }) }; }
   return { def: MASCOTAS[0], lugares: LUGARES.map(function (l) { return l.id; }) };   // sin elegir: puede salir en cualquier lugar
 }
 

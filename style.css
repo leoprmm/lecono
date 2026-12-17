@@ -1395,8 +1395,14 @@ main > h1 { position: relative; }
 .menu .modulo .mascota-mod { bottom: calc(100% - 9px); left: 50%; transform: translateX(-50%); width: 52px; }   /* asomada arriba de un cuadro */
 .mascota-vista { display: flex; align-items: flex-end; justify-content: center; padding: 14px 0 6px; }
 .mascota-vista svg { width: auto; height: 100%; max-width: 70%; }
-.mascota-donde { margin-top: 10px; }
 .apartados { gap: 8px; margin: 6px 0 14px; }
 .apartados button { width: auto; flex: 1; margin: 0; padding: 10px 12px; border-radius: 12px; background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444); }
 .apartados button.activo { background: var(--acento); color: var(--on-acento, #000); border-color: var(--acento); }
 .articulo.pronto { opacity: .6; border-style: dashed; }
+
+/* ===== Tienda: pack de mascotas ===== */
+.pack-filtro { grid-column: 1 / -1; margin: 0 0 4px; }
+.nombre-y-pack { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.etiqueta-pack { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px;
+  color: var(--suave, #aaa); border: 1px solid var(--linea, #444); }
+.mascota-vista svg { max-height: 64px; }

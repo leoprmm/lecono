@@ -11,7 +11,7 @@ document.querySelectorAll("#apartados button").forEach(function (b) {
 // (continúa: comprar y usar banners) =====
 import { auth, onAuthStateChanged } from "./firebase.js";
 import { BANNERS, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, pintarBarraXP, aviso } from "./perfil.js";
-import { MASCOTAS, LUGARES, mascotaDe } from "./mascotas.js";
+import { MASCOTAS, PACKS, LUGARES, mascotaDe } from "./mascotas.js";
 
 const vitrina = document.getElementById("vitrina");
 const barra = document.getElementById("barra-xp");
@@ -47,9 +47,25 @@ async function dibujar() {
 }
 
 // ----- Apartado: MASCOTAS -----
+let packActivo = "";   // "" = todos los packs
 function dibujarMascotas(perfil) {
   const actual = mascotaDe(perfil);                    // { def, lugares } o null si la quitaste
-  MASCOTAS.forEach(function (m) {
+
+  // Filtro por pack (hoy solo "Animales"; cuando salgan más tipos aparecen aquí solos)
+  const filtro = document.createElement("div");
+  filtro.classList.add("filtros", "pack-filtro");
+  [""].concat(PACKS).forEach(function (p) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.classList.add("chip");
+    if (packActivo === p) { chip.classList.add("activo"); }
+    chip.textContent = p === "" ? "Todos" : p;
+    chip.addEventListener("click", function () { packActivo = p; dibujar(); });
+    filtro.appendChild(chip);
+  });
+  vitrina.appendChild(filtro);
+
+  MASCOTAS.filter(function (m) { return packActivo === "" || m.pack === packActivo; }).forEach(function (m) {
     const tarjeta = document.createElement("div");
     tarjeta.classList.add("articulo");
 
@@ -62,7 +78,13 @@ function dibujarMascotas(perfil) {
     fila.classList.add("articulo-fila");
     const nombre = document.createElement("strong");
     nombre.textContent = m.nombre;
-    fila.appendChild(nombre);
+    const etiqueta = document.createElement("span");      // etiquetita del pack (así se distinguen entre tipos)
+    etiqueta.classList.add("etiqueta-pack");
+    etiqueta.textContent = m.pack;
+    const izq = document.createElement("div");
+    izq.classList.add("nombre-y-pack");
+    izq.appendChild(nombre); izq.appendChild(etiqueta);
+    fila.appendChild(izq);
 
     const tengo = m.precio === 0 || perfil.comprados.indexOf(m.id) !== -1;
     const enUso = actual !== null && actual.def.id === m.id;
@@ -93,32 +115,6 @@ function dibujarMascotas(perfil) {
     fila.appendChild(boton);
     tarjeta.appendChild(fila);
 
-    // Cuando está en uso: dónde aparece (chips que se prenden y apagan)
-    if (enUso) {
-      const pista = document.createElement("small");
-      pista.classList.add("secundario-texto");
-      pista.textContent = "Cada vez que abras el inicio sale en UN lugar al azar de los que estén prendidos.";
-      tarjeta.appendChild(pista);
-      const donde = document.createElement("div");
-      donde.classList.add("filtros", "mascota-donde");
-      LUGARES.forEach(function (l) {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.classList.add("chip");
-        chip.textContent = l.texto;
-        if (actual.lugares.indexOf(l.id) !== -1) { chip.classList.add("activo"); }
-        chip.addEventListener("click", async function () {
-          const nuevos = actual.lugares.indexOf(l.id) !== -1
-            ? actual.lugares.filter(function (x) { return x !== l.id; })
-            : actual.lugares.concat([l.id]);
-          actual.lugares = nuevos;                       // se ve el cambio al instante...
-          chip.classList.toggle("activo");
-          try { await usarMascota({ id: m.id, lugares: nuevos }); } catch (e) { alert("No se pudo guardar: " + (e.code || e.message)); }
-        });
-        donde.appendChild(chip);
-      });
-      tarjeta.appendChild(donde);
-    }
     vitrina.appendChild(tarjeta);
   });
 }
