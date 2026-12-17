@@ -78,7 +78,7 @@ function dibujarMascotas(perfil) {
       boton.textContent = "Usar";
       boton.addEventListener("click", async function () {
         boton.disabled = true;
-        try { await usarMascota({ id: m.id, lugares: ["barra"] }); await dibujar(); } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+        try { await usarMascota({ id: m.id, lugares: LUGARES.map(function (l) { return l.id; }) }); await dibujar(); } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
       });
     } else {
       boton.textContent = m.precio + " monedas";
@@ -86,7 +86,7 @@ function dibujarMascotas(perfil) {
       boton.addEventListener("click", async function () {
         if (!confirm("¿Comprar a " + m.nombre + " por " + m.precio + " monedas?")) { return; }
         boton.disabled = true;
-        try { await comprarMascota(m.id); await usarMascota({ id: m.id, lugares: ["barra"] }); aviso("¡" + m.nombre + " desbloqueada!", true); await dibujar(); }
+        try { await comprarMascota(m.id); await usarMascota({ id: m.id, lugares: LUGARES.map(function (l) { return l.id; }) }); aviso("¡" + m.nombre + " desbloqueada!", true); await dibujar(); }
         catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
       });
     }
@@ -95,6 +95,10 @@ function dibujarMascotas(perfil) {
 
     // Cuando está en uso: dónde aparece (chips que se prenden y apagan)
     if (enUso) {
+      const pista = document.createElement("small");
+      pista.classList.add("secundario-texto");
+      pista.textContent = "Cada vez que abras el inicio sale en UN lugar al azar de los que estén prendidos.";
+      tarjeta.appendChild(pista);
       const donde = document.createElement("div");
       donde.classList.add("filtros", "mascota-donde");
       LUGARES.forEach(function (l) {

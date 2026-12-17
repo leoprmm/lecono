@@ -1383,15 +1383,16 @@ button.btn-borrar:active { transform: scale(.86); background: var(--rojo-fuerte)
 }
 
 /* ===== MASCOTAS (Lulu y las que vengan): dibujos que no estorban al tocar ===== */
-.mascota { position: absolute; pointer-events: none; z-index: 4; line-height: 0; }
+.mascota { position: absolute; pointer-events: none; z-index: 4; line-height: 0;
+  opacity: .5; filter: saturate(.55) brightness(.9);       /* discreta: como parte del fondo, no protagonista */ }
 .mascota svg, #banner .mascota svg { display: block; width: 100%; height: auto; opacity: 1; animation: none; transform: none; }
 .barra-xp { position: relative; }
-.mascota-barra { bottom: calc(50% + 1px); left: 40%; width: 92px; }          /* tumbada encima de la barra de XP */
+.mascota-barra { bottom: calc(50% + 1px); left: 40%; width: 56px; }          /* tumbada encima de la barra de XP */
 main > h1 { position: relative; }
-.mascota-titulo { bottom: 82%; left: 70px; width: 96px; }                       /* durmiendo arriba del nombre */
-#banner .mascota-banner { bottom: 40%; right: 8%; width: 112px; }               /* en el banner */
-.mascota-palabra { top: -24px; right: 30px; width: 100px; z-index: 4; }         /* sobre la tarjeta de la palabra */
-.menu .modulo .mascota-mod { bottom: calc(100% - 9px); left: 50%; transform: translateX(-50%); width: 84px; }   /* asomada arriba de un cuadro */
+.mascota-titulo { bottom: 82%; left: 70px; width: 58px; }                       /* durmiendo arriba del nombre */
+#banner .mascota-banner { bottom: 40%; right: 8%; width: 66px; }               /* en el banner */
+.mascota-palabra { top: -15px; right: 30px; width: 62px; z-index: 4; }         /* sobre la tarjeta de la palabra */
+.menu .modulo .mascota-mod { bottom: calc(100% - 9px); left: 50%; transform: translateX(-50%); width: 52px; }   /* asomada arriba de un cuadro */
 .mascota-vista { display: flex; align-items: flex-end; justify-content: center; padding: 14px 0 6px; }
 .mascota-vista svg { width: auto; height: 100%; max-width: 70%; }
 .mascota-donde { margin-top: 10px; }
