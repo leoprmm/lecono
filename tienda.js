@@ -1,6 +1,17 @@
-// ===== tienda.js: comprar y usar banners =====
+// ===== tienda.js: comprar y usar banners y mascotas (con apartados) =====
+let apartado = "banners";   // cuál apartado se ve: banners | mascotas | pronto
+// Botones de los apartados (Banners / Mascotas / Pronto)
+document.querySelectorAll("#apartados button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    apartado = b.dataset.apartado;
+    document.querySelectorAll("#apartados button").forEach(function (o) { o.classList.toggle("activo", o === b); });
+    dibujar();
+  });
+});
+// (continúa: comprar y usar banners) =====
 import { auth, onAuthStateChanged } from "./firebase.js";
-import { BANNERS, leerPerfil, comprarBanner, usarBanner, pintarBarraXP, aviso } from "./perfil.js";
+import { BANNERS, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, pintarBarraXP, aviso } from "./perfil.js";
+import { MASCOTAS, LUGARES, mascotaDe } from "./mascotas.js";
 
 const vitrina = document.getElementById("vitrina");
 const barra = document.getElementById("barra-xp");
@@ -30,6 +41,103 @@ async function dibujar() {
   pintarBarraXP(barra, perfil);
   vitrina.innerHTML = "";
 
+  if (apartado === "mascotas") { dibujarMascotas(perfil); return; }
+  if (apartado === "pronto") { dibujarPronto(); return; }
+  dibujarBanners(perfil);
+}
+
+// ----- Apartado: MASCOTAS -----
+function dibujarMascotas(perfil) {
+  const actual = mascotaDe(perfil);                    // { def, lugares } o null si la quitaste
+  MASCOTAS.forEach(function (m) {
+    const tarjeta = document.createElement("div");
+    tarjeta.classList.add("articulo");
+
+    const vista = document.createElement("div");       // vista previa: la pose "tumbado"
+    vista.classList.add("banner", "banner-mini", "mascota-vista");
+    vista.innerHTML = m.poses.tumbado;
+    tarjeta.appendChild(vista);
+
+    const fila = document.createElement("div");
+    fila.classList.add("articulo-fila");
+    const nombre = document.createElement("strong");
+    nombre.textContent = m.nombre;
+    fila.appendChild(nombre);
+
+    const tengo = m.precio === 0 || perfil.comprados.indexOf(m.id) !== -1;
+    const enUso = actual !== null && actual.def.id === m.id;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    if (enUso) {
+      boton.textContent = "Quitar";
+      boton.addEventListener("click", async function () {
+        boton.disabled = true;
+        try { await usarMascota({ id: "ninguna" }); await dibujar(); } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+      });
+    } else if (tengo) {
+      boton.textContent = "Usar";
+      boton.addEventListener("click", async function () {
+        boton.disabled = true;
+        try { await usarMascota({ id: m.id, lugares: ["barra"] }); await dibujar(); } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+      });
+    } else {
+      boton.textContent = m.precio + " monedas";
+      boton.disabled = perfil.monedas < m.precio;
+      boton.addEventListener("click", async function () {
+        if (!confirm("¿Comprar a " + m.nombre + " por " + m.precio + " monedas?")) { return; }
+        boton.disabled = true;
+        try { await comprarMascota(m.id); await usarMascota({ id: m.id, lugares: ["barra"] }); aviso("¡" + m.nombre + " desbloqueada!", true); await dibujar(); }
+        catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+      });
+    }
+    fila.appendChild(boton);
+    tarjeta.appendChild(fila);
+
+    // Cuando está en uso: dónde aparece (chips que se prenden y apagan)
+    if (enUso) {
+      const donde = document.createElement("div");
+      donde.classList.add("filtros", "mascota-donde");
+      LUGARES.forEach(function (l) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.classList.add("chip");
+        chip.textContent = l.texto;
+        if (actual.lugares.indexOf(l.id) !== -1) { chip.classList.add("activo"); }
+        chip.addEventListener("click", async function () {
+          const nuevos = actual.lugares.indexOf(l.id) !== -1
+            ? actual.lugares.filter(function (x) { return x !== l.id; })
+            : actual.lugares.concat([l.id]);
+          actual.lugares = nuevos;                       // se ve el cambio al instante...
+          chip.classList.toggle("activo");
+          try { await usarMascota({ id: m.id, lugares: nuevos }); } catch (e) { alert("No se pudo guardar: " + (e.code || e.message)); }
+        });
+        donde.appendChild(chip);
+      });
+      tarjeta.appendChild(donde);
+    }
+    vitrina.appendChild(tarjeta);
+  });
+}
+
+// ----- Apartado: PRONTO -----
+function dibujarPronto() {
+  ["Más mascotas", "Marcos de perfil", "Fondos animados", "Sonidos"].forEach(function (nombre) {
+    const tarjeta = document.createElement("div");
+    tarjeta.classList.add("articulo", "pronto");
+    const fila = document.createElement("div");
+    fila.classList.add("articulo-fila");
+    const n = document.createElement("strong");
+    n.textContent = nombre;
+    const b = document.createElement("button");
+    b.type = "button"; b.disabled = true; b.textContent = "Pronto";
+    fila.appendChild(n); fila.appendChild(b);
+    tarjeta.appendChild(fila);
+    vitrina.appendChild(tarjeta);
+  });
+}
+
+// ----- Apartado: BANNERS -----
+function dibujarBanners(perfil) {
   BANNERS.forEach(function (b) {
     const tarjeta = document.createElement("div");
     tarjeta.classList.add("articulo");
