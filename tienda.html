@@ -9,7 +9,7 @@
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=18">
+    <link rel="stylesheet" href="style.css?v=19">
     <script src="tema.js"></script> <!-- aplica tu tema (sin defer, a propósito) -->
 
     <!-- ===== APP (PWA) ===== -->
@@ -26,12 +26,19 @@
     <main>
       <a class="volver" href="index.html">← Volver al menú</a>
       <h1>Tienda</h1>
-      <p>Gana XP cumpliendo cosas, junta monedas y cámbialas por banners.</p>
+      <p>Gana XP cumpliendo cosas, junta monedas y cámbialas por banners y mascotas.</p>
 
       <!-- Tu nivel, barra de experiencia y monedas (los dibuja perfil.js) -->
       <div id="barra-xp" class="barra-xp" hidden></div>
 
-      <!-- Las tarjetas de banners (las dibuja tienda.js) -->
+      <!-- Apartados de la tienda: tienda.js conecta los botones por su atributo data-apartado -->
+      <div class="segmentado apartados" id="apartados" role="tablist">
+        <button type="button" data-apartado="banners" class="activo">Banners</button>
+        <button type="button" data-apartado="mascotas">Mascotas</button>
+        <button type="button" data-apartado="pronto">Pronto</button>
+      </div>
+
+      <!-- Las tarjetas del apartado elegido (las dibuja tienda.js) -->
       <div id="vitrina" class="vitrina"></div>
     </main>
     <script type="module" src="tienda.js"></script>

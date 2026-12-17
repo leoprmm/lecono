@@ -9,6 +9,8 @@ import {
 } from "./firebase.js";
 import { fechaDeHoy } from "./fechas.js";
 import { BANNERS, buscarBanner } from "./banners.js";
+import { fuegosArtificiales } from "./fuegos.js";      // fuegos artificiales al subir de nivel
+import { pintarMascotas, buscarMascota } from "./mascotas.js";        // mascotas (Lulu...) en el inicio
 
 // ===== TABLA DE PREMIOS (puntos de experiencia por cada cosa que haces) =====
 // Cámbialos a tu gusto. Lo difícil/constante vale más; lo fácil de repetir vale poco.
@@ -69,6 +71,7 @@ async function leerPerfil() {
     monedas: Number(x.monedas) || 0,
     comprados: Array.isArray(x.comprados) ? x.comprados : [],
     banner: x.banner || null,
+    mascota: x.mascota || null,       // { id, lugares:[...] } o { id:"ninguna" }
     diario: x.diario && x.diario.fecha ? x.diario : { fecha: "", cont: {} }
   };
 }
@@ -119,7 +122,10 @@ export async function darXP(clave, multiplicador, opciones) {
     });
 
     aviso("+" + ganado + " XP  ·  +" + monedas + " monedas");
-    if (despues > antes) { setTimeout(function () { aviso("¡Subiste al nivel " + despues + "!", true); }, 900); }
+    if (despues > antes) {
+      fuegosArtificiales(despues);
+      setTimeout(function () { aviso("¡Subiste al nivel " + despues + "!", true); }, 900);
+    }
     return { ganado: ganado, monedas: monedas, nivel: despues };
   } catch (error) {
     console.log("No se pudo dar XP:", error.code || error.message);
@@ -144,6 +150,25 @@ export async function comprarBanner(id) {
 export async function usarBanner(banner) {
   const perfil = await leerPerfil();
   await updateDoc(doc(db, "perfil", perfil.id), { banner: banner });
+}
+
+// Comprar una mascota (igual que un banner: el id se guarda en "comprados"; precio 0 = gratis)
+export async function comprarMascota(id) {
+  const m = buscarMascota(id);
+  if (!m) { throw new Error("Esa mascota no existe"); }
+  const perfil = await leerPerfil();
+  if (m.precio === 0 || perfil.comprados.indexOf(id) !== -1) { return perfil; }
+  if (perfil.monedas < m.precio) { throw new Error("Te faltan " + (m.precio - perfil.monedas) + " monedas"); }
+  perfil.comprados.push(id);
+  perfil.monedas -= m.precio;
+  await updateDoc(doc(db, "perfil", perfil.id), { comprados: perfil.comprados, monedas: perfil.monedas });
+  return perfil;
+}
+
+// Elige tu mascota y dónde aparece. mascota = { id, lugares:["barra","titulo",...] } | { id:"ninguna" }
+export async function usarMascota(mascota) {
+  const perfil = await leerPerfil();
+  await updateDoc(doc(db, "perfil", perfil.id), { mascota: mascota });
 }
 
 // ===== PINTAR EL BANNER en un <div class="banner"> =====
@@ -210,6 +235,7 @@ export function iniciarPerfil() {
       if (pintado === huella(perfil)) { return; }   // igual que lo que ya se ve: no se redibuja (nada parpadea)
       if (elBarra) { pintarBarraXP(elBarra, perfil); }
       if (elBanner) { await pintarBanner(elBanner, perfil); }
+      pintarMascotas(perfil);            // las mascotas van al final: ya existen la barra, el banner, etc.
     } catch (error) {
       console.log("No se pudo cargar el perfil:", error.code || error.message);
     }
