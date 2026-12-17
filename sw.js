@@ -4,7 +4,7 @@
 // (2) guarda una copia de tus archivos para que la app abra aunque no haya internet.
 
 // Nombre de la "caja" donde guardamos las copias. Si algún día quieres limpiar todo, cambia v1 por v2.
-const CACHE = "lecono-v10";
+const CACHE = "lecono-v11";
 
 // Archivos que se guardan desde la primera vez (el "cascarón" de la app)
 const ARCHIVOS = [
@@ -24,7 +24,7 @@ self.addEventListener("install", function (evento) {
       // y el service worker ni siquiera se instalaba. AHORA se guarda uno por uno:
       // si alguno falla, solo ese se salta (y queda anotado en la consola) y los demás sí se guardan.
       return Promise.all(ARCHIVOS.map(function (archivo) {
-        return cache.add(archivo).catch(function () {
+        return cache.add(new Request(archivo, { cache: "reload" })).catch(function () {
           console.log("sin copia (no se pudo guardar):", archivo);
         });
       }));
@@ -62,7 +62,7 @@ self.addEventListener("fetch", function (evento) {
   }
 
   evento.respondWith(
-    fetch(peticion)
+    fetch(peticion, { cache: "no-cache" }) // revalida siempre: GitHub Pages guarda 10 min en cache HTTP
       .then(function (respuesta) {
         // Guardamos una copia (clone() porque una respuesta solo se puede leer una vez)
         const copia = respuesta.clone();
@@ -73,7 +73,7 @@ self.addEventListener("fetch", function (evento) {
       })
       .catch(function () {
         // Sin internet: buscamos la copia guardada
-        return caches.match(peticion);
+        return caches.match(peticion, { ignoreSearch: true });
       })
   );
 });
