@@ -191,6 +191,34 @@ export async function pintarBanner(contenedor, perfil) {
   document.body.classList.add("con-banner"); // el CSS baja la tarjeta de la palabra para que no tape el banner
 }
 
+// ===== FOTO COMO FONDO DIFUMINADO (solo cuando el banner es una FOTO) =====
+// Pinta la foto en <div id="banner-fondo">: queda detrás del título, el saludo, la palabra del día y la barra de nivel.
+// El difuminado y el desvanecido de abajo los hace el CSS (ver "BANNER DE FOTO COMO FONDO" en style.css).
+// Devuelve true si la pintó; false si no hay foto (entonces el fondo se oculta).
+export async function pintarFondo(fondo, perfil) {
+  fondo.innerHTML = "";
+  const b = perfil.banner;
+  if (!b || b.tipo !== "foto") {
+    fondo.hidden = true;
+    document.body.classList.remove("con-fondo");
+    return false;
+  }
+  const dataUrl = await leerFoto(b.fotoV);
+  if (!dataUrl) {
+    fondo.hidden = true;
+    document.body.classList.remove("con-fondo");
+    return false;
+  }
+  const foto = document.createElement("div"); // la foto va en un hijo, así el difuminado no borra el degradado del padre
+  foto.classList.add("foto-fondo");
+  foto.style.backgroundImage = "url(" + dataUrl + ")";
+  foto.style.backgroundPosition = "center " + (typeof b.posY === "number" ? b.posY : 50) + "%";
+  fondo.appendChild(foto);
+  fondo.hidden = false;
+  document.body.classList.add("con-fondo");
+  return true;
+}
+
 // ===== BARRA DE NIVEL (una línea compacta) =====
 const MONEDA_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" opacity=".6"/></svg>';
 
@@ -209,19 +237,35 @@ export function pintarBarraXP(contenedor, perfil) {
 // Necesita en index.html: <div id="banner" class="banner" hidden></div> y <div id="barra-xp" class="barra-xp" hidden></div>
 export function iniciarPerfil() {
   onAuthStateChanged(auth, async function (usuario) {
-    const elBanner = document.getElementById("banner");
+    const elBanner = document.getElementById("banner");        // banner en tarjeta (dibujos de la tienda)
+    const elFondo = document.getElementById("banner-fondo");   // NUEVO: foto de fondo difuminada
     const elBarra = document.getElementById("barra-xp");
     if (!usuario) {
       if (elBanner) { elBanner.hidden = true; }
+      if (elFondo) { elFondo.hidden = true; }
       if (elBarra) { elBarra.hidden = true; }
-      document.body.classList.remove("con-banner");
+      document.body.classList.remove("con-banner", "con-fondo");
       return;
     }
     try {
       await darXP("visitaDiaria");       // +5 XP por abrir la app hoy (solo la primera vez del día)
       const perfil = await leerPerfil();  // lectura fresca (ya con la visita sumada)
       if (elBarra) { pintarBarraXP(elBarra, perfil); }
-      if (elBanner) { await pintarBanner(elBanner, perfil); }
+
+      // Foto = fondo difuminado detrás del encabezado. Dibujo de la tienda = tarjeta de siempre.
+      // (El tema "og" tiene la tarjeta central de color sólido: ahí la foto se queda en tarjeta.)
+      const esFoto = perfil.banner && perfil.banner.tipo === "foto";
+      const usarFondo = esFoto && elFondo && document.documentElement.getAttribute("data-tema") !== "og";
+      if (elFondo) { await pintarFondo(elFondo, usarFondo ? perfil : { banner: null }); }
+      if (elBanner) {
+        if (usarFondo) {
+          elBanner.hidden = true;
+          elBanner.innerHTML = "";
+          document.body.classList.remove("con-banner");
+        } else {
+          await pintarBanner(elBanner, perfil);
+        }
+      }
     } catch (error) {
       console.log("No se pudo cargar el perfil:", error.code || error.message);
     }

@@ -30,6 +30,9 @@
   </head>
 
   <body>
+  <!-- Fondo de FOTO (difuminado, se desvanece hacia abajo). perfil.js lo muestra solo si tu banner es una foto -->
+  <div id="banner-fondo" class="banner-fondo" hidden></div>
+
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <!-- Cada icono vive en un cuadro de 48x48. stroke-linecap/linejoin round = puntas redondeadas -->
@@ -92,8 +95,10 @@
   </defs>
 </svg>
     <main>
-      <h1>Lecono</h1>
+      <!-- Banner en tarjeta (dibujos de la tienda). Va ARRIBA del título: así la palabra del día
+           queda justo debajo de él y ya no se encima -->
       <div id="banner" class="banner" hidden></div>
+      <h1>Lecono</h1>
       <!-- Saludo según la hora: saludo.js lo escribe aquí -->
       <p id="saludo-hora" class="saludo"></p>
       <div id="barra-xp" class="barra-xp" hidden></div>
@@ -170,7 +175,7 @@
 
         </nav>
 
-         <!-- Fila con dos botones: Salir a la izquierda, SOS a la derecha -->
+         <!-- Fila con dos botones: Salir a la izquierda, la tuerca de Configuración a la derecha -->
         <div class="fila-botones">
           <button id="boton-salir" type="button" class="secundario">Salir</button>
 
@@ -181,8 +186,6 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </a>
-
-           <a id="boton-sos" class="sos" href="https://claude.ai/new" target="_blank" rel="noopener">SOS</a>
         </div>
 
         <!-- Selector de tema: tema.js llena las opciones -->
