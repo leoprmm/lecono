@@ -528,6 +528,8 @@ campoEntrada.addEventListener("keydown", function (evento) {
 // Botón de arriba: manda TODAS las entradas del blog en un solo archivo
 const botonClaudeTodo = document.getElementById("boton-claude-todo");
 botonClaudeTodo.innerHTML = ICONO_CLAUDE + "<span>Enviar a Claude</span>";
+botonClaudeTodo.title = "Enviar todo el blog a Claude";
+botonClaudeTodo.setAttribute("aria-label", "Enviar a Claude");
 botonClaudeTodo.addEventListener("click", async function () {
   try {
     if (!blogActual || entradas.length === 0) { alert("Este blog todavía no tiene entradas."); return; }
