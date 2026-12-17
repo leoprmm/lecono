@@ -7,7 +7,7 @@
 
 import {
   auth, db, onAuthStateChanged,
-  collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
+  collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
 
@@ -22,7 +22,8 @@ const blogId = new URLSearchParams(window.location.search).get("id");
 let blogs = [];          // lista de blogs: { id, titulo, numEntradas, creada, ultima }
 let blogActual = null;   // el blog abierto (uno de la lista de arriba), o null
 let entradas = [];       // entradas del blog abierto: { id, texto, creada, editada }
-let editandoId = null;   // id de la entrada que se está editando (null = ninguna)
+let editandoId = null;
+let nuevaId = null;       // la entrada recién agregada (para animarla)   // id de la entrada que se está editando (null = ninguna)
 
 // ===== ELEMENTOS DEL HTML =====
 
@@ -99,7 +100,68 @@ function crearBoton(texto, accion) {
   return boton;
 }
 
+// ===== CACHÉ LOCAL (para que todo aparezca al instante) =====
+// Guardamos en el teléfono la última copia de tus blogs. Al abrir la página se dibuja esa copia
+// de inmediato y la nube se lee por detrás; si hay algo nuevo, se actualiza solita.
+function cacheLeer(clave) {
+  try { return JSON.parse(localStorage.getItem(clave)); } catch (e) { return null; }
+}
+function cacheGuardar(clave, valor) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* lleno o bloqueado: no pasa nada */ }
+}
+const CLAVE_LISTA = "lecono-moi-lista";
+const CLAVE_BLOG = "lecono-moi-" + blogId;
+
+// ===== ENVIAR A CLAUDE =====
+// Arma un archivo .md con las entradas y abre la hoja de compartir del teléfono (ahí eliges Claude, Archivos, etc.).
+// Si el navegador no puede compartir archivos, lo descarga.
+function armarMarkdown(tituloBlog, lista) {
+  let md = "# " + tituloBlog + "\n\n";
+  md += "_Ideas exportadas de Moi (Lecono) el " + fechaCorta(Date.now()) + "_\n\n";
+  lista.slice().sort(function (a, b) { return a.creada - b.creada; }).forEach(function (e) {
+    md += "## " + tituloDelDia(e.creada) + (e.creada ? " · " + hora(e.creada) : "") + "\n\n" + e.texto + "\n\n";
+  });
+  return md;
+}
+
+async function enviarArchivo(tituloBlog, lista) {
+  const limpio = tituloBlog.replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/ +/g, "-") || "moi";
+  const nombre = "moi-" + limpio + ".md";
+  const texto = armarMarkdown(tituloBlog, lista);
+  const archivo = new File([texto], nombre, { type: "text/plain" });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try {
+      await navigator.share({ files: [archivo], title: "Moi · " + tituloBlog });
+    } catch (error) {
+      if (error.name !== "AbortError") { throw error; } // AbortError = cerraste la hoja: no es un error
+    }
+    return;
+  }
+  const url = URL.createObjectURL(archivo);
+  const a = document.createElement("a");
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+
+// Logo de chispa (rayos) para los botones de Claude
+const ICONO_CLAUDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6M5.3 5.3l4 4M14.7 14.7l4 4M18.7 5.3l-4 4M9.3 14.7l-4 4"/></g></svg>';
+
 // ===== SESIÓN =====
+
+// Dibujo inmediato con la copia guardada (antes de que Firebase termine de comprobar la sesión)
+(function pintarDeCache() {
+  if (blogId === null) {
+    const c = cacheLeer(CLAVE_LISTA);
+    if (c) { blogs = c; vistaLista.hidden = false; mostrarBlogs(); }
+  } else {
+    const c = cacheLeer(CLAVE_BLOG);
+    if (c && c.blog) {
+      blogActual = c.blog; entradas = c.entradas || [];
+      vistaBlog.hidden = false; mostrarEncabezado(); mostrarEntradas();
+    }
+  }
+})();
 
 onAuthStateChanged(auth, async function (usuario) {
   if (!usuario) {
@@ -135,6 +197,9 @@ async function cargarBlogs() {
         ultima: aMilisegundos(datos.ultima)
       });
     }
+    nuevos.sort(function (a, b) { return (b.ultima || b.creada) - (a.ultima || a.creada); });
+    blogs = nuevos;
+    mostrarBlogs();            // primer dibujo ya con lo que dice la nube; los conteos reales llegan enseguida
     // CONTEO REAL: en vez de fiarnos del número guardado en cada blog (que se podía quedar viejo),
     // contamos las entradas de verdad en la nube. Así la lista siempre dice la cantidad correcta.
     const lecturas = await Promise.all(nuevos.map(function (b) {
@@ -155,8 +220,9 @@ async function cargarBlogs() {
       return (b.ultima || b.creada) - (a.ultima || a.creada);
     });
     blogs = nuevos;
+    cacheGuardar(CLAVE_LISTA, blogs);
   } catch (error) {
-    alert("No se pudieron cargar los blogs: " + error.code);
+    if (blogs.length === 0) { alert("No se pudieron cargar los blogs: " + error.code); }
   }
 }
 
@@ -230,26 +296,21 @@ formularioBlog.addEventListener("submit", async function (evento) {
 // Carga el blog y sus entradas desde la nube
 async function cargarBlogAbierto() {
   try {
-    // Buscamos el blog por id dentro de la lista (son pocos, así que es lo más simple)
-    const resBlogs = await getDocs(collection(db, "blogs"));
-    let encontrado = null;
-    for (let i = 0; i < resBlogs.docs.length; i++) {
-      if (resBlogs.docs[i].id === blogId) {
-        const datos = resBlogs.docs[i].data();
-        encontrado = {
-          id: blogId,
-          titulo: datos.titulo || "(sin título)",
-          creada: aMilisegundos(datos.creada),
-          ultima: aMilisegundos(datos.ultima)
-        };
-      }
-    }
-    if (encontrado === null) {
+    // Blog y entradas se piden al mismo tiempo (antes eran dos esperas seguidas y se leían TODOS los blogs)
+    const [docBlog, resEntradas] = await Promise.all([
+      getDoc(doc(db, "blogs", blogId)),
+      getDocs(collection(db, "blogs", blogId, "entradas"))
+    ]);
+    if (!docBlog.exists()) {
       return false; // ese blog no existe (¿lo borraste?)
     }
-
-    // Las entradas viven en la subcolección: collection(db, "blogs", idDelBlog, "entradas")
-    const resEntradas = await getDocs(collection(db, "blogs", blogId, "entradas"));
+    const datosBlog = docBlog.data();
+    const encontrado = {
+      id: blogId,
+      titulo: datosBlog.titulo || "(sin título)",
+      creada: aMilisegundos(datosBlog.creada),
+      ultima: aMilisegundos(datosBlog.ultima)
+    };
     const nuevas = [];
     for (let i = 0; i < resEntradas.docs.length; i++) {
       const d = resEntradas.docs[i];
@@ -267,9 +328,10 @@ async function cargarBlogAbierto() {
 
     blogActual = encontrado;
     entradas = nuevas;
+    cacheGuardar(CLAVE_BLOG, { blog: blogActual, entradas: entradas });
     return true;
   } catch (error) {
-    alert("No se pudo cargar el blog: " + error.code);
+    if (!blogActual) { alert("No se pudo cargar el blog: " + error.code); }
     return null; // null = falló la conexión (distinto de false = no existe)
   }
 }
@@ -288,9 +350,11 @@ async function actualizarBlog() {
   if (resultado === null) {
     return; // sin conexión: ya se avisó con alert
   }
+  if (editandoId === null) { mostrarEntradas(); } // no pisamos lo que estás editando
   mostrarEncabezado();
-  mostrarEntradas();
 }
+
+function guardarCacheBlog() { cacheGuardar(CLAVE_BLOG, { blog: blogActual, entradas: entradas }); }
 
 function mostrarEncabezado() {
   tituloAbierto.textContent = blogActual.titulo;
@@ -352,9 +416,10 @@ function mostrarEntradas() {
         if (nuevoTexto === "") {
           return; // no dejamos guardar una entrada vacía
         }
-        await updateDoc(doc(db, "blogs", blogId, "entradas", e.id), { texto: nuevoTexto, editada: true });
-        editandoId = null;
-        await actualizarBlog();
+        const idEdit = e.id;
+        e.texto = nuevoTexto; e.editada = true; editandoId = null;
+        mostrarEntradas(); guardarCacheBlog();   // se ve al instante; la nube se actualiza por detrás
+        await updateDoc(doc(db, "blogs", blogId, "entradas", idEdit), { texto: nuevoTexto, editada: true });
       }));
       botones.appendChild(crearBoton("Cancelar", async function () {
         editandoId = null;
@@ -378,22 +443,40 @@ function mostrarEntradas() {
 
       const botones = document.createElement("div");
       botones.classList.add("nota-botones");
+      const botonClaude = crearBoton("", async function () {
+        await enviarArchivo(blogActual.titulo + " - " + fechaCorta(e.creada), [e]);
+      });
+      botonClaude.classList.add("btn-claude", "chico");
+      botonClaude.innerHTML = ICONO_CLAUDE + "<span>Claude</span>";
+      botonClaude.title = "Guardar esta entrada como archivo para mandársela a Claude";
+      botones.appendChild(botonClaude);
       botones.appendChild(crearBoton("Editar", async function () {
         editandoId = e.id;
         mostrarEntradas();
       }));
       botones.appendChild(crearBoton("Borrar", async function () {
-        await deleteDoc(doc(db, "blogs", blogId, "entradas", e.id));
-        await actualizarBlog();
-        await guardarResumen(false);
+        const idBorrar = e.id;
+        const li = botones.closest("li");
+        if (li) { li.classList.add("sale-item"); await new Promise(function (r) { setTimeout(r, 180); }); }
+        entradas = entradas.filter(function (x) { return x.id !== idBorrar; });
+        mostrarEncabezado(); mostrarEntradas(); guardarCacheBlog();
+        try {
+          await deleteDoc(doc(db, "blogs", blogId, "entradas", idBorrar));
+          await guardarResumen(false);
+        } catch (error) {
+          alert("No se pudo borrar en la nube: " + (error.code || error.message));
+          actualizarBlog(); // volvemos a leer la nube para que la pantalla diga la verdad
+        }
       }));
       pie.appendChild(botones);
 
       li.appendChild(pie);
     }
 
+    if (e.id === nuevaId) { li.classList.add("entra-item"); }
     listaEntradas.appendChild(li);
   }
+  nuevaId = null;
 
   if (mostradas === 0) {
     const vacio = document.createElement("li");
@@ -413,15 +496,24 @@ formularioEntrada.addEventListener("submit", async function (evento) {
   }
 
   try {
-    await addDoc(collection(db, "blogs", blogId, "entradas"), {
+    // La entrada aparece AL INSTANTE con una copia local y luego se confirma con la nube
+    const temporal = { id: "tmp" + Date.now(), texto: texto, creada: Date.now(), editada: false };
+    entradas.unshift(temporal);
+    nuevaId = temporal.id;
+    formularioEntrada.reset();
+    mostrarEncabezado(); mostrarEntradas();
+    const ref = await addDoc(collection(db, "blogs", blogId, "entradas"), {
       texto: texto,
       creada: serverTimestamp() // hora del servidor: de aquí salen el día y la hora que se muestran
     });
-    formularioEntrada.reset();
+    temporal.id = ref.id;
+    guardarCacheBlog();
     darXP("entradaBlog"); // NUEVO: XP por escribir (máx. 3 veces al día)
-    await actualizarBlog();
     await guardarResumen(true);
   } catch (error) {
+    entradas = entradas.filter(function (x) { return x.id.indexOf("tmp") !== 0; });
+    campoEntrada.value = texto; // te devolvemos lo que escribiste para que no se pierda
+    mostrarEncabezado(); mostrarEntradas();
     alert("No se pudo guardar la entrada: " + error.code);
   }
 });
@@ -430,6 +522,18 @@ formularioEntrada.addEventListener("submit", async function (evento) {
 campoEntrada.addEventListener("keydown", function (evento) {
   if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
     formularioEntrada.requestSubmit();
+  }
+});
+
+// Botón de arriba: manda TODAS las entradas del blog en un solo archivo
+const botonClaudeTodo = document.getElementById("boton-claude-todo");
+botonClaudeTodo.innerHTML = ICONO_CLAUDE + "<span>Enviar a Claude</span>";
+botonClaudeTodo.addEventListener("click", async function () {
+  try {
+    if (!blogActual || entradas.length === 0) { alert("Este blog todavía no tiene entradas."); return; }
+    await enviarArchivo(blogActual.titulo, entradas);
+  } catch (error) {
+    alert("No se pudo crear el archivo: " + (error.message || error.code));
   }
 });
 

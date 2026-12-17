@@ -6,7 +6,11 @@
     <!-- Ajuste al ancho del celular -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lecono</title> <!-- Título de la pestaña -->
-    <link rel="stylesheet" href="style.css?v=11"> <!-- Estilos compartidos -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
+    <link rel="stylesheet" href="style.css?v=12"> <!-- Estilos compartidos -->
         <!-- ===== APP: esto convierte la página en una app instalable ===== -->
      <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
 
@@ -141,7 +145,7 @@
           <!-- Blog (antes Tareas): lleva a blog.html -->
           <a class="modulo" href="blog.html">
            <svg class="icono"><use href="#ic-cerebro"/></svg>
-            <span class="nombre">Blog</span>
+            <span class="nombre">Moi</span>
           </a>
 
           <!-- El <span> vacío "aviso" es donde inicio.js escribe, por ejemplo, "1 vencido · 2 para hoy" -->
