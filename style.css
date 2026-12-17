@@ -695,6 +695,7 @@ html[data-tema="corz"] {
   --acento: #e53935; --on-acento: #ffffff; --boton: #c62828; --on-boton: #ffffff;
   --anillo: rgba(229,57,53,.28); --sombra: rgba(120,0,10,.45);
 }
+
 /* Detalles en otras tonalidades de rojo */
 html[data-tema="corz"] h1::after { background: linear-gradient(90deg, #ff6e6e, #b71c1c); width: 44px; }
 html[data-tema="corz"] li.dia-titulo { color: #ff7b7b; }
@@ -704,6 +705,227 @@ html[data-tema="corz"] .modulo .nombre { color: #c96a6e; }
 html[data-tema="corz"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
 html[data-tema="corz"] .resumen { border-left-color: #ff5252; }
 html[data-tema="corz"] .sos { color: #ff5252; border-color: #ff5252; }
+
+/* =====================================================================
+   TEMAS de Lecono  ·  pega este archivo COMPLETO al FINAL de style.css
+   (si ya habías pegado la versión anterior de tema.css, BÓRRALA y deja solo esta)
+
+   Cómo funciona:
+   - Cada tema es un grupito de colores (variables) con nombre. Todo el diseño usa esas variables.
+   - tema.js pone el atributo data-tema="..." en <html> y aquí abajo cada tema define sus colores.
+   - El tema "og" es tu diseño ANTERIOR (gris y blanco): este bloque se apaga solo cuando está activo.
+   ===================================================================== */
+
+
+/* ---- BASE ---- */
+html:not([data-tema="og"]) { background: var(--fondo); color-scheme: dark; }
+html:not([data-tema="og"]) body {
+  background: radial-gradient(900px 420px at 50% -80px, var(--brillo) 0%, var(--fondo) 70%) no-repeat, var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  -webkit-font-smoothing: antialiased;
+}
+html:not([data-tema="og"]) ::selection { background: var(--acento); color: var(--on-acento); }
+html:not([data-tema="og"]) main { position: relative; background: transparent; border-radius: 0; padding: 12px 0; animation: entra .35s ease-out both; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-tema="og"]) main { animation: none; } }
+
+/* ---- TÍTULOS ---- */
+html:not([data-tema="og"]) h1 { font-weight: 300; font-size: 34px; letter-spacing: .02em; margin-bottom: 18px; color: var(--texto); }
+html:not([data-tema="og"]) h1::after { content: ""; display: block; width: 34px; height: 2px; background: var(--acento); margin-top: 10px; border-radius: 2px; }
+html:not([data-tema="og"]) h2 { font-weight: 500; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--suave); }
+html:not([data-tema="og"]) p, html:not([data-tema="og"]) .secundario-texto, html:not([data-tema="og"]) .blog-resumen, html:not([data-tema="og"]) .nota-fecha { color: var(--suave); }
+html:not([data-tema="og"]) .nota-texto, html:not([data-tema="og"]) .blogs li a, html:not([data-tema="og"]) #resultados-busqueda li a { color: var(--texto); }
+html:not([data-tema="og"]) .volver { color: var(--suave); text-decoration: none; letter-spacing: .04em; font-size: 14px; }
+@media (hover: hover) { html:not([data-tema="og"]) .volver:hover { color: var(--acento); } }
+
+/* ---- MENÚ: lo ÚNICO en cuadros ---- */
+html:not([data-tema="og"]) .menu { gap: 14px; }
+html:not([data-tema="og"]) .modulo {
+  background: linear-gradient(160deg, var(--tile-a) 0%, var(--tile-b) 100%);
+  border: 1px solid var(--linea);
+  border-radius: 22px;
+  color: var(--texto);
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+html:not([data-tema="og"]) .modulo .nombre { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--suave); }
+@media (hover: hover) {
+  html:not([data-tema="og"]) .modulo:hover { border-color: var(--acento); transform: translateY(-2px); box-shadow: 0 8px 24px var(--sombra); }
+  html:not([data-tema="og"]) .modulo:hover .nombre { color: var(--acento); }
+}
+html:not([data-tema="og"]) .modulo:active { transform: scale(.97); }
+html:not([data-tema="og"]) .aviso { color: var(--acento); letter-spacing: .06em; }
+
+/* ---- LISTAS: renglones planos ---- */
+html:not([data-tema="og"]) li { background: transparent; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; padding: 14px 2px; color: var(--texto); }
+html:not([data-tema="og"]) li:last-child { border-bottom: 0; }
+html:not([data-tema="og"]) .blogs li, html:not([data-tema="og"]) .blogs li a { background: transparent; }
+html:not([data-tema="og"]) .blogs li a { padding: 14px 2px; }
+html:not([data-tema="og"]) li.dia-titulo { border-bottom: 0; padding: 18px 0 2px; color: var(--acento); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+html:not([data-tema="og"]) li.vacio { color: var(--suave); text-align: center; }
+html:not([data-tema="og"]) li.hecha { opacity: .45; }
+html:not([data-tema="og"]) li.con-barra { overflow: visible; }
+html:not([data-tema="og"]) .barra-categoria { width: 3px; border-radius: 3px; top: 12px; bottom: 12px; }
+html:not([data-tema="og"]) .renglones li.renglon { border-left: 2px solid var(--linea); padding-left: 12px; }
+html:not([data-tema="og"]) .renglones li.suma { border-left-color: #6fbf8b; }
+html:not([data-tema="og"]) .renglones li.resta { border-left-color: #d46a6a; }
+
+/* ---- CAMPOS Y BOTONES ---- */
+html:not([data-tema="og"]) input, html:not([data-tema="og"]) select, html:not([data-tema="og"]) textarea {
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--linea); border-radius: 12px;
+  transition: border-color .2s, box-shadow .2s;
+}
+html:not([data-tema="og"]) input:focus, html:not([data-tema="og"]) select:focus, html:not([data-tema="og"]) textarea:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px var(--anillo); }
+html:not([data-tema="og"]) ::placeholder { color: var(--suave); opacity: .6; }
+html:not([data-tema="og"]) button { background: var(--boton); color: var(--on-boton); border: 0; border-radius: 12px; font-weight: 600; letter-spacing: .02em; transition: transform .15s, background .2s; }
+@media (hover: hover) { html:not([data-tema="og"]) button:hover { background: var(--acento); color: var(--on-acento); } }
+html:not([data-tema="og"]) button:active { transform: scale(.97); }
+html:not([data-tema="og"]) .secundario, html:not([data-tema="og"]) li button, html:not([data-tema="og"]) .acciones button, html:not([data-tema="og"]) .nota-botones button { background: transparent; color: var(--suave); border: 1px solid var(--linea); font-weight: 500; }
+@media (hover: hover) { html:not([data-tema="og"]) .secundario:hover, html:not([data-tema="og"]) li button:hover { background: transparent; color: var(--acento); border-color: var(--acento); } }
+html:not([data-tema="og"]) .chip { background: transparent; color: var(--suave); border: 1px solid var(--linea); font-weight: 500; }
+html:not([data-tema="og"]) .chip.activo { background: var(--acento); color: var(--on-acento); border-color: var(--acento); }
+@media (hover: hover) { html:not([data-tema="og"]) .chip:hover { background: transparent; color: var(--acento); border-color: var(--acento); } html:not([data-tema="og"]) .chip.activo:hover { background: var(--acento); color: var(--on-acento); } }
+html:not([data-tema="og"]) input[type="checkbox"] { accent-color: var(--acento); }
+html:not([data-tema="og"]) .resumen { background: transparent; border: 0; border-left: 2px solid var(--acento); border-radius: 0; padding: 4px 0 4px 14px; }
+html:not([data-tema="og"]) .resumen-grande { font-weight: 300; letter-spacing: .01em; color: var(--texto); }
+html:not([data-tema="og"]) details.porver summary { background: transparent; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; color: var(--suave); letter-spacing: .06em; }
+
+
+
+/* ---- PALABRA DEL DÍA (cuadrito arriba a la derecha; vale en todos los temas) ---- */
+.palabra-caja { position: absolute; top: 6px; right: 0; z-index: 5; }
+.palabra-caja summary {
+  list-style: none; cursor: pointer; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, var(--tile-a), var(--tile-b)); border: 1px solid var(--linea); border-radius: 14px;
+  color: var(--acento); font-size: 16px; font-weight: 600; padding: 0; margin: 0; transition: border-color .2s;
+}
+.palabra-caja summary::-webkit-details-marker { display: none; }
+.palabra-caja[open] summary { border-color: var(--acento); }
+.palabra-caja .palabra-popover {
+  position: absolute; top: 54px; right: 0; width: min(300px, calc(100vw - 32px));
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: 16px; padding: 16px;
+  box-shadow: 0 16px 40px var(--sombra); animation: entra .2s ease-out both;
+}
+.palabra-popover .palabra { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
+.palabra-popover .palabra p { margin: 0 0 6px; }
+.palabra-popover .palabra p:first-child { color: var(--texto); font-size: 24px; font-weight: 300; }
+
+/* ---- SALIR / SOS y selector de tema (valen en TODOS los temas, incluido og) ---- */
+.fila-botones { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
+.fila-botones .secundario { margin-top: 0; width: auto; }
+.sos { display: inline-block; background: transparent; color: #ef4444; border: 1.5px solid #ef4444; text-decoration: none; padding: 9px 20px; border-radius: 12px; font-weight: 700; letter-spacing: .18em; font-size: 13px; transition: background .2s, box-shadow .2s; }
+@media (hover: hover) { .sos:hover { background: rgba(239,68,68,.12); box-shadow: 0 0 14px rgba(239,68,68,.35); } }
+.sos:active { background: rgba(239,68,68,.2); }
+.selector-tema { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: #999; font-size: 14px; }
+.selector-tema select { width: auto; flex: 1; }
+
+/* ================== COLORES DE CADA TEMA ================== */
+/* Cada línea es un color con un trabajo:
+   fondo = fondo de la página · brillo = resplandor de arriba · superficie = campos y popovers
+   tile-a / tile-b = degradado de los cuadros del menú · linea = bordes · texto / suave = letras
+   acento = detalle de color · on-acento = letra sobre el acento · boton / on-boton = botón principal
+   anillo = halo al escribir en un campo · sombra = sombras · fuente = tipo de letra */
+
+/* NEGRO ELEGANTE (el default: es el que vale si no escoges nada) */
+:root {
+  --fondo: #0a0a0a; --brillo: #1b1b1b; --superficie: #131313; --tile-a: #161616; --tile-b: #0e0e0e;
+  --linea: #242424; --texto: #ededed; --suave: #8c8c8c;
+  --acento: #d4b483; --on-acento: #0a0a0a; --boton: #ededed; --on-boton: #0a0a0a;
+  --anillo: rgba(212,180,131,.15); --sombra: rgba(0,0,0,.6);
+  --fuente: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+
+/* BLANCO: todo claro y limpio */
+html[data-tema="blanco"] {
+  --fondo: #ffffff; --brillo: #f3f3f3; --superficie: #f6f6f6; --tile-a: #ffffff; --tile-b: #f4f4f4;
+  --linea: #e4e4e4; --texto: #111111; --suave: #6b6b6b;
+  --acento: #111111; --on-acento: #ffffff; --boton: #111111; --on-boton: #ffffff;
+  --anillo: rgba(0,0,0,.08); --sombra: rgba(0,0,0,.12);
+  color-scheme: light;
+}
+
+/* OBSIDIANA: gris carbón con morado, como la app Obsidian */
+html[data-tema="obsidiana"] {
+  --fondo: #161616; --brillo: #241f3a; --superficie: #202020; --tile-a: #232323; --tile-b: #1b1b1b;
+  --linea: #363636; --texto: #dadada; --suave: #9a9a9a;
+  --acento: #8b7cf6; --on-acento: #ffffff; --boton: #7f6df2; --on-boton: #ffffff;
+  --anillo: rgba(139,124,246,.25); --sombra: rgba(0,0,0,.55);
+}
+
+/* MATRIX: negro y verde fósforo, letra de terminal */
+html[data-tema="matrix"] {
+  --fondo: #000000; --brillo: #04210b; --superficie: #020a04; --tile-a: #031208; --tile-b: #000000;
+  --linea: #0c4a1a; --texto: #00ff41; --suave: #00a82d;
+  --acento: #00ff41; --on-acento: #000000; --boton: #00ff41; --on-boton: #000000;
+  --anillo: rgba(0,255,65,.25); --sombra: rgba(0,255,65,.18);
+  --fuente: "Courier New", Consolas, Menlo, monospace;
+}
+html[data-tema="matrix"] h1 { text-shadow: 0 0 10px rgba(0,255,65,.6); }
+
+/* DRACULA (el clásico de los editores) */
+html[data-tema="dracula"] {
+  --fondo: #282a36; --brillo: #353849; --superficie: #303341; --tile-a: #343746; --tile-b: #2b2d3a;
+  --linea: #44475a; --texto: #f8f8f2; --suave: #8f9bc7;
+  --acento: #bd93f9; --on-acento: #282a36; --boton: #bd93f9; --on-boton: #282a36;
+  --anillo: rgba(189,147,249,.25); --sombra: rgba(0,0,0,.5);
+}
+
+/* MONOKAI */
+html[data-tema="monokai"] {
+  --fondo: #272822; --brillo: #34352c; --superficie: #2f3029; --tile-a: #33342c; --tile-b: #2a2b25;
+  --linea: #49483e; --texto: #f8f8f2; --suave: #a59f85;
+  --acento: #a6e22e; --on-acento: #272822; --boton: #a6e22e; --on-boton: #272822;
+  --anillo: rgba(166,226,46,.22); --sombra: rgba(0,0,0,.5);
+}
+
+/* SOLARIZED DARK */
+html[data-tema="solarized"] {
+  --fondo: #002b36; --brillo: #07414f; --superficie: #073642; --tile-a: #08404e; --tile-b: #00323d;
+  --linea: #15515f; --texto: #eee8d5; --suave: #839496;
+  --acento: #2aa198; --on-acento: #002b36; --boton: #2aa198; --on-boton: #002b36;
+  --anillo: rgba(42,161,152,.25); --sombra: rgba(0,0,0,.45);
+}
+
+/* CORZ: negro con rojos en distintas tonalidades (guinda, carmesí, coral) */
+html[data-tema="corz"] {
+  --fondo: #050505; --brillo: #2b0a0d; --superficie: #0f0808; --tile-a: #1a0a0c; --tile-b: #0a0405;
+  --linea: #3d1216; --texto: #f4e7e7; --suave: #a97c80;
+  --acento: #e53935; --on-acento: #ffffff; --boton: #c62828; --on-boton: #ffffff;
+  --anillo: rgba(229,57,53,.28); --sombra: rgba(120,0,10,.45);
+}
+/* Detalles en otras tonalidades de rojo */
+html[data-tema="corz"] h1::after { background: linear-gradient(90deg, #ff6e6e, #b71c1c); width: 44px; }
+html[data-tema="corz"] li.dia-titulo { color: #ff7b7b; }
+html[data-tema="corz"] .saludo span, html[data-tema="corz"] .aviso { color: #ff8a80; }
+html[data-tema="corz"] .modulo:hover { border-color: #ff5252; }
+html[data-tema="corz"] .modulo .nombre { color: #c96a6e; }
+html[data-tema="corz"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
+html[data-tema="corz"] .resumen { border-left-color: #ff5252; }
+html[data-tema="corz"] .sos { color: #ff5252; border-color: #ff5252; }
+
+/* MENA: rosa kawaii, claro y suavecito */
+html[data-tema="mena"] {
+  --fondo: #fff1f7; --brillo: #ffe0ee; --superficie: #ffe6f1; --tile-a: #fffafc; --tile-b: #ffe9f3;
+  --linea: #f8c9dd; --texto: #5a2a45; --suave: #b77a98;
+  --acento: #ff6fa5; --on-acento: #ffffff; --boton: #ff6fa5; --on-boton: #ffffff;
+  --anillo: rgba(255,111,165,.22); --sombra: rgba(255,111,165,.28);
+  --fuente: ui-rounded, "Nunito", "Quicksand", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+html[data-tema="mena"] h1::after { background: linear-gradient(90deg, #ff6fa5, #ffb3d1); width: 44px; height: 3px; }
+html[data-tema="mena"] .modulo { border-radius: 28px; }
+html[data-tema="mena"] .modulo .icono { filter: drop-shadow(0 0 4px rgba(255,111,165,.45)); }
+
+/* PANDA: blanco y negro, predomina el negro */
+html[data-tema="panda"] {
+  --fondo: #000000; --brillo: #161616; --superficie: #0c0c0c; --tile-a: #0f0f0f; --tile-b: #000000;
+  --linea: #2e2e2e; --texto: #ffffff; --suave: #9b9b9b;
+  --acento: #ffffff; --on-acento: #000000; --boton: #ffffff; --on-boton: #000000;
+  --anillo: rgba(255,255,255,.18); --sombra: rgba(255,255,255,.08);
+}
+html[data-tema="panda"] .modulo { border-width: 1.5px; border-color: #3a3a3a; }
+html[data-tema="panda"] .modulo .icono { filter: drop-shadow(0 0 3px rgba(255,255,255,.5)); }
+
 /* ===== SALUDO + TARJETA DE LA PALABRA DEL DÍA (pégalo al FINAL de style.css, después de tema.css) ===== */
 
 /* Saludo bajo el título. El max-width deja libre el lado derecho para la tarjeta */
@@ -802,3 +1024,53 @@ html[data-tema="blanco"] .modulo .icono { filter: none; }
 
 /* Escritorio: iconos más grandes en los cuadros */
 @media (min-width: 900px) { html[data-vista="cuadricula"] .modulo .icono { width: 60px; height: 60px; } }
+
+/* ===== DISEÑO PARA LAPTOP en TODAS las páginas (pégalo al FINAL de style.css, de último) =====
+   @media (min-width: 900px) = "solo si la ventana mide 900 px o más de ancho".
+   En el celular NADA de esto se aplica: se ve igual que ahora. */
+@media (min-width: 900px) {
+
+  /* 1) Todas las páginas se ensanchan (antes eran una columna angosta de celular) */
+  main { max-width: 1080px; }
+
+  /* La configuración se queda angosta: son pocos ajustes y se leen mejor juntos */
+  main:has(.apartado) { max-width: 720px; }
+
+  /* 2) FORMULARIOS: en vez de una pila vertical, una rejilla de columnas.
+        auto-fit = acomoda cuantas columnas quepan, cada una de mínimo 190 px */
+  .formulario-vertical {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .formulario-vertical > * { margin: 0; }
+  /* Lo que debe ocupar todo el ancho: el texto principal, cuadros de texto largos y los botones de fecha rápida */
+  .formulario-vertical > input[type="text"]:first-child,
+  .formulario-vertical > textarea,
+  .formulario-vertical > .filtros { grid-column: 1 / -1; }
+  .formulario-vertical > button { width: 100%; }
+
+  /* Formularios en fila (crear blog/cuenta, por ver): el campo se estira y el botón queda a su lado */
+  #formulario-blog, #formulario-porver { max-width: 640px; }
+
+  /* 3) LISTAS EN COLUMNAS: las tarjetas se reparten en 2 o 3 columnas */
+  #lista-pendientes, #lista-habitos, #historial, .renglones,
+  main:has(#formulario-pelicula) > ul {
+    display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 48px; align-items: start;
+  }
+  .blogs { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 36px; }   /* blogs y cuentas: 3 columnas */
+  #lista-habitos { grid-template-columns: repeat(3, 1fr); }                           /* hábitos: 3 columnas */
+  li.vacio, li.dia-titulo { grid-column: 1 / -1; }  /* mensajes de "vacío" ocupan todo el ancho */
+
+  /* Entradas del blog: una sola columna, pero con ancho cómodo para leer (no hasta los bordes) */
+  #lista-entradas { max-width: 820px; }
+
+  /* Cuadro de resultado (Cuentas/Weekl) y buscador no necesitan ser tan anchos */
+  .resumen { max-width: 640px; }
+  .buscador { max-width: 520px; }
+
+  /* Botones sueltos de la barra de opciones: de su tamaño natural, no a lo ancho */
+  #borrar-hechos, #boton-reporte, #boton-nueva-semana { width: auto; }
+  .acciones-blog .secundario { width: auto; }
+}
