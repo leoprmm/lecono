@@ -4,13 +4,13 @@
 // (2) guarda una copia de tus archivos para que la app abra aunque no haya internet.
 
 // Nombre de la "caja" donde guardamos las copias. Si algún día quieres limpiar todo, cambia v1 por v2.
-const CACHE = "lecono-v32";
+const CACHE = "lecono-v33";
 
 // Archivos que se guardan desde la primera vez (el "cascarón" de la app)
 const ARCHIVOS = [
   "./",
   "index.html", "blog.html", "pendientes.html", "peliculas.html", "weekl.html", "cuentas.html",
-  "style.css", "firebase.js", "inicio.js", "blog.js", "pendientes.js", "rank.js", "fuegos.js", "mascotas.js", "fechas.js",
+  "style.css", "firebase.js", "inicio.js", "blog.js", "pendientes.js", "rank.js", "rank-apis.js", "fuegos.js", "mascotas.js", "fechas.js",
   "palabras.js", "weekl.js", "cuentas.js", "buscador.js", "tema.js", "temas.js", "saludo.js", "config.html", "banners.js", "rarezas.js", "perfil.js", "tienda.html", "tienda.js", "config.js",
   "pwa.js", "ui.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];

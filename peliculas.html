@@ -40,12 +40,32 @@
       <h1>Rank</h1>
       <p>Califica lo que sea con rangos, como una tier list</p>
 
-      <!-- Formulario: título + tipo + rango (S a F) o "Por ver" -->
-      <form id="formulario-rank" class="formulario-vertical">
-        <input type="text" id="rank-titulo" placeholder="¿Qué vas a calificar?" maxlength="80" required>
+      <!-- Formulario: categoría + búsqueda automática (APIs públicas) + título/creador/año + rango (S a F) o "Por ver" -->
+      <form id="formulario-rank" class="formulario-vertical rank-form" autocomplete="off">
+        <!-- Categoría: la dibuja rank.js (Películas, Series, Libros, Canciones + las tuyas creadas con +) -->
+        <select id="rank-tipo" aria-label="Categoría"></select>
 
-        <!-- Tipo de cosa: lo dibuja rank.js a partir de la lista TIPOS -->
-        <select id="rank-tipo"></select>
+        <!-- Buscador automático: se oculta en las categorías personalizadas (ahí todo es manual) -->
+        <div id="rank-busqueda" class="rank-busqueda">
+          <div class="rank-busqueda-campo">
+            <input type="search" id="rank-api-buscar" placeholder="Buscar..." aria-label="Buscar portada y datos" aria-autocomplete="list" aria-controls="rank-sugerencias" aria-expanded="false" role="combobox">
+            <ul id="rank-sugerencias" class="rank-sugerencias" role="listbox" hidden></ul>
+          </div>
+          <span id="rank-api-estado" class="rank-api-estado" aria-live="polite"></span>
+        </div>
+
+        <!-- Vista previa de la portada elegida + datos editables a mano -->
+        <div class="rank-form-fila">
+          <div id="rank-portada-vista" class="rank-portada rank-portada-form" aria-hidden="true"></div>
+          <div class="rank-form-campos">
+            <input type="text" id="rank-titulo" placeholder="¿Qué vas a calificar?" maxlength="80" required>
+            <input type="text" id="rank-creador" placeholder="Director (opcional)" maxlength="80">
+            <div class="rank-form-mini">
+              <input type="text" id="rank-anio" placeholder="Año" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" title="Año de 4 dígitos (opcional)">
+              <button type="button" id="rank-quitar-portada" class="secundario" hidden>Quitar portada</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Rangos: botones de colores. rank.js los dibuja y guarda cuál elegiste -->
         <div id="rank-tiers" class="rank-tiers" role="group" aria-label="Rango"></div>
@@ -62,11 +82,26 @@
       <!-- Buscar por texto (también funciona junto con los filtros de abajo) -->
       <input type="search" id="rank-buscar" class="buscador" placeholder="Buscar... (ej. matrix)">
 
-      <!-- Filtros: por tipo y por rango. Se pueden combinar (ej. Películas + S) -->
+      <!-- Filtros: por categoría (con botón + al final) y por rango. Se pueden combinar (ej. Películas + S) -->
       <div id="rank-filtro-tipo" class="filtros"></div>
       <div id="rank-filtro-tier" class="filtros"></div>
 
       <ul id="rank-lista" class="rank-lista"></ul>
+
+      <!-- Ventanita para crear / borrar categorías personalizadas (Anime, Videojuegos, Lugares...) -->
+      <dialog id="rank-dialogo-cat" class="rank-dialogo" aria-labelledby="rank-dialogo-titulo">
+        <div class="rank-dialogo-caja">
+          <h2 id="rank-dialogo-titulo">Nueva categoría</h2>
+          <p class="rank-pista">En tus categorías personalizadas no hay búsqueda automática: llenas todo a mano.</p>
+          <div class="rank-cat-fila">
+            <input type="text" id="rank-cat-nombre" placeholder="Ej. Anime, Videojuegos, Lugares..." maxlength="24" aria-label="Nombre de la categoría">
+            <button type="button" id="rank-cat-crear" class="btn-add">Crear</button>
+          </div>
+          <span id="rank-cat-aviso" class="rank-api-estado" aria-live="polite"></span>
+          <ul id="rank-cat-lista" class="rank-cat-lista"></ul>
+          <button type="button" id="rank-cat-cerrar" class="secundario">Cerrar</button>
+        </div>
+      </dialog>
     </main>
 
     <script type="module" src="rank.js"></script>
