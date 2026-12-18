@@ -1386,7 +1386,7 @@ main > h1, #titulo-app { position: relative; }
 .articulo.rar-poor .banner {
   border-color: rgba(156,163,175,.38);
   background:
-    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--acento, #fff) 11%, transparent), transparent 68%),
+    radial-gradient(circle at 74% 50%, color-mix(in srgb, var(--acento, #fff) 11%, transparent), transparent 68%),
     linear-gradient(160deg, var(--tile-a, #1c1c1c), var(--tile-b, #0d0d0d));
 }
 .banner svg.bn-poor {
@@ -1395,7 +1395,20 @@ main > h1, #titulo-app { position: relative; }
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--acento, #fff) 48%, transparent));
 }
 #banner:has(svg.bn-poor)::after {
-  opacity: .35;
+  opacity: .28;
+}
+/* En Home: arte Poor recargado a la derecha con desvanecido suave a la izquierda para dejar limpio el saludo/XP */
+#banner svg.bn-poor {
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.14) 0%, rgba(0,0,0,.55) 36%, #000 58%);
+  mask-image: linear-gradient(to right, rgba(0,0,0,.14) 0%, rgba(0,0,0,.55) 36%, #000 58%);
+}
+@media (max-width: 899px) {
+  #banner svg.bn-poor {
+    position: absolute; right: 0; top: 32px;
+    width: 100%; height: 162px;
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.08) 0%, rgba(0,0,0,.48) 32%, #000 58%);
+    mask-image: linear-gradient(to right, rgba(0,0,0,.08) 0%, rgba(0,0,0,.48) 32%, #000 58%);
+  }
 }
 html[data-tema="blanco"] .banner svg.bn-poor,
 html[data-tema="mena"] .banner svg.bn-poor,
