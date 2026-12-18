@@ -1,8 +1,9 @@
-// ===== banners.js: catálogo Pro Max de 14 banners estándar de la tienda =====
+// ===== banners.js: catálogo de banners de la tienda organizados por RAREZA =====
 // Cada banner es una ilustración SVG multicapa a color (gradientes atmosféricos, iluminación dramática,
 // textura sutil y micro-animaciones ligeras en CSS/GPU).
 // IMPORTANTE: cada banner usa un prefijo único en sus <defs> para que los gradientes jamás choquen
-// cuando los 14 se muestran a la vez en la vitrina de la Tienda.
+// cuando se muestran a la vez en la vitrina de la Tienda.
+import { TEMAS_TIENDA } from "./temas.js";
 
 // Generador determinista (misma semilla = mismo resultado en cada carga)
 function azar(semilla) {
@@ -468,67 +469,6 @@ function svgIslaFlotante() {
 }
 
 // =========================================================================
-// 8. ARÁCNIDO — Negro puro alto contraste, telaraña plateada fina, gotas y araña blanca
-// =========================================================================
-function svgAracnido() {
-  const cx = 918, cy = 148, radios = 14, anillos = 7, R = 225;
-  const r = azar(707);
-  const angs = [];
-  for (let i = 0; i < radios; i++) { angs.push((i * 2 * Math.PI / radios) + (r() - 0.5) * 0.08); }
-  let hilos = "", espiral = "", gotas = "";
-  angs.forEach(function (a) {
-    hilos += 'M' + cx + ' ' + cy + 'L' + Math.round(cx + Math.cos(a) * R * 1.45) + ' ' + Math.round(cy + Math.sin(a) * R * 1.15);
-  });
-  for (let i = 1; i <= anillos; i++) {
-    const rad = (R * Math.pow(i / anillos, 1.12));
-    for (let k = 0; k < radios; k++) {
-      const a1 = angs[k], a2 = angs[(k + 1) % radios];
-      const x1 = cx + Math.cos(a1) * rad, y1 = cy + Math.sin(a1) * rad;
-      const x2 = cx + Math.cos(a2) * rad, y2 = cy + Math.sin(a2) * rad;
-      const am = (a1 + (k === radios - 1 ? a2 + 2 * Math.PI : a2)) / 2;
-      const cr = rad * 0.89;
-      espiral += 'M' + x1.toFixed(0) + ' ' + y1.toFixed(0) + 'Q' + (cx + Math.cos(am) * cr).toFixed(0) + ' ' + (cy + Math.sin(am) * cr).toFixed(0) + ' ' + x2.toFixed(0) + ' ' + y2.toFixed(0);
-      if (i >= 2 && r() > 0.68) {
-        const gr = (1.1 + r() * 1.9).toFixed(1);
-        gotas += '<circle cx="' + x1.toFixed(0) + '" cy="' + y1.toFixed(0) + '" r="' + gr + '" fill="#f8fafc" opacity="' + (0.45 + r() * 0.5).toFixed(2) + '"/>';
-      }
-    }
-  }
-  return envolver(
-    '<defs>' +
-      '<radialGradient id="ar-glow" cx="76%" cy="50%" r="44%"><stop offset="0%" stop-color="#e2e8f0" stop-opacity=".14"/><stop offset="55%" stop-color="#64748b" stop-opacity=".04"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="ar-seda" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#64748b" stop-opacity=".35"/><stop offset="55%" stop-color="#f8fafc" stop-opacity=".85"/><stop offset="100%" stop-color="#94a3b8" stop-opacity=".4"/></linearGradient>' +
-    '</defs>' +
-    '<rect width="1200" height="300" fill="#020203"/>' +
-    '<rect width="1200" height="300" fill="url(#ar-glow)"/>' +
-    // Hilos largos de anclaje cruzando sutilmente hacia la izquierda
-    '<path d="M918 148 L220 26 M918 148 L360 288" stroke="#94a3b8" stroke-width=".8" opacity=".22"/>' +
-    // Telaraña plateada fina y brillante
-    '<g class="bn-oscila">' +
-      '<path d="' + hilos + '" fill="none" stroke="url(#ar-seda)" stroke-width="1"/>' +
-      '<path d="' + espiral + '" fill="none" stroke="url(#ar-seda)" stroke-width=".9" opacity=".88"/>' +
-      gotas +
-    '</g>' +
-    // Araña blanca estilizada protagonista (en el centro de la telaraña)
-    '<g transform="translate(918,148) rotate(-14)">' +
-      '<ellipse cx="0" cy="2" rx="34" ry="38" fill="#000000" opacity=".55"/>' +
-      // 8 patas articuladas estilizadas (4 izq, 4 der)
-      '<g fill="none" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M-8 -8 L-28 -32 L-46 -56"/><path d="M-10 -2 L-38 -14 L-60 -20"/>' +
-        '<path d="M-10 5 L-38 14 L-58 28"/><path d="M-7 11 L-26 34 L-40 58"/>' +
-        '<path d="M8 -8 L28 -32 L46 -56"/><path d="M10 -2 L38 -14 L60 -20"/>' +
-        '<path d="M10 5 L38 14 L58 28"/><path d="M7 11 L26 34 L40 58"/>' +
-      '</g>' +
-      // Abdomen (gota estilizada blanca) + cefalotórax + marca oscura sutil
-      '<path d="M0 -4 C12 -4 17 12 12 26 C8 35 -8 35 -12 26 C-17 12 -12 -4 0 -4 Z" fill="#ffffff"/>' +
-      '<polygon points="0,7 5,15 0,23 -5,15" fill="#090a0f" opacity=".85"/>' +
-      '<circle cx="0" cy="-12" r="9.5" fill="#f1f5f9"/>' +
-      '<path d="M-4 -20 L-7 -27 M4 -20 L7 -27" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>' +
-    '</g>'
-  );
-}
-
-// =========================================================================
 // 9. TORMENTA NOIR — Skyline B&W reflejado en agua oscura + relámpago animado
 // =========================================================================
 function svgTormentaNoir() {
@@ -876,27 +816,52 @@ function svgRuinasVerdes() {
 }
 
 // =========================================================================
-// CATÁLOGO OFICIAL DE 14 BANNERS ESTÁNDAR (foco controla el recorte en móvil)
+// CATÁLOGO OFICIAL DE BANNERS POR RAREZA (precios escalonados de menor a mayor)
 // =========================================================================
 export const BANNERS = [
-  { id: "ajedrez",        nombre: "Ajedrez",         precio: 0,   foco: "Max", svg: svgAjedrez() },
-  { id: "aracnido",       nombre: "Arácnido",        precio: 140, foco: "Max", svg: svgAracnido() },
-  { id: "dark-fantasy",   nombre: "Dark Fantasy",    precio: 160, foco: "Max", svg: svgDarkFantasy() },
-  { id: "circuitos",      nombre: "Circuitos / PCB", precio: 160, foco: "Mid", svg: svgCircuitos() },
-  { id: "isla-flotante",  nombre: "Isla Flotante",   precio: 180, foco: "Max", svg: svgIslaFlotante() },
-  { id: "tormenta-noir",  nombre: "Tormenta Noir",   precio: 180, foco: "Mid", svg: svgTormentaNoir() },
-  { id: "cyberpunk",      nombre: "Cyberpunk",       precio: 200, foco: "Max", svg: svgCyberpunk() },
-  { id: "synthwave",      nombre: "Synthwave",       precio: 200, foco: "Mid", svg: svgSynthwave() },
-  { id: "sakura-fuji",    nombre: "Sakura Fuji",     precio: 220, foco: "Max", svg: svgSakuraFuji() },
-  { id: "ruinas-verdes",  nombre: "Ruinas Verdes",   precio: 240, foco: "Max", svg: svgRuinasVerdes() },
-  { id: "templo-barroco", nombre: "Templo Barroco",  precio: 280, foco: "Max", svg: svgTemploBarroco() },
-  { id: "angel-caido",    nombre: "Ángel Caído",     precio: 300, foco: "Max", svg: svgAngelCaido() },
-  { id: "horror-cosmico", nombre: "Horror Cósmico",  precio: 340, foco: "Max", svg: svgHorrorCosmico() },
-  { id: "gargantua",      nombre: "Gargantua",       precio: 360, foco: "Max", svg: svgGargantua() }
+  // ----- POOR (gris · gratis / por defecto) — categoría lista para sus 6 diseños nuevos -----
+
+  // ----- RARE (verde) -----
+  { id: "dark-fantasy",   nombre: "Dark Fantasy",   rareza: "rare",       precio: 120, foco: "Max", svg: svgDarkFantasy() },
+  { id: "isla-flotante",  nombre: "Isla Flotante",  rareza: "rare",       precio: 130, foco: "Max", svg: svgIslaFlotante() },
+  { id: "cyberpunk",      nombre: "Cyberpunk",      rareza: "rare",       precio: 140, foco: "Max", svg: svgCyberpunk() },
+  { id: "synthwave",      nombre: "Synthwave",      rareza: "rare",       precio: 150, foco: "Mid", svg: svgSynthwave() },
+  { id: "sakura-fuji",    nombre: "Sakura Fuji",    rareza: "rare",       precio: 160, foco: "Max", svg: svgSakuraFuji() },
+
+  // ----- SUPER RARE (azul) -----
+  { id: "ajedrez",        nombre: "Ajedrez",        rareza: "super-rare", precio: 200, foco: "Max", svg: svgAjedrez() },
+  { id: "circuitos",      nombre: "Circuito PCB",   rareza: "super-rare", precio: 220, foco: "Mid", svg: svgCircuitos() },
+  { id: "ruinas-verdes",  nombre: "Ruinas Verdes",  rareza: "super-rare", precio: 240, foco: "Max", svg: svgRuinasVerdes() },
+
+  // ----- EPIC (morado) -----
+  { id: "tormenta-noir",  nombre: "Tormenta Noir",  rareza: "epic",       precio: 300, foco: "Mid", svg: svgTormentaNoir() },
+  { id: "gargantua",      nombre: "Gargantua",      rareza: "epic",       precio: 320, foco: "Max", svg: svgGargantua() },
+  { id: "angel-caido",    nombre: "Ángel Caído",    rareza: "epic",       precio: 340, foco: "Max", svg: svgAngelCaido() },
+
+  // ----- LEGENDARY (dorado) -----
+  { id: "horror-cosmico", nombre: "Horror Cósmico", rareza: "legendary",  precio: 420, foco: "Max", svg: svgHorrorCosmico() },
+  { id: "templo-barroco", nombre: "Templo Barroco", rareza: "legendary",  precio: 460, foco: "Max", svg: svgTemploBarroco() }
 ];
 
-// Banner gratuito por defecto (usado si el usuario no ha elegido otro o tenía uno del catálogo anterior)
-export const BANNER_DEFAULT = BANNERS[0].id;
+// ----- ESPECIAL (arcoíris) — banners exclusivos vinculados a temas especiales (Dune, Graduation...) -----
+export const BANNERS_ESPECIALES = TEMAS_TIENDA
+  .filter(function (t) { return !!t.banner; })
+  .map(function (t) {
+    return {
+      id: "banner-tema-" + t.id,
+      nombre: t.nombre,
+      rareza: "especial",
+      temaId: t.id,
+      temaNombre: t.nombre,
+      etiqueta: "Incluido con " + t.nombre,
+      precioTema: t.precio,
+      foco: t.banner.foco || "Mid",
+      svg: t.banner.svg
+    };
+  });
+
+// Banner por defecto: toma el primer Poor gratuito cuando exista, o el primero disponible como respaldo seguro
+export const BANNER_DEFAULT = (BANNERS.find(function (b) { return b.rareza === "poor"; }) || BANNERS[0]).id;
 
 export function buscarBanner(id) {
   return BANNERS.find(function (b) { return b.id === id; }) || null;

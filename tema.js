@@ -139,7 +139,7 @@
       svg: '<path d="M5.5 9h13l-1 11h-11Z"/><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/><path d="M12 12.2l.8 1.8 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2Z" opacity=".85"/>'
     },
     {
-      href: "config.html", nombre: "Configuración", corto: "Config", pie: true,
+      href: "config.html", nombre: "Configuración", corto: "Config", pie: true, oculto: true, // oculto temporalmente en la barra (código y página intactos para reactivar luego)
       svg: '<circle cx="12" cy="12" r="2.8"/><path d="M19.2 14.8a1.5 1.5 0 0 0 .3 1.7l.1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4v.2a1.8 1.8 0 1 1-3.6 0v-.1a1.5 1.5 0 0 0-1-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9h-.2a1.8 1.8 0 1 1 0-3.6h.1a1.5 1.5 0 0 0 1.4-1 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.2a1.8 1.8 0 1 1 3.6 0v.1a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.8 1.8 0 1 1 0 3.6h-.1a1.5 1.5 0 0 0-1.4.9Z"/>'
     }
   ];
@@ -162,6 +162,7 @@
     var itemActivo = null;
 
     RAIL_ITEMS.forEach(function (it) {
+      if (it.oculto) { return; }
       var a = document.createElement("a");
       a.className = "rail-item";
       a.href = it.href;
@@ -180,7 +181,7 @@
     });
 
     pista.appendChild(grupoTop);
-    pista.appendChild(grupoPie);
+    if (grupoPie.children.length > 0) { pista.appendChild(grupoPie); }
     nav.appendChild(pista);
     document.body.insertBefore(nav, document.body.firstChild);
 

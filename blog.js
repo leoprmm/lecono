@@ -10,7 +10,7 @@ import {
   collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { darXP, XP } from "./perfil.js";
-import { marcarBorrar } from "./ui.js"; // NUEVO: experiencia y monedas
+import { marcarBorrar, marcarEditar } from "./ui.js";
 
 // ===== QUÉ VISTA MOSTRAR =====
 
@@ -460,10 +460,10 @@ function mostrarEntradas() {
       botonClaude.innerHTML = ICONO_CLAUDE + "<span>Claude</span>";
       botonClaude.title = "Guardar esta entrada como archivo para mandársela a Claude";
       botones.appendChild(botonClaude);
-      botones.appendChild(crearBoton("Editar", async function () {
+      botones.appendChild(marcarEditar(crearBoton("Editar", async function () {
         editandoId = e.id;
         mostrarEntradas();
-      }));
+      }), "Editar entrada"));
       botones.appendChild(marcarBorrar(crearBoton("Borrar", async function () {
         const idBorrar = e.id;
         const li = botones.closest("li");
@@ -472,7 +472,6 @@ function mostrarEntradas() {
         mostrarEncabezado(); mostrarEntradas(); guardarCacheBlog();
         try {
           await deleteDoc(doc(db, "blogs", blogId, "entradas", idBorrar));
-          darXP("borrar"); // +1 XP: borrar también es terminar una acción (máx. 10 al día)
           await guardarResumen(false);
         } catch (error) {
           alert("No se pudo borrar en la nube: " + (error.code || error.message));
