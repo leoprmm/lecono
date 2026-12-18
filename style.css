@@ -2968,10 +2968,24 @@ html[data-tema="og"] .rank-dialogo { background: #151a28; }
   .rank-lista li.rank-item.rank-item-cuadrado .rank-portada { width: 68px; }
 }
 
-/* ===== MOI: XP por entrada + editar redondo ===== */
-.acciones-blog { align-items: center; }
+/* ===== MOI: XP por entrada + editar redondo + vaciar entradas ===== */
+.acciones-blog { align-items: center; flex-wrap: wrap; }
 .acciones-blog button.btn-editar { width: 38px; height: 38px; align-self: center; }
 .acciones-blog button.btn-editar svg { width: 19px; height: 19px; }
+.acciones-blog button.btn-vaciar-blog,
+html[data-tema] .acciones-blog button.btn-vaciar-blog {
+  width: auto;
+  height: 38px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.acciones-blog button.btn-vaciar-blog:disabled { opacity: .45; cursor: default; }
 .entradas li.entrada-premiada { box-shadow: inset 3px 0 0 #a855f7; padding-left: 14px; }
 .entradas li.entrada-premiada .nota-fecha { color: color-mix(in srgb, #a855f7 70%, var(--suave, #aaa)); }
 
