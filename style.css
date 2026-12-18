@@ -1291,6 +1291,11 @@ main > h1, #titulo-app { position: relative; }
 .mascota-vista svg { width: auto; height: 100%; max-width: 82%; filter: drop-shadow(0 0 1px rgba(255,255,255,.16)) drop-shadow(0 6px 12px rgba(0,0,0,.35)); }
 
 /* ---- Animaciones propias por mascota (SVG + CSS, activas en Store y Home) ---- */
+.pet-svg .pet-tumbadito-body,
+.pet-svg .pet-tumbadito-head,
+.pet-svg .pet-tumbadito-arms,
+.pet-svg .pet-tumbadito-eyes,
+.pet-svg .pet-tumbadito-zzz,
 .pet-svg .pet-xolo-body,
 .pet-svg .pet-xolo-gills,
 .pet-svg .pet-xolo-tail,
@@ -1309,6 +1314,33 @@ main > h1, #titulo-app { position: relative; }
 .pet-svg .pet-cthulhu-eyes {
   transform-box: fill-box;
   transform-origin: center;
+}
+
+/* 0) Tumbadito (Perezoso chill): respiración relajada, cabeceo suave y parpadeo lento */
+.pet-tumbadito .pet-tumbadito-body { transform-origin: center bottom; animation: pet-tumbadito-breathe 3.4s ease-in-out infinite; }
+.pet-tumbadito .pet-tumbadito-head { transform-origin: center bottom; animation: pet-tumbadito-head 4.2s ease-in-out infinite; }
+.pet-tumbadito .pet-tumbadito-arms { animation: pet-tumbadito-arms 3.4s ease-in-out infinite; }
+.pet-tumbadito .pet-tumbadito-eyes { animation: pet-tumbadito-blink 5.2s ease-in-out infinite; }
+.pet-tumbadito .pet-tumbadito-zzz { animation: pet-tumbadito-zzz 2.8s ease-in-out infinite; }
+@keyframes pet-tumbadito-breathe {
+  0%, 100% { transform: translateY(0) scaleX(1.015) scaleY(0.985); }
+  50% { transform: translateY(-2.5px) scaleX(0.99) scaleY(1.02); }
+}
+@keyframes pet-tumbadito-head {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-1.5px); }
+}
+@keyframes pet-tumbadito-arms {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.4px); }
+}
+@keyframes pet-tumbadito-blink {
+  0%, 44%, 50%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(0.15); }
+}
+@keyframes pet-tumbadito-zzz {
+  0%, 100% { transform: translate(0, 0); opacity: .55; }
+  50% { transform: translate(2px, -4px); opacity: .95; }
 }
 
 /* 1) Xolo (Minecraft): salto retro en bloques discretos (steps) */

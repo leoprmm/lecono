@@ -35,7 +35,7 @@ function zzz(x, y) {
 }
 
 // =========================================================================
-// 1) TUMBADITO — Perezoso chill estilo anime clásico (mirada entrecerrada cool, mechón spiky)
+// 1) TUMBADITO — Perezoso chill estilo anime clásico (diseño intacto + animación chill fluida)
 // =========================================================================
 function caraTumbadito(cx, cy, dormido) {
   // Máscara facial estructurada con plano de sombra cel-shading
@@ -51,49 +51,61 @@ function caraTumbadito(cx, cy, dormido) {
   // Ojos horizontales entrecerrados súper chill (sin brillo kawaii)
   const ojos = dormido
     ? ojosDormidos(cx - 14, cx + 14, cy + 1, "#f3e5cf")
-    : '<path d="M' + (cx - 20) + ' ' + (cy - 1) + 'L' + (cx - 8) + ' ' + (cy - 0.5) + 'L' + (cx - 9.5) + ' ' + (cy + 4.2) + 'L' + (cx - 19) + ' ' + (cy + 3.5) + 'Z" fill="#fffdf7" stroke="' + TINTA + '" stroke-width="1.8"/>' +
-      '<path d="M' + (cx + 20) + ' ' + (cy - 1) + 'L' + (cx + 8) + ' ' + (cy - 0.5) + 'L' + (cx + 9.5) + ' ' + (cy + 4.2) + 'L' + (cx + 19) + ' ' + (cy + 3.5) + 'Z" fill="#fffdf7" stroke="' + TINTA + '" stroke-width="1.8"/>' +
-      '<rect x="' + (cx - 16) + '" y="' + (cy - 0.2) + '" width="4.2" height="4.1" fill="#d97706"/>' +
-      '<rect x="' + (cx + 11.8) + '" y="' + (cy - 0.2) + '" width="4.2" height="4.1" fill="#d97706"/>' +
-      '<rect x="' + (cx - 14.8) + '" y="' + (cy + 0.8) + '" width="2" height="2.2" fill="' + TINTA + '"/>' +
-      '<rect x="' + (cx + 12.8) + '" y="' + (cy + 0.8) + '" width="2" height="2.2" fill="' + TINTA + '"/>' +
-      '<path d="M' + (cx - 21) + ' ' + (cy - 1.5) + 'L' + (cx - 7.5) + ' ' + (cy - 0.8) + 'M' + (cx + 7.5) + ' ' + (cy - 0.8) + 'L' + (cx + 21) + ' ' + (cy - 1.5) + '" stroke="' + TINTA + '" stroke-width="2.9" stroke-linecap="round"/>';
+    : '<g class="pet-tumbadito-eyes">' +
+        '<path d="M' + (cx - 20) + ' ' + (cy - 1) + 'L' + (cx - 8) + ' ' + (cy - 0.5) + 'L' + (cx - 9.5) + ' ' + (cy + 4.2) + 'L' + (cx - 19) + ' ' + (cy + 3.5) + 'Z" fill="#fffdf7" stroke="' + TINTA + '" stroke-width="1.8"/>' +
+        '<path d="M' + (cx + 20) + ' ' + (cy - 1) + 'L' + (cx + 8) + ' ' + (cy - 0.5) + 'L' + (cx + 9.5) + ' ' + (cy + 4.2) + 'L' + (cx + 19) + ' ' + (cy + 3.5) + 'Z" fill="#fffdf7" stroke="' + TINTA + '" stroke-width="1.8"/>' +
+        '<rect x="' + (cx - 16) + '" y="' + (cy - 0.2) + '" width="4.2" height="4.1" fill="#d97706"/>' +
+        '<rect x="' + (cx + 11.8) + '" y="' + (cy - 0.2) + '" width="4.2" height="4.1" fill="#d97706"/>' +
+        '<rect x="' + (cx - 14.8) + '" y="' + (cy + 0.8) + '" width="2" height="2.2" fill="' + TINTA + '"/>' +
+        '<rect x="' + (cx + 12.8) + '" y="' + (cy + 0.8) + '" width="2" height="2.2" fill="' + TINTA + '"/>' +
+        '<path d="M' + (cx - 21) + ' ' + (cy - 1.5) + 'L' + (cx - 7.5) + ' ' + (cy - 0.8) + 'M' + (cx + 7.5) + ' ' + (cy - 0.8) + 'L' + (cx + 21) + ' ' + (cy - 1.5) + '" stroke="' + TINTA + '" stroke-width="2.9" stroke-linecap="round"/>' +
+      '</g>';
   const boca = '<path d="M' + (cx - 4) + ' ' + (cy + 6.5) + 'L' + cx + ' ' + (cy + 4.8) + 'L' + (cx + 4) + ' ' + (cy + 6.5) + 'L' + cx + ' ' + (cy + 9.2) + 'Z" fill="#321d16"/>' +
     '<path d="M' + (cx - 5) + ' ' + (cy + 13) + 'L' + (cx + 2) + ' ' + (cy + 13.5) + 'L' + (cx + 8) + ' ' + (cy + 10.5) + '" fill="none" ' + SD + '/>';
   return mascara + parches + ojos + boca;
 }
 function tumbadito(dormido) {
-  return svgNormal(
+  return '<svg class="pet-svg pet-tumbadito" viewBox="0 0 140 124" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
     sombra(70, 115, 35) +
-    // Cuerpo con postura relajada y cel-shading en 2 tonos
-    '<path d="M40 77L37 101L48 111H92L103 101L100 77L88 68H52Z" fill="#a8734f" ' + S + '/>' +
-    '<path d="M84 70L98 78L101 100L91 109H78L86 96Z" fill="#7d4f33"/>' +
-    '<path d="M54 81H86L83 106H57Z" fill="#e6d0b4" ' + SF + '/>' +
-    // Patas con garras firmes
-    '<path d="M40 105L46 101H61L59 112H42Z" fill="#7d4f33" ' + S + '/>' +
-    '<path d="M100 105L94 101H79L81 112H98Z" fill="#7d4f33" ' + S + '/>' +
-    // Brazos cruzados/descansando con garras afiladas
-    '<path d="M41 79L30 88L37 97L53 95L55 86Z" fill="#8f5d3e" ' + S + '/>' +
-    '<path d="M99 79L110 88L103 97L87 95L85 86Z" fill="#8f5d3e" ' + S + '/>' +
-    '<path d="M49 91l3 5M53 89l2 5M91 91l-3 5M87 89l-2 5" stroke="#fff6e8" stroke-width="2.2" stroke-linecap="round"/>' +
-    // Cabeza angulosa + mechón spiky estilo Dragon Ball
-    '<path d="M38 52L43 32L56 24L63 14L69 22L78 15L80 25L97 33L102 52L95 72L70 79L45 72Z" fill="#a8734f" ' + S + '/>' +
-    // Cel-shading derecho + brillo izquierdo
-    '<path d="M86 30L96 35L100 52L93 70L76 76L88 63L91 45Z" fill="#7d4f33"/>' +
-    '<path d="M44 38L52 28L62 25L50 37Z" fill="#d4a37d" opacity=".65"/>' +
-    caraTumbadito(70, 53, dormido) +
-    (dormido ? zzz(105, 16) : "")
-  );
+    '<g class="pet-tumbadito-body">' +
+      // Cuerpo con postura relajada y cel-shading en 2 tonos
+      '<path d="M40 77L37 101L48 111H92L103 101L100 77L88 68H52Z" fill="#a8734f" ' + S + '/>' +
+      '<path d="M84 70L98 78L101 100L91 109H78L86 96Z" fill="#7d4f33"/>' +
+      '<path d="M54 81H86L83 106H57Z" fill="#e6d0b4" ' + SF + '/>' +
+      // Patas con garras firmes
+      '<path d="M40 105L46 101H61L59 112H42Z" fill="#7d4f33" ' + S + '/>' +
+      '<path d="M100 105L94 101H79L81 112H98Z" fill="#7d4f33" ' + S + '/>' +
+      // Brazos cruzados/descansando con garras afiladas
+      '<g class="pet-tumbadito-arms">' +
+        '<path d="M41 79L30 88L37 97L53 95L55 86Z" fill="#8f5d3e" ' + S + '/>' +
+        '<path d="M99 79L110 88L103 97L87 95L85 86Z" fill="#8f5d3e" ' + S + '/>' +
+        '<path d="M49 91l3 5M53 89l2 5M91 91l-3 5M87 89l-2 5" stroke="#fff6e8" stroke-width="2.2" stroke-linecap="round"/>' +
+      '</g>' +
+      // Cabeza angulosa + mechón spiky estilo Dragon Ball
+      '<g class="pet-tumbadito-head">' +
+        '<path d="M38 52L43 32L56 24L63 14L69 22L78 15L80 25L97 33L102 52L95 72L70 79L45 72Z" fill="#a8734f" ' + S + '/>' +
+        // Cel-shading derecho + brillo izquierdo
+        '<path d="M86 30L96 35L100 52L93 70L76 76L88 63L91 45Z" fill="#7d4f33"/>' +
+        '<path d="M44 38L52 28L62 25L50 37Z" fill="#d4a37d" opacity=".65"/>' +
+        caraTumbadito(70, 53, dormido) +
+      '</g>' +
+    '</g>' +
+    (dormido ? '<g class="pet-tumbadito-zzz">' + zzz(105, 16) + '</g>' : "") +
+  '</svg>';
 }
 function tumbaditoAsomado() {
-  return svgAsomado(
-    '<path d="M31 44L36 27L48 20L54 11L60 18L68 12L70 21L84 28L89 44L83 62L60 68L37 62Z" fill="#a8734f" ' + S + '/>' +
-    '<path d="M75 26L83 30L87 44L81 60L67 65L77 54L79 39Z" fill="#7d4f33"/>' +
-    caraTumbadito(60, 45, false) +
-    '<path d="M16 64L22 59H36L35 70H18Z" fill="#7d4f33" ' + S + '/>' +
-    '<path d="M104 64L98 59H84L85 70H102Z" fill="#7d4f33" ' + S + '/>' +
-    '<path d="M21 67v5M26 67v5M31 67v5M89 67v5M94 67v5M99 67v5" stroke="#fff6e8" stroke-width="2.1" stroke-linecap="round"/>'
-  );
+  return '<svg class="pet-svg pet-tumbadito" viewBox="0 0 120 76" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+    '<g class="pet-tumbadito-body">' +
+      '<g class="pet-tumbadito-head">' +
+        '<path d="M31 44L36 27L48 20L54 11L60 18L68 12L70 21L84 28L89 44L83 62L60 68L37 62Z" fill="#a8734f" ' + S + '/>' +
+        '<path d="M75 26L83 30L87 44L81 60L67 65L77 54L79 39Z" fill="#7d4f33"/>' +
+        caraTumbadito(60, 45, false) +
+      '</g>' +
+      '<path d="M16 64L22 59H36L35 70H18Z" fill="#7d4f33" ' + S + '/>' +
+      '<path d="M104 64L98 59H84L85 70H102Z" fill="#7d4f33" ' + S + '/>' +
+      '<path d="M21 67v5M26 67v5M31 67v5M89 67v5M94 67v5M99 67v5" stroke="#fff6e8" stroke-width="2.1" stroke-linecap="round"/>' +
+    '</g>' +
+  '</svg>';
 }
 
 // =========================================================================
