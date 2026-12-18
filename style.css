@@ -2023,6 +2023,264 @@ html[data-tema="graduation"] .grad-anillos { transform-box: fill-box; transform-
 html[data-tema="graduation"] .grad-estrellas { animation: grad-destello 4.4s ease-in-out infinite; }
 
 /* =====================================================================
+   TEMA ESPECIAL: NAMEK (Paquete Completo — Dragon Ball OG / Toriyama 90s)
+   Estética manga/anime noventero: contornos negros marcados, sombras duras
+   estilo cel-shading sin difuminados modernos, fondos verde petróleo / azul
+   noche profundo y acentos en verde lima, turquesa namekiano y naranja esfera.
+   Todo encapsulado en html[data-tema="namek"] para no dejar residuos.
+   ===================================================================== */
+html[data-tema="namek"] {
+  --fondo: #071920; --brillo: #11434c; --superficie: #0c262e; --tile-a: #11343e; --tile-b: #081e26;
+  --linea: #1e5b63; --texto: #f4f7e8; --suave: #9ad8cc;
+  --acento: #8ce639; --on-acento: #040b0e; --boton: #ff8c1a; --on-boton: #040b0e;
+  --namek-lima: #8ce639; --namek-turquesa: #22d3c5; --namek-esfera: #ff8c1a;
+  --namek-oro: #ffd166; --namek-estrella: #e63946; --namek-tinta: #040b0e;
+  --anillo: rgba(140, 230, 57, .38); --sombra: #040b0e;
+  --fuente: "Trebuchet MS", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Atmósfera Namekusein nocturna: petróleo/azul noche + trama manga halftone sutil */
+html[data-tema="namek"] body {
+  background:
+    radial-gradient(rgba(140, 230, 57, .07) 1.2px, transparent 1.2px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #06151c 0%, #09222a 48%, #0b2d34 78%, #06181f 100%);
+}
+
+@keyframes namek-entra {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes namek-toast {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+html[data-tema="namek"] main { animation: namek-entra .26s cubic-bezier(.2,.85,.25,1) both; }
+html[data-tema="namek"] .palabra-popover {
+  animation: namek-entra .18s ease-out both;
+  background: var(--superficie);
+  border: 2.5px solid var(--namek-tinta);
+  box-shadow: inset 0 0 0 1.5px var(--namek-turquesa), 5px 5px 0 var(--namek-tinta);
+  border-radius: 10px;
+}
+
+/* Tipografía manga noventera con sombra sólida de tinta negra */
+html[data-tema="namek"] h1 {
+  font-weight: 900; letter-spacing: .07em;
+  color: var(--texto);
+  text-shadow: 2.5px 2.5px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] h1::after {
+  width: 88px; height: 6px; border-radius: 3px;
+  border: 1.5px solid var(--namek-tinta);
+  background: linear-gradient(90deg, var(--namek-esfera) 0% 50%, var(--namek-lima) 50% 100%);
+  box-shadow: 2px 2px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] h2 {
+  font-weight: 800; letter-spacing: .12em;
+  color: var(--namek-lima);
+  text-shadow: 2px 2px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .saludo span,
+html[data-tema="namek"] .aviso,
+html[data-tema="namek"] li.dia-titulo {
+  color: var(--namek-esfera);
+  text-shadow: 1.5px 1.5px 0 var(--namek-tinta);
+}
+
+/* Viñetas / tarjetas de módulos y listas: contorno negro + cel-shading duro (sin blur) */
+html[data-tema="namek"] .modulo {
+  border-radius: 10px;
+  background: var(--superficie);
+  border: 2.5px solid var(--namek-tinta);
+  box-shadow: inset 4px 0 0 var(--namek-turquesa), 4px 4px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .modulo .icono { color: var(--namek-esfera); filter: none; }
+html[data-tema="namek"] .modulo .nombre { color: var(--texto); font-weight: 800; letter-spacing: .12em; }
+@media (hover: hover) {
+  html[data-tema="namek"] .modulo:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: inset 4px 0 0 var(--namek-lima), 5px 5px 0 var(--namek-tinta);
+  }
+  html[data-tema="namek"] .modulo:hover .icono { color: var(--namek-lima); }
+  html[data-tema="namek"] .modulo:hover .nombre { color: var(--namek-oro); }
+}
+html[data-tema="namek"] .modulo:active {
+  transform: translate(2px, 2px);
+  box-shadow: inset 4px 0 0 var(--namek-esfera), 2px 2px 0 var(--namek-tinta);
+}
+
+/* Tarjetas de contenido en Home, Moi, Task, Rank y Stonks */
+html[data-tema="namek"] .palabra-tarjeta,
+html[data-tema="namek"] .inicio-panel,
+html[data-tema="namek"] .resumen,
+html[data-tema="namek"] .rank-form,
+html[data-tema="namek"] .rank-item,
+html[data-tema="namek"] .blogs li,
+html[data-tema="namek"] .entradas li,
+html[data-tema="namek"] #lista-pendientes li,
+html[data-tema="namek"] .renglones li.renglon {
+  border-radius: 10px;
+  background: var(--superficie);
+  border: 2.5px solid var(--namek-tinta);
+  box-shadow: 4px 4px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .palabra-tarjeta { border-left: 6px solid var(--namek-turquesa); }
+html[data-tema="namek"] .inicio-panel { border-left: 6px solid var(--namek-esfera); }
+html[data-tema="namek"] .resumen { border-left: 6px solid var(--namek-lima); }
+html[data-tema="namek"] .rank-dialogo {
+  background: var(--superficie);
+  border: 3px solid var(--namek-tinta);
+  box-shadow: 6px 6px 0 var(--namek-tinta);
+  border-radius: 12px;
+}
+html[data-tema="namek"] .rank-sugerencias {
+  background: #091f26;
+  border: 2.5px solid var(--namek-tinta);
+  box-shadow: 4px 4px 0 var(--namek-tinta);
+  border-radius: 10px;
+}
+
+/* Chips, filtros, pestañas y botones con contorno negro marcado + cel-shading */
+html[data-tema="namek"] .chip,
+html[data-tema="namek"] .paquete-chip:not(.rareza-chip),
+html[data-tema="namek"] .apartados button,
+html[data-tema="namek"] button.btn-add,
+html[data-tema="namek"] button.secundario {
+  border-radius: 8px;
+  border: 2px solid var(--namek-tinta);
+  box-shadow: 3px 3px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .chip:not(.activo),
+html[data-tema="namek"] .paquete-chip:not(.activo):not(.rareza-chip),
+html[data-tema="namek"] .apartados button:not(.activo),
+html[data-tema="namek"] button.secundario {
+  background: #10323c;
+  color: var(--texto);
+}
+html[data-tema="namek"] .chip.activo,
+html[data-tema="namek"] .paquete-chip.activo:not(.rareza-chip),
+html[data-tema="namek"] .apartados button.activo {
+  background: var(--namek-lima);
+  color: var(--namek-tinta);
+  border-color: var(--namek-tinta);
+  box-shadow: 3px 3px 0 var(--namek-tinta);
+  font-weight: 800;
+}
+html[data-tema="namek"] button.btn-add,
+html[data-tema="namek"] .articulo-fila button:not(:disabled):not(.btn-especial) {
+  background: var(--namek-esfera);
+  color: var(--namek-tinta);
+  border: 2px solid var(--namek-tinta);
+  box-shadow: 3px 3px 0 var(--namek-tinta);
+  font-weight: 900;
+}
+html[data-tema="namek"] button.btn-add:active,
+html[data-tema="namek"] .chip:active,
+html[data-tema="namek"] .paquete-chip:active,
+html[data-tema="namek"] .apartados button:active,
+html[data-tema="namek"] .articulo-fila button:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--namek-tinta);
+}
+@media (hover: hover) {
+  html[data-tema="namek"] button.btn-add:hover,
+  html[data-tema="namek"] .articulo-fila button:not(:disabled):not(.btn-especial):hover {
+    background: var(--namek-lima);
+    color: var(--namek-tinta);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--namek-tinta);
+  }
+}
+
+/* Botones redondos de acción (mantienen colores claros + contorno negro manga) */
+html[data-tema="namek"] button.btn-borrar,
+html[data-tema="namek"] button.btn-editar,
+html[data-tema="namek"] button.btn-xp {
+  border: 2px solid var(--namek-tinta);
+  box-shadow: 2px 2px 0 var(--namek-tinta);
+}
+
+/* Store, banners, badges, barra XP, inputs y toasts */
+html[data-tema="namek"] .articulo .banner {
+  border-radius: 10px;
+  border: 2.5px solid var(--namek-tinta);
+  box-shadow: 4px 4px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .articulo.en-uso .banner {
+  border-color: var(--namek-esfera);
+  box-shadow: 4px 4px 0 var(--namek-tinta), inset 0 0 0 2px var(--namek-lima);
+}
+html[data-tema="namek"] .tema-badge {
+  background: #071920;
+  border: 1.5px solid var(--namek-turquesa);
+  color: var(--namek-turquesa);
+  box-shadow: 2px 2px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .pendiente-dif {
+  border-radius: 6px;
+  border-width: 1.5px;
+  box-shadow: 2px 2px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .ajuste { border-left: 4px solid var(--namek-esfera); }
+html[data-tema="namek"] .xp-nivel {
+  color: var(--namek-esfera);
+  text-shadow: 1.5px 1.5px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .xp-monedas { color: var(--namek-lima); }
+html[data-tema="namek"] .xp-barra {
+  border: 1.5px solid var(--namek-tinta);
+  background: #06141a;
+}
+html[data-tema="namek"] .xp-relleno {
+  background: linear-gradient(90deg, var(--namek-esfera) 0%, var(--namek-oro) 55%, var(--namek-lima) 100%);
+}
+html[data-tema="namek"] .toast {
+  border-radius: 10px;
+  border: 2.5px solid var(--namek-tinta);
+  border-left: 6px solid var(--namek-esfera);
+  background: #0e2c35;
+  color: var(--texto);
+  box-shadow: 4px 4px 0 var(--namek-tinta);
+  animation: namek-toast .24s cubic-bezier(.2,.85,.25,1) both;
+}
+html[data-tema="namek"] input,
+html[data-tema="namek"] select,
+html[data-tema="namek"] textarea {
+  border-radius: 8px;
+  border: 2px solid var(--namek-tinta);
+  background: #081e25;
+  color: var(--texto);
+  box-shadow: inset 0 0 0 1px var(--linea), 2px 2px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] input:focus,
+html[data-tema="namek"] select:focus,
+html[data-tema="namek"] textarea:focus {
+  border-color: var(--namek-turquesa);
+  box-shadow: 3px 3px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .inicio-pill,
+html[data-tema="namek"] .palabra-leida,
+html[data-tema="namek"] .palabra-toggle {
+  border-radius: 8px;
+  border: 2px solid var(--namek-tinta);
+  box-shadow: 2px 2px 0 var(--namek-tinta);
+}
+html[data-tema="namek"] .inicio-pill { background: #10323c; color: var(--namek-lima); }
+html[data-tema="namek"] .palabra-leida.activa {
+  background: var(--namek-lima);
+  border-color: var(--namek-tinta);
+  color: var(--namek-tinta);
+  font-weight: 800;
+}
+html[data-tema="namek"] .rail-item.activo {
+  background: var(--namek-esfera);
+  color: var(--namek-tinta);
+  border: 2px solid var(--namek-tinta);
+  box-shadow: 2px 2px 0 var(--namek-tinta);
+}
+
+/* =====================================================================
    EVOLUCIÓN DE TEMAS GRATUITOS: NEGRO (HUD TÁCTICO), OG (GLASS), DRACULA
    Cada tema encapsulado bajo su propio selector html[data-tema="..."].
    ===================================================================== */
@@ -2532,6 +2790,21 @@ html[data-tema="pixel"] .rail-item.activo {
     color: var(--grad-oro, #ffd34d) !important;
   }
 
+  html[data-tema="namek"].con-rail .rail {
+    background: rgba(10, 34, 42, .86) !important;
+    border: 2.5px solid #040b0e !important;
+    box-shadow: inset 0 0 0 1.5px rgba(34, 211, 197, .45), 4px 4px 0 #040b0e !important;
+  }
+  html[data-tema="namek"].con-rail .rail-item {
+    color: #9ad8cc !important;
+  }
+  html[data-tema="namek"].con-rail .rail-item.activo {
+    background: #ff8c1a !important;
+    border: 2px solid #040b0e !important;
+    color: #040b0e !important;
+    box-shadow: 2px 2px 0 #040b0e !important;
+  }
+
   html[data-tema="mena"].con-rail .rail {
     background: rgba(255, 244, 250, .68) !important;
     border-color: rgba(217, 79, 130, .28) !important;
@@ -2620,6 +2893,12 @@ html.con-rail main { view-transition-name: contenido; width: 100%; box-sizing: b
     border-radius: 22px; background: rgba(24, 11, 42, .92);
     border: 2px solid var(--grad-tinta);
     box-shadow: 0 0 0 1.5px rgba(255,76,168,.45), 4px 4px 0 var(--grad-tinta);
+  }
+  html[data-tema="namek"].con-rail .rail {
+    border-radius: 14px; background: #0c262e;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    border: 2.5px solid var(--namek-tinta);
+    box-shadow: inset 0 0 0 1.5px rgba(34, 211, 197, .4), 4px 4px 0 var(--namek-tinta);
   }
   html[data-tema="pixel"].con-rail .rail {
     border-radius: 0; background: #d6d5d0; border: 2px solid #141418; border-top: 10px solid #1842b8;
@@ -2716,6 +2995,8 @@ html[data-tema="dune"] .login-tarjeta { border-radius: 6px 20px 6px 20px; border
 html[data-tema="dune"] .login-boton { border-radius: 4px; transform: skewX(-6deg); box-shadow: 3px 3px 0 var(--especia); }
 html[data-tema="graduation"] .login-tarjeta { border-radius: 18px; border: 2px solid var(--grad-tinta); border-left: 5px solid var(--grad-rosa); box-shadow: 5px 5px 0 var(--grad-tinta), 0 0 24px rgba(255,76,168,.24); }
 html[data-tema="graduation"] .login-boton { border-radius: 12px; border: 2px solid var(--grad-tinta); background: var(--grad-oro); color: #12061d; box-shadow: 3px 3px 0 var(--grad-tinta); }
+html[data-tema="namek"] .login-tarjeta { border-radius: 10px; border: 2.5px solid var(--namek-tinta); border-left: 6px solid var(--namek-lima); background: var(--superficie); box-shadow: 5px 5px 0 var(--namek-tinta); }
+html[data-tema="namek"] .login-boton { border-radius: 8px; border: 2px solid var(--namek-tinta); background: var(--namek-esfera); color: var(--namek-tinta); font-weight: 900; box-shadow: 3px 3px 0 var(--namek-tinta); }
 
 /* ---- Pulido móvil estricto (360px - 899px): cero desbordamientos ni encimados ---- */
 @media (max-width: 899px) {
@@ -3300,4 +3581,34 @@ html[data-tema="matrix"] {
   --week-push-lip: #010803;
   --week-push-ok-lip: #14532d;
 }
+html[data-tema="namek"] {
+  --week-push-bg: #0e2d36;
+  --week-push-borde: #040b0e;
+  --week-push-lip: #040b0e;
+  --week-push-txt: #f4f7e8;
+  --week-push-ok-bg: #154037;
+  --week-push-ok-lip: #040b0e;
+}
+html[data-tema="namek"] button.weekl-push {
+  border-radius: 10px;
+  border-width: 2.5px;
+  box-shadow: inset 0 3px 0 rgba(34, 211, 197, 0.45), 0 6px 0 #040b0e;
+}
+html[data-tema="namek"] button.weekl-push:active:not(:disabled) {
+  box-shadow: inset 0 2px 0 rgba(34, 211, 197, 0.35), 0 1px 0 #040b0e;
+}
+html[data-tema="namek"] button.weekl-push.meta-cumplida {
+  border-color: #040b0e;
+  box-shadow: inset 0 4px 0 #8ce639, 0 6px 0 #040b0e;
+}
+html[data-tema="namek"] button.weekl-push.meta-cumplida:active:not(:disabled) {
+  box-shadow: inset 0 3px 0 #8ce639, 0 1px 0 #040b0e;
+}
+html[data-tema="namek"] button.weekl-mini-menos {
+  border-radius: 8px;
+  border: 2px solid #040b0e;
+  background: #10323c;
+  box-shadow: 0 3px 0 #040b0e;
+}
+
 

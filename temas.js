@@ -594,6 +594,68 @@ export const TEMAS_TIENDA = [
     preview: PREVIEW_GRADUATION,
     banner: { svg: BANNER_GRADUATION, foco: "Max" },
     mascota: MASCOTA_GRADUATION
+  },
+  {
+    id: "namek",
+    nombre: "Namek",
+    rareza: "especial",
+    etiqueta: "Especial · Cel-Shading",
+    descripcion: "Estética manga/anime noventero estilo Toriyama: tinta negra marcada, cel-shading duro, cielo de Namek y Esferas del Dragón.",
+    precio: 0, // gratis temporalmente para probar
+    preview:
+      '<svg viewBox="0 0 420 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="pn-cielo" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#0a2b34"/>' +
+            '<stop offset="48%" stop-color="#196b64"/>' +
+            '<stop offset="82%" stop-color="#68c959"/>' +
+            '<stop offset="100%" stop-color="#b8ef72"/>' +
+          '</linearGradient>' +
+          '<pattern id="pn-trama" width="6" height="6" patternUnits="userSpaceOnUse">' +
+            '<circle cx="2" cy="2" r="1.1" fill="#040b0e"/>' +
+          '</pattern>' +
+        '</defs>' +
+        '<rect width="420" height="130" fill="url(#pn-cielo)"/>' +
+        '<rect width="420" height="60" fill="url(#pn-trama)" opacity=".14"/>' +
+        // Islas y acantilados clásicos de Namek (tinta negra marcada)
+        '<path d="M206 130V96L222 86H258L272 98V130Z" fill="#d9c698" stroke="#040b0e" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M220 86H258L264 93H215Z" fill="#22b8cf" stroke="#040b0e" stroke-width="2"/>' +
+        '<path d="M286 130V88L306 74H372L394 86L420 92V130Z" fill="#c7ad7c" stroke="#040b0e" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M300 74H374L394 86L368 92H292Z" fill="#1da8c4" stroke="#040b0e" stroke-width="2.2" stroke-linejoin="round"/>' +
+        // Árboles Ajisa esféricos azules de Namek
+        '<g stroke="#040b0e" stroke-width="2.2" stroke-linecap="round">' +
+          '<line x1="336" y1="76" x2="336" y2="44"/><circle cx="336" cy="40" r="10" fill="#1d8fe1"/>' +
+          '<line x1="354" y1="78" x2="354" y2="52"/><circle cx="354" cy="48" r="8" fill="#26a9e0"/>' +
+          '<line x1="238" y1="86" x2="238" y2="62"/><circle cx="238" cy="59" r="7" fill="#1d8fe1"/>' +
+        '</g>' +
+        // Mar turquesa namekiano
+        '<rect x="0" y="106" width="420" height="24" fill="#108891" stroke="#040b0e" stroke-width="2.4"/>' +
+        '<path d="M18 115H92M164 119H236M304 114H390" stroke="#8ce639" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>' +
+        // Esfera del Dragón de 4 estrellas (cel-shading limpio)
+        '<g transform="translate(274 44)">' +
+          '<circle cx="3" cy="3" r="21" fill="#040b0e"/>' +
+          '<circle cx="0" cy="0" r="21" fill="#ff8c1a" stroke="#040b0e" stroke-width="2.8"/>' +
+          '<path d="M-14 -12A18 18 0 0 1 11 -14A14 14 0 0 0 -10 8A18 18 0 0 1 -14 -12Z" fill="#ffd166" opacity=".82"/>' +
+          '<path d="M13 -11A19 19 0 0 1 -9 17A19 19 0 0 0 17 -3Z" fill="#d95d00" opacity=".65"/>' +
+          '<g fill="#e63946" stroke="#040b0e" stroke-width=".7">' +
+            '<polygon points="-7,-9 -5.5,-5 -2,-5 -4.8,-2.8 -3.8,0.8 -7,-1.4 -10.2,0.8 -9.2,-2.8 -12,-5 -8.5,-5"/>' +
+            '<polygon points="7,-9 8.5,-5 12,-5 9.2,-2.8 10.2,0.8 7,-1.4 3.8,0.8 4.8,-2.8 2,-5 5.5,-5"/>' +
+            '<polygon points="-6,4 -4.5,8 -1,8 -3.8,10.2 -2.8,13.8 -6,11.6 -9.2,13.8 -8.2,10.2 -11,8 -7.5,8"/>' +
+            '<polygon points="7,4 8.5,8 12,8 9.2,10.2 10.2,13.8 7,11.6 3.8,13.8 4.8,10.2 2,8 5.5,8"/>' +
+          '</g>' +
+        '</g>' +
+        // Mini viñeta UI Namek estilo manga con contorno negro y sombra sólida
+        '<g transform="translate(18 22)">' +
+          '<rect x="5" y="5" width="150" height="58" rx="6" fill="#040b0e"/>' +
+          '<rect x="0" y="0" width="150" height="58" rx="6" fill="#0c262e" stroke="#040b0e" stroke-width="2.6"/>' +
+          '<rect x="0" y="0" width="9" height="58" rx="3" fill="#8ce639" stroke="#040b0e" stroke-width="2"/>' +
+          '<rect x="19" y="13" width="76" height="8" rx="2" fill="#f4f7e8"/>' +
+          '<rect x="19" y="28" width="52" height="5" rx="2" fill="#22d3c5"/>' +
+          '<rect x="19" y="40" width="44" height="10" rx="3" fill="#ff8c1a" stroke="#040b0e" stroke-width="1.8"/>' +
+          '<circle cx="122" cy="24" r="6" fill="#8ce639" stroke="#040b0e" stroke-width="1.8"/>' +
+          '<circle cx="136" cy="24" r="6" fill="#ff8c1a" stroke="#040b0e" stroke-width="1.8"/>' +
+        '</g>' +
+      '</svg>'
   }
 ];
 
