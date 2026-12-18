@@ -16,8 +16,8 @@ export function fechaDeHoy() {
 // Convierte "2026-12-14" en "14/12/2026" para mostrarla más natural.
 // split("-") corta el texto en cada guion (como strtok en C): ["2026", "12", "14"]
 export function formatearFecha(texto) {
-  const partes = texto.split("-");
-  return partes[2] + "/" + partes[1] + "/" + partes[0]; // día/mes/año
+  const partes = (texto || "").split("-");
+  return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : ""; // día/mes/año
 }
 
 // Cuántos días faltan para una fecha "AAAA-MM-DD".

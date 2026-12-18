@@ -92,7 +92,10 @@ export function aviso(texto, grande) {
 // clave = qué hiciste (una llave de la tabla XP). multiplicador = para premios por cantidad.
 // opciones.claveCap / opciones.limite = para llevar un tope por día distinto (ej. por hábito).
 // Nunca lanza error hacia afuera: si algo falla (sin internet), simplemente no da puntos.
-export async function darXP(clave, multiplicador, opciones) {
+// Cola de promesas para que dos darXP() seguidos nunca se pisen entre sí.
+let colaXP = Promise.resolve();
+
+async function aplicarXP(clave, multiplicador, opciones) {
   try {
     if (!auth.currentUser || XP[clave] === undefined) { return null; }
     const mult = multiplicador === undefined ? 1 : multiplicador;
@@ -131,6 +134,15 @@ export async function darXP(clave, multiplicador, opciones) {
     console.log("No se pudo dar XP:", error.code || error.message);
     return null;
   }
+}
+
+export function darXP(clave, multiplicador, opciones) {
+  const siguiente = colaXP.then(function () {
+    return aplicarXP(clave, multiplicador, opciones);
+  });
+  // Si alguna llamada falla inesperadamente, la cola sigue funcionando para las siguientes
+  colaXP = siguiente.catch(function () {});
+  return siguiente;
 }
 
 // ===== COMPRAR BANNER =====
@@ -232,10 +244,12 @@ export function iniciarPerfil() {
       await darXP("visitaDiaria");       // +5 XP por abrir la app hoy (solo la primera vez del día)
       const perfil = await leerPerfil();  // lectura fresca (ya con la visita sumada)
       try { localStorage.setItem(CLAVE, JSON.stringify({ xp: perfil.xp, monedas: perfil.monedas, banner: perfil.banner })); } catch (e) { /* nada */ }
-      if (pintado === huella(perfil)) { return; }   // igual que lo que ya se ve: no se redibuja (nada parpadea)
-      if (elBarra) { pintarBarraXP(elBarra, perfil); }
-      if (elBanner) { await pintarBanner(elBanner, perfil); }
-      pintarMascotas(perfil);            // las mascotas van al final: ya existen la barra, el banner, etc.
+      if (pintado !== huella(perfil)) {   // igual que lo que ya se ve: no se redibuja (nada parpadea)
+        if (elBarra) { pintarBarraXP(elBarra, perfil); }
+        if (elBanner) { await pintarBanner(elBanner, perfil); }
+        pintado = huella(perfil);
+      }
+      pintarMascotas(perfil);            // las mascotas siempre se pintan al final: ya existen la barra, el banner, etc.
     } catch (error) {
       console.log("No se pudo cargar el perfil:", error.code || error.message);
     }

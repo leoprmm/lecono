@@ -9,7 +9,7 @@
 
 import {
   auth, db, onAuthStateChanged,
-  collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
+  collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
 import { marcarBorrar } from "./ui.js";
@@ -181,24 +181,22 @@ formCuenta.addEventListener("submit", async function (evento) {
 // ================================================================
 async function actualizarCuenta() {
   try {
-    const resC = await getDocs(collection(db, "cuentas"));
-    let encontrada = null;
-    resC.docs.forEach(function (d) {
-      if (d.id === cuentaId) {
-        const x = d.data();
-        encontrada = {
-          id: d.id, titulo: x.titulo || "(sin nombre)", tipo: x.tipo || "dinero",
-          meta: typeof x.meta === "number" ? x.meta : null
-        };
-      }
-    });
-    if (encontrada === null) {
+    // Cuenta y renglones se piden al mismo tiempo (en vez de leer todas las cuentas)
+    const [docCuenta, resR] = await Promise.all([
+      getDoc(doc(db, "cuentas", cuentaId)),
+      getDocs(collection(db, "cuentas", cuentaId, "renglones"))
+    ]);
+    if (!docCuenta.exists()) {
       tituloAbierto.textContent = "Esta cuenta no existe";
       formRenglon.hidden = true;
       botonMeta.hidden = botonRenombrar.hidden = botonBorrar.hidden = true;
       return;
     }
-    const resR = await getDocs(collection(db, "cuentas", cuentaId, "renglones"));
+    const xC = docCuenta.data();
+    const encontrada = {
+      id: docCuenta.id, titulo: xC.titulo || "(sin nombre)", tipo: xC.tipo || "dinero",
+      meta: typeof xC.meta === "number" ? xC.meta : null
+    };
     renglones = resR.docs.map(function (d) {
       const x = d.data();
       return {

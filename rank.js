@@ -9,6 +9,7 @@ import {
 } from "./firebase.js";
 import { darXP } from "./perfil.js";
 import { marcarBorrar } from "./ui.js";
+import { fechaDeHoy, formatearFecha } from "./fechas.js";
 
 // ===== AJUSTES =====
 const TIPOS = ["Películas", "Series", "Libros", "Otros"];                 // agrega los que quieras
@@ -35,15 +36,7 @@ const barraTipo = document.getElementById("rank-filtro-tipo");
 const barraTier = document.getElementById("rank-filtro-tier");
 const lista = document.getElementById("rank-lista");
 
-// ===== FECHAS =====
-function fechaDeHoy() {
-  const a = new Date();
-  return a.getFullYear() + "-" + String(a.getMonth() + 1).padStart(2, "0") + "-" + String(a.getDate()).padStart(2, "0");
-}
-function formatearFecha(t) {
-  const p = (t || "").split("-");
-  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : "";
-}
+// ===== AUXILIARES =====
 function aMs(m) { return m && m.toMillis ? m.toMillis() : 0; }
 
 // ===== BOTÓN DE RANGO (cuadrito de color, como la tier list) =====

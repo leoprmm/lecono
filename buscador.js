@@ -43,26 +43,28 @@ async function construirIndice() {
     lista.push({ modulo: "🎮 Weekl", texto: h.nombre || "", detalle: "", enlace: "weekl.html" });
   });
 
+  // Subcolecciones de blogs y cuentas en paralelo (en vez de esperar una por una)
+  const [entradasPorBlog, renglonesPorCuenta] = await Promise.all([
+    Promise.all(blogs.map(function (b) { return leer("blogs", b.id, "entradas"); })),
+    Promise.all(cuentas.map(function (c) { return leer("cuentas", c.id, "renglones"); }))
+  ]);
+
   // Blogs: el título y también cada entrada (cada blog tiene su subcolección)
-  for (let i = 0; i < blogs.length; i++) {
-    const b = blogs[i];
+  blogs.forEach(function (b, i) {
     const enlace = "blog.html?id=" + encodeURIComponent(b.id);
     lista.push({ modulo: "📝 Moi", texto: b.titulo || "", detalle: "", enlace: enlace });
-    const entradas = await leer("blogs", b.id, "entradas");
-    entradas.forEach(function (e) {
+    entradasPorBlog[i].forEach(function (e) {
       lista.push({ modulo: "📝 Moi · " + (b.titulo || ""), texto: e.texto || "", detalle: "", enlace: enlace });
     });
-  }
+  });
   // Cuentas: el nombre y cada renglón
-  for (let i = 0; i < cuentas.length; i++) {
-    const c = cuentas[i];
+  cuentas.forEach(function (c, i) {
     const enlace = "cuentas.html?id=" + encodeURIComponent(c.id);
     lista.push({ modulo: "🧮 Cuentas", texto: c.titulo || "", detalle: "", enlace: enlace });
-    const renglones = await leer("cuentas", c.id, "renglones");
-    renglones.forEach(function (r) {
+    renglonesPorCuenta[i].forEach(function (r) {
       lista.push({ modulo: "🧮 Cuentas · " + (c.titulo || ""), texto: r.concepto || "", detalle: "", enlace: enlace });
     });
-  }
+  });
   return lista;
 }
 

@@ -113,9 +113,22 @@ async function addDoc(col, datos) { const r = await addDocNube(col, datos); olvi
 async function updateDoc(ref, datos) { await updateDocNube(ref, datos); olvidarDeDoc(ref); }
 async function deleteDoc(ref) { await deleteDocNube(ref); olvidarDeDoc(ref); }
 
-// Al salir de la sesión se borran las copias (por si otra persona entra en este teléfono)
+const CLAVES_DATOS = [
+  "lecono-pendientes", "lecono-weekl", "lecono-rank",
+  "lecono-perfil-ui", "lecono-sesion", "lecono-cuentas-lista"
+];
+const PREFIJOS_DATOS = [PREF, "lecono-moi-", "lecono-cuenta-"];
+
+// Al salir de la sesión se borran las copias de datos (por si otra persona entra en este teléfono).
+// Se conservan preferencias de interfaz como lecono-tema y lecono-vista.
 function limpiarCopias() {
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREF) === 0) { localStorage.removeItem(k); } }); } catch (e) { /* nada */ }
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      const esExacta = CLAVES_DATOS.indexOf(k) !== -1;
+      const esPrefijo = PREFIJOS_DATOS.some(function (p) { return k.indexOf(p) === 0; });
+      if (esExacta || esPrefijo) { localStorage.removeItem(k); }
+    });
+  } catch (e) { /* nada */ }
   memoria.clear();
 }
 async function signOut(a) { limpiarCopias(); return signOutNube(a); }

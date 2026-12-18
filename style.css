@@ -1105,8 +1105,11 @@ body.con-banner .palabra-tarjeta { top: calc(120px + 28px); }
 @media (min-width: 1000px) { .vitrina { grid-template-columns: repeat(3, 1fr); } }
 .articulo .banner { margin-bottom: 8px; }
 .articulo-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.articulo-fila button { width: auto; }
+.articulo-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.articulo-info strong { overflow-wrap: anywhere; }
+.articulo-fila button { width: auto; flex: none; white-space: nowrap; }
 .articulo-fila button:disabled { opacity: .45; cursor: not-allowed; }
+.articulo.en-uso .banner { border-color: var(--acento, #fff); }
 
 /* ---- Configuración: ajuste del banner ---- */
 .ajuste-columna { flex-direction: column; align-items: stretch; }
@@ -1382,20 +1385,35 @@ button.btn-borrar:active { transform: scale(.86); background: var(--rojo-fuerte)
   100% { opacity: 0; transform: translate(-50%, -28px) scale(1); }
 }
 
-/* ===== MASCOTAS (Lulu y las que vengan): dibujos que no estorban al tocar ===== */
+/* ===== MASCOTAS (estilo chibi): dibujos que no estorban al tocar ===== */
 .mascota { position: absolute; pointer-events: none; z-index: 4; line-height: 0;
-  opacity: .5; filter: saturate(.55) brightness(.9);       /* discreta: como parte del fondo, no protagonista */ }
+  opacity: .72; filter: saturate(.85) drop-shadow(0 2px 5px rgba(0,0,0,.4)); }
 .mascota svg, #banner .mascota svg { display: block; width: 100%; height: auto; opacity: 1; animation: none; transform: none; }
 .barra-xp { position: relative; }
-.mascota-barra { bottom: calc(50% + 1px); left: 40%; width: 56px; }          /* tumbada encima de la barra de XP */
+.mascota-barra { bottom: calc(50% + 1px); left: 40%; width: 46px; }          /* sobre la barra de XP */
 main > h1 { position: relative; }
-.mascota-titulo { bottom: 82%; left: 70px; width: 58px; }                       /* durmiendo arriba del nombre */
-#banner .mascota-banner { bottom: 40%; right: 8%; width: 66px; }               /* en el banner */
-.mascota-palabra { top: -15px; right: 30px; width: 62px; z-index: 4; }         /* sobre la tarjeta de la palabra */
-.menu .modulo .mascota-mod { bottom: calc(100% - 9px); left: 50%; transform: translateX(-50%); width: 52px; }   /* asomada arriba de un cuadro */
-.mascota-vista { display: flex; align-items: flex-end; justify-content: center; padding: 14px 0 6px; }
-.mascota-vista svg { width: auto; height: 100%; max-width: 70%; }
-.mascota-donde { margin-top: 10px; }
+.mascota-titulo { bottom: 78%; left: 72px; width: 48px; }                    /* durmiendo arriba del nombre */
+#banner .mascota-banner { bottom: 36%; right: 8%; width: 58px; }             /* en el banner */
+.mascota-palabra { top: -26px; right: 24px; width: 50px; z-index: 4; }       /* sobre la tarjeta de la palabra */
+.menu .modulo .mascota-mod { bottom: calc(100% - 7px); left: 50%; transform: translateX(-50%); width: 52px; }   /* asomada arriba de un cuadro */
+.mascota-vista { --alto-banner: 112px; display: flex; align-items: center; justify-content: center; padding: 10px; }
+@media (min-width: 900px) { .mascota-vista { --alto-banner: 124px; } }
+.mascota-vista svg { width: auto; height: 100%; max-width: 82%; filter: drop-shadow(0 0 1px rgba(255,255,255,.16)) drop-shadow(0 6px 12px rgba(0,0,0,.35)); }
+
+/* ---- Filtro discreto de paquetes de mascotas en Tienda ---- */
+.tienda-paquetes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: -2px; }
+.tienda-paquetes-lista { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.paquete-chip, html:not([data-tema="og"]) .paquete-chip {
+  width: auto; margin: 0; padding: 4px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444);
+}
+.paquete-chip.activo, html:not([data-tema="og"]) .paquete-chip.activo {
+  background: rgba(255,255,255,.08);
+  background: color-mix(in srgb, var(--acento, #fff) 16%, transparent);
+  color: var(--acento, #fff); border-color: var(--acento, #fff);
+}
+.tienda-pista { margin: 0; font-size: 12px; color: var(--suave, #aaa); line-height: 1.35; }
 .apartados { gap: 8px; margin: 6px 0 14px; }
 .apartados button { width: auto; flex: 1; margin: 0; padding: 10px 12px; border-radius: 12px; background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444); }
 .apartados button.activo { background: var(--acento); color: var(--on-acento, #000); border-color: var(--acento); }
