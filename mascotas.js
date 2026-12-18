@@ -336,7 +336,7 @@ function capiAsomado() {
 }
 
 // =========================================================================
-// 7) TOBY — Beagle crema/beige con orejas largas caídas, hocico blanco y bandana azul
+// 7) DUKE — Beagle crema/beige con orejas largas caídas, hocico blanco y bandana azul
 // =========================================================================
 function orejasBeagle(cx, cy, ancho, largo) {
   // Orejas largas y caídas en tono beige cálido, enmarcando la cabeza con curva suave
@@ -455,7 +455,7 @@ export const MASCOTAS = [
     usa: POSES_STD
   },
   {
-    id: "beagle", nombre: "Toby", especie: "Beagle", paquete: "animales", precio: 140, // cámbiale el nombre aquí si quieres
+    id: "beagle", nombre: "Duke", especie: "Beagle", paquete: "animales", precio: 140,
     poses: { tumbado: beagle(false), dormido: beagle(true), asomado: beagleAsomado() },
     usa: POSES_STD
   },
