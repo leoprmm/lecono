@@ -1,15 +1,24 @@
 // ===== config.js: banner (en la página de Configuración) =====
-// Ya no se importan fotos: los banners se compran en la Tienda con monedas (y "Amanecer" es gratis).
+// Ya no se importan fotos: los banners se compran en la Tienda con monedas (y "Ajedrez" es gratis).
 import { auth, onAuthStateChanged } from "./firebase.js";
-import { leerPerfil, usarBanner, pintarBanner } from "./perfil.js";
+import { BANNER_DEFAULT, leerPerfil, usarBanner, usarTema, pintarBanner } from "./perfil.js";
 
 const vista = document.getElementById("vista-banner");           // vista previa
 const botonQuitar = document.getElementById("boton-quitar-banner");
 const mensaje = document.getElementById("mensaje-banner");
+const selectorTema = document.getElementById("selector-tema");
 
 onAuthStateChanged(auth, function (usuario) {
   if (usuario) { refrescar(); }
 });
+
+// Al cambiar de tema desde Configuración: sincroniza banner integrado (si el tema tiene uno) y actualiza la vista previa
+if (selectorTema) {
+  selectorTema.addEventListener("change", async function () {
+    await usarTema(selectorTema.value);
+    if (auth.currentUser) { await refrescar(); }
+  });
+}
 
 // Lee tu perfil y dibuja la vista previa (y sincroniza temas desbloqueados en el selector)
 async function refrescar() {
@@ -25,10 +34,10 @@ async function refrescar() {
   }
 }
 
-// Quitar / volver a poner el banner (si lo pones, vuelve a salir "Amanecer"; para otro ve a la Tienda)
+// Quitar / volver a poner el banner (si lo pones, vuelve el banner gratis por defecto; para otro ve a la Tienda)
 botonQuitar.addEventListener("click", async function () {
   try {
-    if (botonQuitar.dataset.quitado === "1") { await usarBanner({ tipo: "tienda", id: "amanecer" }); mensaje.textContent = "Banner puesto."; }
+    if (botonQuitar.dataset.quitado === "1") { await usarBanner({ tipo: "tienda", id: BANNER_DEFAULT }); mensaje.textContent = "Banner puesto."; }
     else { await usarBanner({ tipo: "ninguno" }); mensaje.textContent = "Banner quitado."; }
     await refrescar();
   } catch (error) { mensaje.textContent = "No se pudo: " + (error.code || error.message); }

@@ -2,7 +2,8 @@
 // Punto medio retro-moderno tipo Tamagotchi: cuerpos compactos y amigables con contorno oscuro definido,
 // pero con mirada y expresión con personalidad/actitud (sin picos agresivos ni demasiado infantiles).
 // Cada mascota tiene poses ("tumbado", "dormido", "asomado") y pertenece a un PAQUETE (ej. "animales").
-// Para agregar un paquete o mascota nueva: añádelos a PAQUETES / MASCOTAS.
+// También soporta mascotas exclusivas integradas en temas especiales (ej. Shai-Hulud en Dune).
+import { buscarTema } from "./temas.js";
 
 // ---- Trazo y detalles compartidos (mismo grosor y proporciones en toda la colección) ----
 const TINTA = "#181620";
@@ -391,11 +392,37 @@ export const LUGARES = [
 
 const TODOS_LUGARES = LUGARES.map(function (l) { return l.id; });
 
-// Si nunca elegiste, sale Tumbadito en cualquier lugar del inicio. Si le diste "Quitar" ({id:"ninguna"}), no sale nadie.
+// Determina qué mascota se muestra:
+//  1) {id:"ninguna"} -> ninguna.
+//  2) {tipo:"tema", id, previo} -> mascota exclusiva del tema especial activo (si cambiaste de tema, vuelve a la previa).
+//  3) {id} -> mascota elegida por el usuario del catálogo.
+//  4) Sin elegir -> mascota del tema activo (si tiene) o Tumbadito.
 export function mascotaDe(perfil) {
   const m = perfil && perfil.mascota;
   if (m && m.id === "ninguna") { return null; }
-  if (m && buscarMascota(m.id)) { return { def: buscarMascota(m.id), lugares: TODOS_LUGARES }; }
+
+  const temaActual = document.documentElement.getAttribute("data-tema") || "negro";
+  const temaObj = buscarTema(temaActual);
+
+  if (m && m.tipo === "tema") {
+    if (m.id === temaActual && temaObj && temaObj.mascota) {
+      return { def: temaObj.mascota, lugares: TODOS_LUGARES, deTema: temaActual };
+    }
+    if (temaObj && temaObj.mascota) {
+      return { def: temaObj.mascota, lugares: TODOS_LUGARES, deTema: temaActual };
+    }
+    if (m.previo && m.previo.id === "ninguna") { return null; }
+    if (m.previo && buscarMascota(m.previo.id)) {
+      return { def: buscarMascota(m.previo.id), lugares: TODOS_LUGARES };
+    }
+    return { def: MASCOTAS[0], lugares: TODOS_LUGARES };
+  }
+  if (m && buscarMascota(m.id)) {
+    return { def: buscarMascota(m.id), lugares: TODOS_LUGARES };
+  }
+  if (temaObj && temaObj.mascota) {
+    return { def: temaObj.mascota, lugares: TODOS_LUGARES, deTema: temaActual };
+  }
   return { def: MASCOTAS[0], lugares: TODOS_LUGARES };
 }
 
@@ -412,7 +439,7 @@ export function pintarMascotas(perfil) {
     const lugar = barajados[k];
     let ancla = null, pose = m.def.usa[lugar] || "tumbado";
     if (lugar === "barra") { ancla = document.getElementById("barra-xp"); }
-    else if (lugar === "titulo") { ancla = document.querySelector("main > h1"); }
+    else if (lugar === "titulo") { ancla = document.getElementById("titulo-app") || document.querySelector("main > h1"); }
     else if (lugar === "banner") { ancla = document.getElementById("banner"); }
     else if (lugar === "palabra") { ancla = document.getElementById("palabra-tarjeta"); }
     else if (lugar === "inicio") { ancla = document.getElementById("inicio-panel"); }

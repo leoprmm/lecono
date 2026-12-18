@@ -22,17 +22,18 @@
   // [valor interno, nombre que ves, color de la barra del celular]
   // Temas base / gratuitos (disponibles desde el inicio)
   var TEMAS_GRATIS = [
-    ["negro", "Negro", "#0a0a0a"],        // default
-    ["og", "OG", "#1c1c1c"],              // diseño clásico gris
-    ["dracula", "Dracula", "#050505"],    // antes Corz: negro con rojos intensos
+    ["negro", "Negro", "#070707"],        // default: HUD táctico minimalista
+    ["og", "OG", "#12151e"],              // glassmorphism moderno
+    ["dracula", "Dracula", "#08040a"],    // oscuro vampírico carmesí-púrpura
+    ["pixel", "PIXEL", "#e5e4de"],        // retro Windows 95 / 16 colores
+    ["mena", "Mena", "#fff6fa"],          // romántico elegante con corazones
     ["panda", "Panda", "#000000"],
     ["blanco", "Blanco", "#ffffff"],
     ["obsidiana", "Obsidiana", "#161616"],
-    ["matrix", "Matrix", "#000000"],
-    ["mena", "Mena", "#fff1f7"]
+    ["matrix", "Matrix", "#000000"]
   ];
 
-  // Temas especiales de la Tienda: [id, nombre, colorBarra, gratisTemporal]
+  // Temas especiales de la Tienda (Paquete completo: UI + Banner + Mascota): [id, nombre, colorBarra, gratisTemporal]
   var TEMAS_ESPECIALES = [
     ["dune", "Dune", "#0f0906", true]
   ];
@@ -75,6 +76,7 @@
     if (selector && selector.querySelector('option[value="' + tema[0] + '"]')) {
       selector.value = tema[0];
     }
+    try { document.dispatchEvent(new CustomEvent("lecono-tema-cambio", { detail: tema[0] })); } catch (e) { /* nada */ }
     return tema[0];
   }
 
@@ -136,7 +138,7 @@
       svg: '<path d="M5.5 9h13l-1 11h-11Z"/><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/><path d="M12 12.2l.8 1.8 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2Z" opacity=".85"/>'
     },
     {
-      href: "config.html", nombre: "Configuración", pie: true,
+      href: "config.html", nombre: "Configuración", corto: "Config", pie: true,
       svg: '<circle cx="12" cy="12" r="2.8"/><path d="M19.2 14.8a1.5 1.5 0 0 0 .3 1.7l.1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4v.2a1.8 1.8 0 1 1-3.6 0v-.1a1.5 1.5 0 0 0-1-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9h-.2a1.8 1.8 0 1 1 0-3.6h.1a1.5 1.5 0 0 0 1.4-1 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.2a1.8 1.8 0 1 1 3.6 0v.1a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.8 1.8 0 1 1 0 3.6h-.1a1.5 1.5 0 0 0-1.4.9Z"/>'
     }
   ];
@@ -148,10 +150,15 @@
     nav.className = "rail";
     nav.setAttribute("aria-label", "Navegación principal");
 
+    // Pista contenedora: vertical en escritorio, carrusel horizontal deslizable en teléfono
+    var pista = document.createElement("div");
+    pista.className = "rail-pista";
+
     var grupoTop = document.createElement("div");
     grupoTop.className = "rail-grupo";
     var grupoPie = document.createElement("div");
     grupoPie.className = "rail-grupo rail-pie";
+    var itemActivo = null;
 
     RAIL_ITEMS.forEach(function (it) {
       var a = document.createElement("a");
@@ -163,14 +170,25 @@
       if (ruta === it.href) {
         a.classList.add("activo");
         a.setAttribute("aria-current", "page");
+        itemActivo = a;
       }
-      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it.svg + '</svg>';
+      a.innerHTML =
+        '<span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it.svg + '</svg></span>' +
+        '<span class="rail-etiqueta">' + (it.corto || it.nombre) + '</span>';
       (it.pie ? grupoPie : grupoTop).appendChild(a);
     });
 
-    nav.appendChild(grupoTop);
-    nav.appendChild(grupoPie);
+    pista.appendChild(grupoTop);
+    pista.appendChild(grupoPie);
+    nav.appendChild(pista);
     document.body.insertBefore(nav, document.body.firstChild);
+
+    // En móvil: centra automáticamente el módulo activo dentro de la barra deslizable
+    if (itemActivo && window.innerWidth < 900) {
+      requestAnimationFrame(function () {
+        try { itemActivo.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" }); } catch (e) { /* nada */ }
+      });
+    }
   }
 
   var guardado = null;

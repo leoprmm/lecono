@@ -3,55 +3,60 @@
 
   <head>
     <meta charset="UTF-8"> <!-- Acentos y ñ -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecono</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Le con o</title>
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
     <link rel="stylesheet" href="style.css?v=20">
-    <script src="tema.js"></script> <!-- aplica tema y barra lateral antes de pintar -->
+    <script src="tema.js"></script> <!-- aplica tema y barra de navegación antes de pintar -->
 
     <!-- ===== APP (PWA) ===== -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#070707">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Lecono">
+    <meta name="apple-mobile-web-app-title" content="Le con o">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <script src="pwa.js" defer></script>
   </head>
 
   <body>
     <main>
-      <!-- Banner personalizado de fondo + título, saludo y barra de XP -->
-      <div id="banner" class="banner" hidden></div>
-      <h1>Lecono</h1>
-      <p id="saludo-hora" class="saludo"></p>
-      <div id="barra-xp" class="barra-xp" hidden></div>
-
-      <!-- Buscador global (solo visible con sesión iniciada) -->
-      <input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en todo Lecono..." hidden>
-      <ul id="resultados-busqueda"></ul>
-
       <!-- 1) Mientras Firebase revisa si ya hay sesión -->
-      <p id="estado">Cargando...</p>
+      <p id="estado" class="estado-carga">Cargando...</p>
 
-      <!-- 2) SIN sesión: formulario de login -->
-      <section id="zona-login" hidden>
-        <p>Inicia sesión para entrar a tus módulos.</p>
+      <!-- 2) SIN sesión: pantalla unificada de bienvenida + inicio de sesión "Personal OS" -->
+      <section id="zona-login" class="login-pantalla" hidden>
+        <div class="login-marca">
+          <div class="login-logo-marco">
+            <img src="icons/icon-192.png" alt="Le con o" class="login-logo">
+          </div>
+          <h1 class="login-titulo">Le con o</h1>
+          <p class="login-sub">Personal OS</p>
+        </div>
 
-        <form id="formulario-login" class="formulario-vertical">
-          <input type="email" id="correo" placeholder="Correo" autocomplete="username" required>
-          <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required>
-          <button type="submit">Entrar</button>
-        </form>
-
-        <p id="error-login"></p>
+        <div class="login-tarjeta">
+          <form id="formulario-login" class="login-form">
+            <input type="email" id="correo" placeholder="Correo electrónico" autocomplete="username" required>
+            <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required>
+            <button type="submit" class="login-boton">Iniciar sesión</button>
+          </form>
+          <p id="error-login" class="login-error"></p>
+        </div>
       </section>
 
-      <!-- 3) CON sesión: Inicio limpio (banner, mascota, Palabra del Día e Inicio en proceso) -->
+      <!-- 3) CON sesión: Inicio completo (banner, saludo, XP, buscador, Palabra del Día e Inicio en proceso) -->
       <section id="zona-app" hidden>
+        <div id="banner" class="banner" hidden></div>
+        <h1 id="titulo-app">Le con o</h1>
+        <p id="saludo-hora" class="saludo"></p>
+        <div id="barra-xp" class="barra-xp" hidden></div>
+
+        <input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en tus módulos..." hidden>
+        <ul id="resultados-busqueda"></ul>
+
         <!-- Tarjeta protagonista: Palabra del Día -->
         <article class="palabra-tarjeta" id="palabra-tarjeta">
           <div id="palabra-del-dia" class="palabra"></div>
@@ -60,7 +65,7 @@
         <!-- Vista de Inicio (en proceso: mantiene el foco en el banner, fondo y mascota) -->
         <section class="inicio-panel" id="inicio-panel">
           <span class="inicio-pill">Inicio · En proceso</span>
-          <p class="inicio-texto">Usa la barra lateral izquierda para saltar al instante entre Moi, Pendientes, Rank, Weekl, Cuentas, Tienda y Configuración.</p>
+          <p class="inicio-texto">Desliza el menú de navegación para saltar al instante entre Moi, Pendientes, Rank, Weekl, Cuentas, Tienda y Configuración.</p>
           <a href="pendientes.html" id="aviso-pendientes" class="inicio-aviso" hidden></a>
         </section>
 

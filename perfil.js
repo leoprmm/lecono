@@ -8,7 +8,7 @@ import {
   collection, addDoc, getDocsFresco as getDocs, doc, updateDoc, serverTimestamp
 } from "./firebase.js";
 import { fechaDeHoy } from "./fechas.js";
-import { BANNERS, buscarBanner } from "./banners.js";
+import { BANNERS, BANNER_DEFAULT, buscarBanner } from "./banners.js";
 import { fuegosArtificiales } from "./fuegos.js";      // fuegos artificiales al subir de nivel
 import { pintarMascotas, buscarMascota } from "./mascotas.js";        // mascotas en el inicio
 import { buscarTema, claveCompraTema } from "./temas.js";             // temas especiales de la tienda
@@ -125,7 +125,8 @@ async function aplicarXP(clave, multiplicador, opciones) {
       xp: xpNuevo, monedas: perfil.monedas + monedas, diario: diario
     });
 
-    aviso("+" + ganado + " XP  ·  +" + monedas + " monedas");
+    const unidad = document.documentElement.getAttribute("data-tema") === "mena" ? "♥" : "monedas";
+    aviso("+" + ganado + " XP  ·  +" + monedas + " " + unidad);
     if (despues > antes) {
       fuegosArtificiales(despues);
       setTimeout(function () { aviso("¡Subiste al nivel " + despues + "!", true); }, 900);
@@ -199,33 +200,95 @@ export async function comprarTema(id) {
   return perfil;
 }
 
-// Aplica un tema (gratuito o especial) al instante y lo deja guardado en el dispositivo
-export function usarTema(id) {
-  if (window.LeconoTema) {
-    return window.LeconoTema.aplicar(id, true);
+// Aplica un tema (gratuito o especial) al instante y sincroniza su paquete completo (banner + mascota exclusiva).
+// Si el usuario luego elige otro banner o mascota en Tienda, su elección manual se respeta.
+export async function usarTema(id) {
+  const aplicado = window.LeconoTema ? window.LeconoTema.aplicar(id, true) : id;
+  if (!window.LeconoTema) {
+    document.documentElement.setAttribute("data-tema", aplicado);
+    try { localStorage.setItem("lecono-tema", aplicado); } catch (e) { /* nada */ }
   }
-  document.documentElement.setAttribute("data-tema", id);
-  try { localStorage.setItem("lecono-tema", id); } catch (e) { /* nada */ }
-  return id;
+  if (!auth.currentUser) { return aplicado; }
+  try {
+    const perfil = await leerPerfil();
+    const temaObj = buscarTema(aplicado);
+    const cambios = {};
+
+    // Banner integrado del tema especial
+    const bannerAct = perfil.banner;
+    if (temaObj && temaObj.banner) {
+      const previoB = bannerAct && bannerAct.tipo === "tema" ? (bannerAct.previo || null) : (bannerAct || null);
+      cambios.banner = { tipo: "tema", id: temaObj.id, previo: previoB };
+    } else if (bannerAct && bannerAct.tipo === "tema") {
+      cambios.banner = bannerAct.previo || { tipo: "tienda", id: BANNER_DEFAULT };
+    }
+
+    // Mascota exclusiva integrada del tema especial
+    const mascAct = perfil.mascota;
+    if (temaObj && temaObj.mascota) {
+      const previoM = mascAct && mascAct.tipo === "tema" ? (mascAct.previo || null) : (mascAct || null);
+      cambios.mascota = { tipo: "tema", id: temaObj.id, previo: previoM };
+    } else if (mascAct && mascAct.tipo === "tema") {
+      cambios.mascota = mascAct.previo || { id: "perezoso" };
+    }
+
+    if (cambios.banner !== undefined || cambios.mascota !== undefined) {
+      await updateDoc(doc(db, "perfil", perfil.id), cambios);
+      try {
+        const bannerFinal = cambios.banner !== undefined ? cambios.banner : perfil.banner;
+        localStorage.setItem("lecono-perfil-ui", JSON.stringify({ xp: perfil.xp, monedas: perfil.monedas, banner: bannerFinal }));
+      } catch (e) { /* nada */ }
+    }
+  } catch (e) { /* sin internet: el tema ya quedó aplicado en el dispositivo */ }
+  return aplicado;
 }
 
 // ===== PINTAR EL BANNER en un <div class="banner"> =====
-// Si nunca elegiste uno (o tenías una foto de antes), sale "Amanecer", que es gratis.
-// Si le diste "Quitar banner" (se guarda {tipo:"ninguno"}), no sale nada.
+// Prioridad:
+//  1) {tipo:"ninguno"} -> oculto.
+//  2) {tipo:"tienda", id} -> el banner que eligió el usuario en la Tienda.
+//  3) {tipo:"tema", id} -> banner integrado del tema especial activo (si cambiaste de tema, usa el del nuevo tema o el previo).
+//  4) Sin banner guardado -> banner integrado del tema activo (si tiene) o el banner gratis por defecto.
 export async function pintarBanner(contenedor, perfil) {
   contenedor.innerHTML = "";
   const b = perfil.banner;
   if (b && b.tipo === "ninguno") { contenedor.hidden = true; document.body.classList.remove("con-banner"); return; }
-  const def = (b && b.tipo === "tienda" && buscarBanner(b.id)) || buscarBanner("amanecer");
+
+  const temaActual = document.documentElement.getAttribute("data-tema") || "negro";
+  const temaObjActual = buscarTema(temaActual);
+  let def = null;
+
+  if (b && b.tipo === "tema") {
+    const temaDelBanner = b.id === temaActual ? temaObjActual : null;
+    if (temaDelBanner && temaDelBanner.banner) {
+      def = temaDelBanner.banner;
+    } else if (temaObjActual && temaObjActual.banner) {
+      def = temaObjActual.banner;
+    } else if (b.previo && b.previo.tipo === "tienda") {
+      def = buscarBanner(b.previo.id);
+    }
+  } else if (b && b.tipo === "tienda") {
+    def = buscarBanner(b.id);
+  } else if (temaObjActual && temaObjActual.banner) {
+    def = temaObjActual.banner;
+  }
+
+  if (!def) { def = buscarBanner(BANNER_DEFAULT); }
   // En el inicio el banner es un fondo alto y angosto: "foco" dice qué parte del dibujo se queda a la vista (Min = izquierda, Mid = centro, Max = derecha)
   const foco = contenedor.id === "banner" ? (def.foco || "Mid") : "Mid";
-  contenedor.innerHTML = def.svg.replace("xMidYMid slice", "x" + foco + "YMid slice");  // dibujo SVG: toma el color del tema
+  contenedor.innerHTML = def.svg.replace("xMidYMid slice", "x" + foco + "YMid slice");
   contenedor.hidden = false;
-  document.body.classList.add("con-banner"); // el CSS baja la tarjeta de la palabra para que no tape el banner
+  document.body.classList.add("con-banner");
 }
 
 // ===== BARRA DE NIVEL (una línea compacta) =====
 const MONEDA_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" opacity=".6"/></svg>';
+const CORAZON_SVG = '<svg class="ico-corazon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 20.5s-7.2-4.6-9.2-8.6C1.4 8.9 3 5.2 6.5 5.2c2.1 0 3.9 1.3 5.5 3 1.6-1.7 3.4-3 5.5-3 3.5 0 5.1 3.7 3.7 6.7-2 4-9.2 8.6-9.2 8.6Z"/></svg>';
+
+// Devuelve el icono de moneda (o un corazón minimalista cuando el tema "Mena" está activo)
+export function iconoMoneda() {
+  return document.documentElement.getAttribute("data-tema") === "mena" ? CORAZON_SVG : MONEDA_SVG;
+}
 
 export function pintarBarraXP(contenedor, perfil) {
   const n = calcularNivel(perfil.xp);
@@ -234,7 +297,7 @@ export function pintarBarraXP(contenedor, perfil) {
     '<span class="xp-nivel">Nv ' + n.nivel + '</span>' +
     '<span class="xp-pista"><span class="xp-relleno" style="width:' + pct + '%"></span></span>' +
     '<span class="xp-num">' + n.enNivel + '/' + n.paraSubir + '</span>' +
-    '<span class="xp-monedas">' + MONEDA_SVG + ' ' + perfil.monedas + '</span>';
+    '<span class="xp-monedas">' + iconoMoneda() + ' ' + perfil.monedas + '</span>';
   contenedor.hidden = false;
 }
 
@@ -244,7 +307,7 @@ export function iniciarPerfil() {
   const elBanner = document.getElementById("banner");
   const elBarra = document.getElementById("barra-xp");
   const CLAVE = "lecono-perfil-ui";
-  const huella = function (x) { return JSON.stringify([x.xp, x.monedas, x.banner]); };
+  const huella = function (x) { return JSON.stringify([x.xp, x.monedas, x.banner, document.documentElement.getAttribute("data-tema")]); };
 
   // 1) AL INSTANTE: dibujamos el banner y la barra con lo último que supimos (guardado en el teléfono).
   //    Así no aparecen "de la nada" cuando termina de cargar Firebase.
@@ -282,5 +345,5 @@ export function iniciarPerfil() {
   });
 }
 
-// Los demás archivos (tienda.js) piden el catálogo desde aquí
-export { BANNERS };
+// Los demás archivos (tienda.js, config.js) piden el catálogo desde aquí
+export { BANNERS, BANNER_DEFAULT, buscarBanner };

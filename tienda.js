@@ -1,6 +1,6 @@
 // ===== tienda.js: comprar y usar banners, mascotas y temas (con apartados) =====
 import { auth, onAuthStateChanged } from "./firebase.js";
-import { BANNERS, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, comprarTema, usarTema, pintarBarraXP, aviso } from "./perfil.js";
+import { BANNERS, BANNER_DEFAULT, buscarBanner, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, comprarTema, usarTema, pintarBarraXP, iconoMoneda, aviso } from "./perfil.js";
 import { MASCOTAS, PAQUETES, mascotaDe } from "./mascotas.js";
 import { TEMAS_TIENDA, TEMAS_GRATIS_UI, claveCompraTema } from "./temas.js";
 
@@ -81,6 +81,38 @@ function dibujarMascotas(perfil) {
   barraPaq.appendChild(pista);
   vitrina.appendChild(barraPaq);
 
+  // Si el tema especial activo incluye mascota exclusiva (ej. Shai-Hulud en Dune), la mostramos primero
+  if (actual && actual.deTema) {
+    const tarjetaEx = document.createElement("div");
+    tarjetaEx.classList.add("articulo", "en-uso");
+    const vistaEx = document.createElement("div");
+    vistaEx.classList.add("banner", "banner-mini", "mascota-vista");
+    vistaEx.innerHTML = actual.def.poses.tumbado;
+    tarjetaEx.appendChild(vistaEx);
+    const filaEx = document.createElement("div");
+    filaEx.classList.add("articulo-fila");
+    const infoEx = document.createElement("div");
+    infoEx.classList.add("articulo-info");
+    const nomEx = document.createElement("strong");
+    nomEx.textContent = actual.def.nombre;
+    infoEx.appendChild(nomEx);
+    const subEx = document.createElement("small");
+    subEx.classList.add("secundario-texto");
+    subEx.textContent = actual.def.especie + " · Exclusiva del tema";
+    infoEx.appendChild(subEx);
+    filaEx.appendChild(infoEx);
+    const btnEx = document.createElement("button");
+    btnEx.type = "button";
+    btnEx.textContent = "Quitar";
+    btnEx.addEventListener("click", async function () {
+      btnEx.disabled = true;
+      try { await usarMascota({ id: "ninguna" }); await dibujar(); } catch (e) { btnEx.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+    });
+    filaEx.appendChild(btnEx);
+    tarjetaEx.appendChild(filaEx);
+    vitrina.appendChild(tarjetaEx);
+  }
+
   const visibles = MASCOTAS.filter(function (m) {
     return paquete === "todos" || m.paquete === paquete;
   });
@@ -128,7 +160,7 @@ function dibujarMascotas(perfil) {
         try { await usarMascota({ id: m.id }); await dibujar(); } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
       });
     } else {
-      boton.textContent = m.precio + " monedas";
+      boton.innerHTML = '<span class="precio-btn">' + iconoMoneda() + ' ' + m.precio + '</span>';
       if (perfil.monedas < m.precio) {
         boton.disabled = true;
         textoFaltan = "Te faltan " + (m.precio - perfil.monedas) + " monedas";
@@ -214,12 +246,13 @@ function dibujarTemas(perfil) {
       boton.disabled = true;
     } else if (tengo) {
       boton.textContent = "Usar";
-      boton.addEventListener("click", function () {
-        usarTema(t.id);
-        dibujar();
+      boton.addEventListener("click", async function () {
+        boton.disabled = true;
+        await usarTema(t.id);
+        await dibujar();
       });
     } else {
-      boton.textContent = t.precio + " monedas";
+      boton.innerHTML = '<span class="precio-btn">' + iconoMoneda() + ' ' + t.precio + '</span>';
       if (perfil.monedas < t.precio) {
         boton.disabled = true;
         textoFaltan = "Te faltan " + (t.precio - perfil.monedas) + " monedas";
@@ -229,7 +262,7 @@ function dibujarTemas(perfil) {
         boton.disabled = true;
         try {
           await comprarTema(t.id);
-          usarTema(t.id);
+          await usarTema(t.id);
           aviso("¡Tema «" + t.nombre + "» desbloqueado!", true);
           await dibujar();
         } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
@@ -263,9 +296,9 @@ function dibujarTemas(perfil) {
     b.classList.add("paquete-chip");
     if (actual === g.id) { b.classList.add("activo"); }
     b.textContent = g.nombre;
-    b.addEventListener("click", function () {
-      usarTema(g.id);
-      dibujar();
+    b.addEventListener("click", async function () {
+      await usarTema(g.id);
+      await dibujar();
     });
     filaGratis.appendChild(b);
   });
@@ -291,7 +324,11 @@ function dibujarBanners(perfil) {
     fila.appendChild(nombre);
 
     const tengo = b.precio === 0 || perfil.comprados.indexOf(b.id) !== -1; // precio 0 = gratis, ya es tuyo
-    const enUso = perfil.banner && perfil.banner.tipo === "tienda" ? perfil.banner.id === b.id : (!perfil.banner || perfil.banner.tipo !== "ninguno") && b.id === "amanecer"; // sin elegir = Amanecer
+    const bannerGuardadoValido = perfil.banner && perfil.banner.tipo === "tienda" && buscarBanner(perfil.banner.id);
+    const enUso = bannerGuardadoValido
+      ? perfil.banner.id === b.id
+      : (!perfil.banner || (perfil.banner.tipo !== "ninguno" && perfil.banner.tipo !== "tema")) && b.id === BANNER_DEFAULT;
+    if (enUso) { tarjeta.classList.add("en-uso"); }
     const boton = document.createElement("button");
     boton.type = "button";
     let textoFaltan = ""; // NUEVO: aviso visible de cuántas monedas faltan (el "title" no se ve en el iPhone)
@@ -307,7 +344,7 @@ function dibujarBanners(perfil) {
         catch (error) { boton.disabled = false; alert("No se pudo: " + (error.code || error.message)); }
       });
     } else {
-      boton.textContent = b.precio + " monedas";
+      boton.innerHTML = '<span class="precio-btn">' + iconoMoneda() + ' ' + b.precio + '</span>';
       if (perfil.monedas < b.precio) {
         boton.disabled = true;
         textoFaltan = "Te faltan " + (b.precio - perfil.monedas) + " monedas";
