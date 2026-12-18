@@ -615,27 +615,27 @@ export const MASCOTAS = [
     usa: POSES_STD
   },
   {
-    id: "ajolote", nombre: "Xolo", especie: "Ajolote", paquete: "animales", rareza: "epic", precio: 120,
+    id: "ajolote", nombre: "Xolo", especie: "Ajolote", paquete: "animales", rareza: "epic", precio: 300,
     poses: { tumbado: xolo(false), dormido: xolo(true), asomado: xoloAsomado() },
     usa: POSES_STD
   },
   {
-    id: "beagle", nombre: "Duke", especie: "Beagle", paquete: "animales", rareza: "epic", precio: 140,
+    id: "beagle", nombre: "Duke", especie: "Beagle", paquete: "animales", rareza: "epic", precio: 320,
     poses: { tumbado: duke(false), dormido: duke(true), asomado: dukeAsomado() },
     usa: POSES_STD
   },
   {
-    id: "puercoarana", nombre: "Puercoaraña", especie: "Cerdito arácnido", paquete: "animales", rareza: "super-rare", precio: 160,
+    id: "puercoarana", nombre: "Puercoaraña", especie: "Cerdito arácnido", paquete: "animales", rareza: "super-rare", precio: 220,
     poses: { tumbado: puercoarana(false), dormido: puercoarana(true), asomado: puercoaranaAsomado() },
     usa: POSES_STD
   },
   {
-    id: "panda", nombre: "Po", especie: "Panda", paquete: "animales", rareza: "rare", precio: 180,
+    id: "panda", nombre: "Po", especie: "Panda", paquete: "animales", rareza: "rare", precio: 140,
     poses: { tumbado: po(false), dormido: po(true), asomado: poAsomado() },
     usa: POSES_STD
   },
   {
-    id: "pulpo", nombre: "Cthulhu", especie: "Pulpo", paquete: "animales", rareza: "rare", precio: 220,
+    id: "pulpo", nombre: "Cthulhu", especie: "Pulpo", paquete: "animales", rareza: "rare", precio: 160,
     poses: { tumbado: cthulhu(false), dormido: cthulhu(true), asomado: cthulhuAsomado() },
     usa: POSES_STD
   },
