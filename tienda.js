@@ -1,18 +1,24 @@
 // ===== tienda.js: comprar y usar banners, mascotas y temas (con apartados) =====
 import { auth, onAuthStateChanged } from "./firebase.js";
 import { BANNERS, BANNER_DEFAULT, buscarBanner, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, comprarTema, usarTema, pintarBarraXP, iconoMoneda, aviso } from "./perfil.js";
-import { MASCOTAS, PAQUETES, mascotaDe } from "./mascotas.js";
+import { MASCOTAS, MASCOTAS_ESPECIALES, PAQUETES, mascotaDe } from "./mascotas.js";
 import { TEMAS_TIENDA, TEMAS_GRATIS_UI, claveCompraTema } from "./temas.js";
 
 let apartado = "banners";   // cuál apartado se ve: banners | mascotas | temas
-let paquete = PAQUETES.length > 1 ? "todos" : PAQUETES[0].id; // filtro escalable de paquetes de mascotas
+let paquete = PAQUETES[0].id; // filtro de paquetes de mascotas: animales | especiales | todos
+
+function irAApartado(nuevo) {
+  apartado = nuevo;
+  document.querySelectorAll("#apartados button").forEach(function (o) {
+    o.classList.toggle("activo", o.dataset.apartado === apartado);
+  });
+  dibujar();
+}
 
 // Botones de los apartados (Banners / Mascotas / Temas)
 document.querySelectorAll("#apartados button").forEach(function (b) {
   b.addEventListener("click", function () {
-    apartado = b.dataset.apartado;
-    document.querySelectorAll("#apartados button").forEach(function (o) { o.classList.toggle("activo", o === b); });
-    dibujar();
+    irAApartado(b.dataset.apartado);
   });
 });
 
@@ -49,17 +55,106 @@ async function dibujar() {
   dibujarBanners(perfil);
 }
 
+// Tarjeta de mascota especial vinculada a un tema exclusivo (ej. Shai-Hulud en Dune)
+function dibujarTarjetaEspecial(m, perfil, actual, temaActual) {
+  const tarjeta = document.createElement("div");
+  tarjeta.classList.add("articulo", "articulo-especial");
+
+  const vista = document.createElement("div");
+  vista.classList.add("banner", "banner-mini", "mascota-vista");
+  vista.innerHTML = m.poses.tumbado;
+  tarjeta.appendChild(vista);
+
+  const fila = document.createElement("div");
+  fila.classList.add("articulo-fila");
+
+  const esTemaActivo = temaActual === m.temaId;
+  const tengoTema = m.precioTema === 0 || perfil.comprados.indexOf(claveCompraTema(m.temaId)) !== -1;
+  const enUso = actual !== null && actual.deTema === m.temaId && actual.def.id === m.id;
+
+  const info = document.createElement("div");
+  info.classList.add("articulo-info");
+
+  const tituloFila = document.createElement("div");
+  tituloFila.classList.add("tema-titulo-fila");
+  const nombre = document.createElement("strong");
+  nombre.textContent = m.nombre;
+  tituloFila.appendChild(nombre);
+  if (m.etiqueta) {
+    const badge = document.createElement("span");
+    badge.classList.add("tema-badge");
+    badge.textContent = m.etiqueta;
+    tituloFila.appendChild(badge);
+  }
+  info.appendChild(tituloFila);
+
+  const sub = document.createElement("small");
+  sub.classList.add("secundario-texto");
+  sub.textContent = m.especie + (enUso ? " · En uso" : " · Exclusiva del tema " + m.temaNombre);
+  info.appendChild(sub);
+  fila.appendChild(info);
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  let nota = "";
+
+  if (enUso) {
+    tarjeta.classList.add("en-uso");
+    boton.textContent = "Quitar";
+    boton.addEventListener("click", async function () {
+      boton.disabled = true;
+      try { await usarMascota({ id: "ninguna" }); await dibujar(); }
+      catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+    });
+  } else if (esTemaActivo) {
+    boton.textContent = "Usar";
+    boton.addEventListener("click", async function () {
+      boton.disabled = true;
+      try {
+        const mascAct = perfil.mascota;
+        const previoM = mascAct && mascAct.tipo === "tema" ? (mascAct.previo || null) : (mascAct || null);
+        await usarMascota({ tipo: "tema", id: m.temaId, previo: previoM });
+        await dibujar();
+      } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+    });
+  } else if (tengoTema) {
+    boton.textContent = "Activar " + m.temaNombre;
+    nota = "Requiere el tema " + m.temaNombre + " activo.";
+    boton.addEventListener("click", async function () {
+      boton.disabled = true;
+      try { await usarTema(m.temaId); await dibujar(); }
+      catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+    });
+  } else {
+    boton.textContent = "Ver tema";
+    nota = "Se desbloquea con el tema " + m.temaNombre + ".";
+    boton.addEventListener("click", function () { irAApartado("temas"); });
+  }
+
+  fila.appendChild(boton);
+  tarjeta.appendChild(fila);
+
+  if (nota !== "") {
+    const avisoTema = document.createElement("div");
+    avisoTema.classList.add("secundario-texto");
+    avisoTema.textContent = nota;
+    tarjeta.appendChild(avisoTema);
+  }
+  vitrina.appendChild(tarjeta);
+}
+
 // ----- Apartado: MASCOTAS -----
 function dibujarMascotas(perfil) {
   const actual = mascotaDe(perfil);                    // { def, lugares } o null si la quitaste
+  const temaActual = window.LeconoTema ? window.LeconoTema.actual() : (document.documentElement.getAttribute("data-tema") || "negro");
 
-  // Barra discreta de paquetes (escalable para futuras colecciones) + texto descriptivo limpio
+  // Barra discreta de categorías (Animales / Especiales / Todos) + texto descriptivo limpio
   const barraPaq = document.createElement("div");
   barraPaq.classList.add("tienda-paquetes");
 
   const listaPaq = document.createElement("div");
   listaPaq.classList.add("tienda-paquetes-lista");
-  const opciones = PAQUETES.length > 1 ? [{ id: "todos", nombre: "Todos" }].concat(PAQUETES) : PAQUETES;
+  const opciones = PAQUETES.length > 1 ? PAQUETES.concat([{ id: "todos", nombre: "Todos" }]) : PAQUETES;
   opciones.forEach(function (p) {
     const pill = document.createElement("button");
     pill.type = "button";
@@ -77,42 +172,13 @@ function dibujarMascotas(perfil) {
 
   const pista = document.createElement("p");
   pista.classList.add("tienda-pista");
-  pista.textContent = "Cada vez que abres el inicio, tu mascota aparece en un lugar al azar.";
+  pista.textContent = paquete === "especiales"
+    ? "Mascotas exclusivas vinculadas a temas especiales de la tienda."
+    : "Cada vez que abres el inicio, tu mascota aparece en un lugar al azar.";
   barraPaq.appendChild(pista);
   vitrina.appendChild(barraPaq);
 
-  // Si el tema especial activo incluye mascota exclusiva (ej. Shai-Hulud en Dune), la mostramos primero
-  if (actual && actual.deTema) {
-    const tarjetaEx = document.createElement("div");
-    tarjetaEx.classList.add("articulo", "en-uso");
-    const vistaEx = document.createElement("div");
-    vistaEx.classList.add("banner", "banner-mini", "mascota-vista");
-    vistaEx.innerHTML = actual.def.poses.tumbado;
-    tarjetaEx.appendChild(vistaEx);
-    const filaEx = document.createElement("div");
-    filaEx.classList.add("articulo-fila");
-    const infoEx = document.createElement("div");
-    infoEx.classList.add("articulo-info");
-    const nomEx = document.createElement("strong");
-    nomEx.textContent = actual.def.nombre;
-    infoEx.appendChild(nomEx);
-    const subEx = document.createElement("small");
-    subEx.classList.add("secundario-texto");
-    subEx.textContent = actual.def.especie + " · Exclusiva del tema";
-    infoEx.appendChild(subEx);
-    filaEx.appendChild(infoEx);
-    const btnEx = document.createElement("button");
-    btnEx.type = "button";
-    btnEx.textContent = "Quitar";
-    btnEx.addEventListener("click", async function () {
-      btnEx.disabled = true;
-      try { await usarMascota({ id: "ninguna" }); await dibujar(); } catch (e) { btnEx.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
-    });
-    filaEx.appendChild(btnEx);
-    tarjetaEx.appendChild(filaEx);
-    vitrina.appendChild(tarjetaEx);
-  }
-
+  // Mascotas normales filtradas por categoría (ej. Animales)
   const visibles = MASCOTAS.filter(function (m) {
     return paquete === "todos" || m.paquete === paquete;
   });
@@ -130,7 +196,7 @@ function dibujarMascotas(perfil) {
     fila.classList.add("articulo-fila");
 
     const tengo = m.precio === 0 || perfil.comprados.indexOf(m.id) !== -1;
-    const enUso = actual !== null && actual.def.id === m.id;
+    const enUso = actual !== null && !actual.deTema && actual.def.id === m.id;
 
     const info = document.createElement("div");
     info.classList.add("articulo-info");
@@ -183,6 +249,13 @@ function dibujarMascotas(perfil) {
     }
     vitrina.appendChild(tarjeta);
   });
+
+  // Mascotas especiales (ej. Shai-Hulud en Dune): solo en "Especiales" o "Todos"
+  if (paquete === "especiales" || paquete === "todos") {
+    MASCOTAS_ESPECIALES.forEach(function (m) {
+      dibujarTarjetaEspecial(m, perfil, actual, temaActual);
+    });
+  }
 }
 
 // ----- Apartado: TEMAS (temas especiales de la tienda + cambio rápido a gratuitos) -----

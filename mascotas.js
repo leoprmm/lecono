@@ -3,7 +3,7 @@
 // pero con mirada y expresión con personalidad/actitud (sin picos agresivos ni demasiado infantiles).
 // Cada mascota tiene poses ("tumbado", "dormido", "asomado") y pertenece a un PAQUETE (ej. "animales").
 // También soporta mascotas exclusivas integradas en temas especiales (ej. Shai-Hulud en Dune).
-import { buscarTema } from "./temas.js";
+import { TEMAS_TIENDA, buscarTema } from "./temas.js";
 
 // ---- Trazo y detalles compartidos (mismo grosor y proporciones en toda la colección) ----
 const TINTA = "#181620";
@@ -336,10 +336,109 @@ function capiAsomado() {
 }
 
 // =========================================================================
+// 7) TOBY — Beagle crema/beige con orejas largas caídas, hocico blanco y bandana azul
+// =========================================================================
+function orejasBeagle(cx, cy, ancho, largo) {
+  // Orejas largas y caídas en tono beige cálido, enmarcando la cabeza con curva suave
+  const xIzq = cx - ancho;
+  const xDer = cx + ancho;
+  return '<g fill="#c59a6c" ' + S + '>' +
+    '<path d="M' + (xIzq + 5) + ' ' + (cy - 12) +
+      'C' + (xIzq - 11) + ' ' + (cy - 9) + ' ' + (xIzq - 15) + ' ' + (cy + largo * 0.45) + ' ' + (xIzq - 10) + ' ' + (cy + largo) +
+      'C' + (xIzq - 7) + ' ' + (cy + largo + 6) + ' ' + (xIzq + 3) + ' ' + (cy + largo + 4) + ' ' + (xIzq + 6) + ' ' + (cy + largo * 0.42) +
+      'C' + (xIzq + 7) + ' ' + (cy + 3) + ' ' + (xIzq + 7) + ' ' + (cy - 6) + ' ' + (xIzq + 5) + ' ' + (cy - 12) + 'Z"/>' +
+    '<path d="M' + (xDer - 5) + ' ' + (cy - 12) +
+      'C' + (xDer + 11) + ' ' + (cy - 9) + ' ' + (xDer + 15) + ' ' + (cy + largo * 0.45) + ' ' + (xDer + 10) + ' ' + (cy + largo) +
+      'C' + (xDer + 7) + ' ' + (cy + largo + 6) + ' ' + (xDer - 3) + ' ' + (cy + largo + 4) + ' ' + (xDer - 6) + ' ' + (cy + largo * 0.42) +
+      'C' + (xDer - 7) + ' ' + (cy + 3) + ' ' + (xDer - 7) + ' ' + (cy - 6) + ' ' + (xDer - 5) + ' ' + (cy - 12) + 'Z"/>' +
+    '</g>' +
+    // Pliegue suave interior en tono beige un poco más cálido/oscuro
+    '<path d="M' + (xIzq - 3) + ' ' + (cy + 2) + 'Q' + (xIzq - 6) + ' ' + (cy + largo * 0.52) + ' ' + (xIzq - 2) + ' ' + (cy + largo * 0.78) +
+      'M' + (xDer + 3) + ' ' + (cy + 2) + 'Q' + (xDer + 6) + ' ' + (cy + largo * 0.52) + ' ' + (xDer + 2) + ' ' + (cy + largo * 0.78) +
+      '" fill="none" stroke="#9f7549" stroke-width="2" stroke-linecap="round" opacity=".55"/>';
+}
+function caraBeagle(cx, cy, dormido) {
+  // Lista blanca suave entre los ojos que baja hacia el hocico blanco redondeado
+  const hocico = '<path d="M' + (cx - 5.5) + ' ' + (cy - 6) +
+    'Q' + cx + ' ' + (cy - 11.5) + ' ' + (cx + 5.5) + ' ' + (cy - 6) +
+    'C' + (cx + 9.5) + ' ' + (cy - 1) + ' ' + (cx + 16.5) + ' ' + (cy + 2) + ' ' + (cx + 16.5) + ' ' + (cy + 10.5) +
+    'C' + (cx + 16.5) + ' ' + (cy + 18.5) + ' ' + (cx + 9) + ' ' + (cy + 21.5) + ' ' + cx + ' ' + (cy + 21.5) +
+    'C' + (cx - 9) + ' ' + (cy + 21.5) + ' ' + (cx - 16.5) + ' ' + (cy + 18.5) + ' ' + (cx - 16.5) + ' ' + (cy + 10.5) +
+    'C' + (cx - 16.5) + ' ' + (cy + 2) + ' ' + (cx - 9.5) + ' ' + (cy - 1) + ' ' + (cx - 5.5) + ' ' + (cy - 6) + 'Z" fill="#fcf8f2"/>';
+  // Ojos oscuros, grandes y tiernos con expresión tranquila y amigable
+  const ojos = dormido
+    ? ojosDormidos(cx - 13.5, cx + 13.5, cy - 2, TINTA)
+    : '<path d="M' + (cx - 17.5) + ' ' + (cy - 8.5) + 'Q' + (cx - 13.5) + ' ' + (cy - 10.5) + ' ' + (cx - 9.5) + ' ' + (cy - 8.2) +
+        'M' + (cx + 9.5) + ' ' + (cy - 8.2) + 'Q' + (cx + 13.5) + ' ' + (cy - 10.5) + ' ' + (cx + 17.5) + ' ' + (cy - 8.5) +
+        '" fill="none" stroke="#b3885c" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<ellipse cx="' + (cx - 13.5) + '" cy="' + (cy - 2.2) + '" rx="4.4" ry="4.9" fill="' + TINTA + '"/>' +
+      '<ellipse cx="' + (cx + 13.5) + '" cy="' + (cy - 2.2) + '" rx="4.4" ry="4.9" fill="' + TINTA + '"/>' +
+      '<circle cx="' + (cx - 15) + '" cy="' + (cy - 4) + '" r="1.6" fill="#fff"/>' +
+      '<circle cx="' + (cx + 12) + '" cy="' + (cy - 4) + '" r="1.6" fill="#fff"/>' +
+      '<circle cx="' + (cx - 11.8) + '" cy="' + (cy - 0.3) + '" r="0.8" fill="#fff" opacity=".75"/>' +
+      '<circle cx="' + (cx + 15.2) + '" cy="' + (cy - 0.3) + '" r="0.8" fill="#fff" opacity=".75"/>';
+  // Nariz negra bien definida + boquita tranquila de beagle
+  const nariz = '<path d="M' + (cx - 6.8) + ' ' + (cy + 5.2) +
+    'C' + (cx - 6.8) + ' ' + (cy + 2.3) + ' ' + (cx + 6.8) + ' ' + (cy + 2.3) + ' ' + (cx + 6.8) + ' ' + (cy + 5.2) +
+    'C' + (cx + 6.8) + ' ' + (cy + 9) + ' ' + (cx + 2.6) + ' ' + (cy + 11.2) + ' ' + cx + ' ' + (cy + 11.2) +
+    'C' + (cx - 2.6) + ' ' + (cy + 11.2) + ' ' + (cx - 6.8) + ' ' + (cy + 9) + ' ' + (cx - 6.8) + ' ' + (cy + 5.2) + 'Z" fill="' + TINTA + '"/>' +
+    '<ellipse cx="' + (cx - 2) + '" cy="' + (cy + 5) + '" rx="2.1" ry="1.1" fill="#524b60" opacity=".75"/>';
+  const boca = '<path d="M' + cx + ' ' + (cy + 11) + 'v3.8' +
+    'M' + (cx - 7.5) + ' ' + (cy + 14.5) + 'Q' + (cx - 3.5) + ' ' + (cy + 18) + ' ' + cx + ' ' + (cy + 14.8) +
+    'Q' + (cx + 3.5) + ' ' + (cy + 18) + ' ' + (cx + 7.5) + ' ' + (cy + 14.5) + '" fill="none" ' + SD + '/>';
+  return hocico + ojos + nariz + boca;
+}
+function beagle(dormido) {
+  return svgNormal(
+    sombra(70, 114, 34) +
+    // Colita curva con punta blanca (típica de beagle)
+    '<path d="M94 98C106 96 114 88 111 80C109 75 102 78 98 87Z" fill="#e4cca9"/>' +
+    '<path d="M104 88C109 85 113 82 111 79C109 76 104 79 101 84Z" fill="#fcf8f2"/>' +
+    '<path d="M94 98C106 96 114 88 111 80C109 75 102 78 98 87" fill="none" ' + S + '/>' +
+    // Cuerpo compacto crema/beige con pechito crema claro
+    '<path d="M42 78C39 98 48 111 70 111C92 111 101 98 98 78C94 67 46 67 42 78Z" fill="#e4cca9" ' + S + '/>' +
+    '<ellipse cx="70" cy="96" rx="17" ry="11.8" fill="#f7efe3"/>' +
+    // Patitas sentadas con puntitas blancas
+    '<ellipse cx="51" cy="108.5" rx="10.2" ry="6.2" fill="#fcf8f2" ' + S + '/>' +
+    '<ellipse cx="89" cy="108.5" rx="10.2" ry="6.2" fill="#fcf8f2" ' + S + '/>' +
+    '<path d="M48 109v3.5M53 109v3.5M87 109v3.5M92 109v3.5" stroke="' + TINTA + '" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>' +
+    // Manitas laterales con detalle claro
+    '<ellipse cx="42" cy="89" rx="8.2" ry="5.6" transform="rotate(24 42 89)" fill="#e4cca9" ' + S + '/>' +
+    '<ellipse cx="98" cy="89" rx="8.2" ry="5.6" transform="rotate(-24 98 89)" fill="#e4cca9" ' + S + '/>' +
+    // Pañuelito/bandana azul con ribete dorado sutil y puntitos amarillos (como en la foto)
+    '<path d="M46 74Q70 80 94 74L91 81Q81 84 70 93Q59 84 49 81Z" fill="#2653b5" stroke="' + TINTA + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M51 80Q61 83 70 90.5Q79 83 89 80" fill="none" stroke="#e8aa42" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>' +
+    '<circle cx="58" cy="79.5" r="1.4" fill="#ffd447"/><circle cx="65" cy="83.5" r="1.4" fill="#ffd447"/>' +
+    '<circle cx="70" cy="87" r="1.4" fill="#ffd447"/><circle cx="75" cy="83.5" r="1.4" fill="#ffd447"/>' +
+    '<circle cx="82" cy="79.5" r="1.4" fill="#ffd447"/>' +
+    // Cabeza crema/beige + orejas largas caídas en beige más cálido
+    '<ellipse cx="70" cy="52" rx="31" ry="26.5" fill="#e4cca9" ' + S + '/>' +
+    orejasBeagle(70, 52, 29, 25) +
+    manchitas(70, 48, "#f7efe3") +
+    caraBeagle(70, 53, dormido) +
+    (dormido ? zzz(106, 17) : "")
+  );
+}
+function beagleAsomado() {
+  return svgAsomado(
+    // Asomo sutil de la bandana azul bajo el cuello
+    '<path d="M39 63Q60 67 81 63L77 71Q60 74 43 71Z" fill="#2653b5" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+    '<circle cx="51" cy="68" r="1.3" fill="#ffd447"/><circle cx="60" cy="69.5" r="1.3" fill="#ffd447"/><circle cx="69" cy="68" r="1.3" fill="#ffd447"/>' +
+    '<ellipse cx="60" cy="43" rx="29" ry="24" fill="#e4cca9" ' + S + '/>' +
+    orejasBeagle(60, 43, 27, 20) +
+    manchitas(60, 40, "#f7efe3") +
+    caraBeagle(60, 44, false) +
+    '<ellipse cx="27" cy="66" rx="9.8" ry="6" fill="#fcf8f2" ' + S + '/>' +
+    '<ellipse cx="93" cy="66" rx="9.8" ry="6" fill="#fcf8f2" ' + S + '/>'
+  );
+}
+
+// =========================================================================
 // PAQUETES Y CATÁLOGO DE MASCOTAS (escalable para agregar más colecciones)
 // =========================================================================
 export const PAQUETES = [
-  { id: "animales", nombre: "Animales" }
+  { id: "animales", nombre: "Animales" },
+  { id: "especiales", nombre: "Especiales" }
 ];
 
 const POSES_STD = { barra: "tumbado", titulo: "dormido", banner: "tumbado", palabra: "asomado", inicio: "dormido", modulo: "asomado" };
@@ -353,6 +452,11 @@ export const MASCOTAS = [
   {
     id: "ajolote", nombre: "Xolo", especie: "Ajolote", paquete: "animales", precio: 120,
     poses: { tumbado: xolo(false), dormido: xolo(true), asomado: xoloAsomado() },
+    usa: POSES_STD
+  },
+  {
+    id: "beagle", nombre: "Toby", especie: "Beagle", paquete: "animales", precio: 140, // cámbiale el nombre aquí si quieres
+    poses: { tumbado: beagle(false), dormido: beagle(true), asomado: beagleAsomado() },
     usa: POSES_STD
   },
   {
@@ -376,6 +480,19 @@ export const MASCOTAS = [
     usa: POSES_STD
   }
 ];
+
+// Mascotas especiales vinculadas a temas exclusivos (ej. Shai-Hulud en Dune)
+export const MASCOTAS_ESPECIALES = TEMAS_TIENDA
+  .filter(function (t) { return !!t.mascota; })
+  .map(function (t) {
+    return Object.assign({}, t.mascota, {
+      paquete: "especiales",
+      temaId: t.id,
+      temaNombre: t.nombre,
+      etiqueta: "Incluido con " + t.nombre,
+      precioTema: t.precio
+    });
+  });
 
 export function buscarMascota(id) {
   return MASCOTAS.find(function (m) { return m.id === id; });

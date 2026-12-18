@@ -126,6 +126,8 @@ const MASCOTA_DUNE = {
   id: "shai-hulud",
   nombre: "Shai-Hulud",
   especie: "Gusano de arena",
+  paquete: "especiales",
+  temaId: "dune",
   poses: {
     tumbado: shaiHuludTumbado(),
     dormido: shaiHuludDormido(),
