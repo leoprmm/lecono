@@ -53,17 +53,14 @@
           <div id="selector-dificultad" class="filtros"></div>
         </div>
 
-        <!-- Filtro (materia, tema...). blah: las opciones las llena pendientes.js -->
-        <select id="categoria"></select>
-
-        <!-- Solo aparece al elegir "Añadir filtro nuevo": aquí escribes el nombre del filtro -->
-        <input type="text" id="categoria-nueva" placeholder="Nombre del filtro (ej. Anatomía)" maxlength="30" hidden>
+        <!-- Filtro (materia, tema...). Las opciones las llena pendientes.js; crear uno nuevo abre la ventana unificada -->
+        <select id="categoria" aria-label="Filtro"></select>
 
         <button type="submit" id="boton-guardar" class="btn-add">ADD</button>
         <button type="button" id="boton-cancelar" class="secundario" hidden>Cancelar edición</button>
       </form>
 
-      <!-- Barra de filtros: "Todos" + un botoncito por cada filtro (los dibuja pendientes.js) -->
+      <!-- Barra de filtros: "Todos" + un botoncito por cada filtro + botón "+" (igual que en Rank) -->
       <div id="barra-filtros" class="filtros"></div>
 
       <!-- Opciones de la lista -->
@@ -72,6 +69,21 @@
       </label>
 
       <ul id="lista-pendientes"></ul>
+
+      <!-- Ventanita unificada para crear / borrar filtros (mismo diseño y clases que en Rank) -->
+      <dialog id="pend-dialogo-cat" class="rank-dialogo" aria-labelledby="pend-dialogo-titulo">
+        <div class="rank-dialogo-caja">
+          <h2 id="pend-dialogo-titulo">Nuevo filtro</h2>
+          <p class="rank-pista">Crea filtros con color para organizar tus pendientes (ej. Anatomía, Casa, Trabajo).</p>
+          <div class="rank-cat-fila">
+            <input type="text" id="pend-cat-nombre" placeholder="Ej. Anatomía, Facultad, Casa..." maxlength="30" aria-label="Nombre del filtro">
+            <button type="button" id="pend-cat-crear" class="btn-add">Crear</button>
+          </div>
+          <span id="pend-cat-aviso" class="rank-api-estado" aria-live="polite"></span>
+          <ul id="pend-cat-lista" class="rank-cat-lista"></ul>
+          <button type="button" id="pend-cat-cerrar" class="secundario">Cerrar</button>
+        </div>
+      </dialog>
     </main>
 
     <script type="module" src="pendientes.js"></script>

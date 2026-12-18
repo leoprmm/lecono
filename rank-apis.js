@@ -1,6 +1,6 @@
 // ===== rank-apis.js: búsqueda de portadas y creadores para RANK con APIs públicas (gratis, SIN API key) =====
 // Todo funciona directo desde el navegador:
-//   - Películas y Canciones -> iTunes Search API vía JSONP (<script> dinámico) para esquivar CORS
+//   - Películas y Canciones -> iTunes Search API vía JSONP (<script> dinámico) con respaldo fetch y Deezer JSONP en Canciones
 //   - Series                -> TVMaze (fetch normal: permite CORS)
 //   - Libros                -> Open Library (fetch normal: permite CORS)
 // Cada buscador devuelve una lista de resultados con la MISMA forma:
@@ -14,14 +14,14 @@ const ESPERA_MAX = 8000; // ms antes de rendirnos con una búsqueda
 let contadorJsonp = 0;
 export function jsonp(url, espera) {
   return new Promise(function (resolver, rechazar) {
-    const nombre = "__leconoJsonp" + Date.now().toString(36) + (contadorJsonp++);
+    const nombre = "__leconoJsonp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6) + "_" + (contadorJsonp++);
     const script = document.createElement("script");
     let terminado = false;
     function limpiar() {
       terminado = true;
       clearTimeout(reloj);
       try { delete window[nombre]; } catch (e) { window[nombre] = undefined; }
-      script.remove();
+      if (script.parentNode) { script.parentNode.removeChild(script); }
     }
     const reloj = setTimeout(function () {
       if (terminado) { return; }
@@ -33,7 +33,7 @@ export function jsonp(url, espera) {
     script.onerror = function () { if (terminado) { return; } limpiar(); rechazar(new Error("red")); };
     script.async = true;
     script.referrerPolicy = "no-referrer";
-    script.src = url + (url.indexOf("?") === -1 ? "?" : "&") + "callback=" + nombre;
+    script.src = url + (url.indexOf("?") === -1 ? "?" : "&") + "callback=" + encodeURIComponent(nombre);
     document.head.appendChild(script);
   });
 }
@@ -51,6 +51,15 @@ async function fetchJson(url) {
   }
 }
 
+// Pide a iTunes intentando JSONP primero y cayendo a fetch directo si JSONP es bloqueado por el navegador/red
+async function consultarItunes(url) {
+  try {
+    return await jsonp(url);
+  } catch (e) {
+    return await fetchJson(url);
+  }
+}
+
 function anioDe(texto) {
   const m = String(texto || "").match(/\d{4}/);
   return m ? m[0] : "";
@@ -58,7 +67,7 @@ function anioDe(texto) {
 
 // iTunes da portadas de 100x100: pedimos la versión de 600x600 (alta calidad)
 function portadaItunes(url) {
-  return url ? String(url).replace("100x100", "600x600") : "";
+  return url ? https(String(url).replace(/100x100(bb)?/i, "600x600$1")) : "";
 }
 
 // Fuerza https en las portadas (algunas APIs devuelven http y el navegador las bloquearía)
@@ -66,28 +75,66 @@ function https(url) {
   return url ? String(url).replace(/^http:\/\//i, "https://") : "";
 }
 
-// ===== 1) PELÍCULAS: iTunes (JSONP) =====
+// ===== 1) PELÍCULAS: iTunes (JSONP + respaldo) =====
 async function buscarPeliculas(q) {
-  const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=movie&entity=movie&limit=" + LIMITE;
-  let datos = await jsonp(url);
-  let lista = (datos && datos.results ? datos.results : []);
+  const base = "https://itunes.apple.com/search?term=" + encodeURIComponent(q);
+  let datos = await consultarItunes(base + "&media=movie&entity=movie&limit=" + LIMITE);
+  let lista = (datos && Array.isArray(datos.results) ? datos.results : []);
   // Respaldo: a veces iTunes devuelve 0 con media=movie&entity=movie; pedimos búsqueda general y filtramos solo películas
   if (lista.length === 0) {
-    datos = await jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&limit=25");
-    lista = (datos && datos.results ? datos.results : []).filter(function (r) { return r.kind === "feature-movie"; }).slice(0, LIMITE);
+    datos = await consultarItunes(base + "&limit=25");
+    lista = (datos && Array.isArray(datos.results) ? datos.results : []).filter(function (r) { return r.kind === "feature-movie"; }).slice(0, LIMITE);
   }
   return lista.map(function (r) {
     return { titulo: r.trackName || "", creador: r.artistName || "", anio: anioDe(r.releaseDate), portada: portadaItunes(r.artworkUrl100), extra: r.primaryGenreName || "" };
   }).filter(function (r) { return r.titulo; });
 }
 
-// ===== 2) CANCIONES: iTunes (JSONP) =====
+// ===== 2) CANCIONES: iTunes (JSONP + respaldo fetch + respaldo Deezer JSONP) =====
 async function buscarCanciones(q) {
-  const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&entity=song&limit=" + LIMITE;
-  const datos = await jsonp(url);
-  return (datos && datos.results ? datos.results : []).map(function (r) {
-    return { titulo: r.trackName || "", creador: r.artistName || "", anio: anioDe(r.releaseDate), portada: portadaItunes(r.artworkUrl100), extra: r.collectionName || "" };
-  }).filter(function (r) { return r.titulo; });
+  const base = "https://itunes.apple.com/search?term=" + encodeURIComponent(q);
+  let lista = [];
+  let falloItunes = null;
+  try {
+    let datos = await consultarItunes(base + "&media=music&entity=song&limit=" + LIMITE);
+    lista = (datos && Array.isArray(datos.results) ? datos.results : []);
+    if (lista.length === 0) {
+      datos = await consultarItunes(base + "&limit=25");
+      lista = (datos && Array.isArray(datos.results) ? datos.results : []).filter(function (r) { return r.kind === "song"; }).slice(0, LIMITE);
+    }
+  } catch (e) {
+    falloItunes = e;
+  }
+  if (lista.length > 0) {
+    return lista.map(function (r) {
+      return {
+        titulo: r.trackName || "",
+        creador: r.artistName || "",
+        anio: anioDe(r.releaseDate),
+        portada: portadaItunes(r.artworkUrl100),
+        extra: r.collectionName || ""
+      };
+    }).filter(function (r) { return r.titulo; });
+  }
+  // Respaldo confiable (100% gratis, sin API key): Deezer JSONP con portada 500x500
+  try {
+    const dz = await jsonp("https://api.deezer.com/search?q=" + encodeURIComponent(q) + "&limit=" + LIMITE + "&output=jsonp");
+    const items = dz && Array.isArray(dz.data) ? dz.data : [];
+    return items.map(function (r) {
+      const alb = r.album || {};
+      const img = alb.cover_xl || alb.cover_big || alb.cover_medium || "";
+      return {
+        titulo: r.title || r.title_short || "",
+        creador: (r.artist && r.artist.name) || "",
+        anio: "",
+        portada: https(img),
+        extra: alb.title || ""
+      };
+    }).filter(function (r) { return r.titulo; });
+  } catch (e2) {
+    if (falloItunes) { throw falloItunes; }
+    return [];
+  }
 }
 
 // ===== 3) SERIES: TVMaze (fetch con CORS) =====

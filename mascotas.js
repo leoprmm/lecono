@@ -1,439 +1,464 @@
-// ===== mascotas.js: catálogo de MASCOTAS (dibujos originales en SVG) y cómo se colocan en el inicio =====
-// Punto medio retro-moderno tipo Tamagotchi: cuerpos compactos y amigables con contorno oscuro definido,
-// pero con mirada y expresión con personalidad/actitud (sin picos agresivos ni demasiado infantiles).
+// ===== mascotas.js: catálogo de MASCOTAS (ilustraciones SVG estilo anime clásico tipo Dragon Ball) =====
+// Dirección de arte: lineart limpio en tinta oscura, cel-shading en 2 tonos con luz y sombra definidas,
+// siluetas legibles sobre fondo oscuro y miradas con carácter/actitud (CERO ojos kawaii ni rubor infantil).
 // Cada mascota tiene poses ("tumbado", "dormido", "asomado") y pertenece a un PAQUETE (ej. "animales").
-// También soporta mascotas exclusivas integradas en temas especiales (ej. Shai-Hulud en Dune).
+// También soporta mascotas exclusivas integradas en temas especiales (ej. Shai-Hulud en Dune, Osito en Graduation).
 import { TEMAS_TIENDA, buscarTema } from "./temas.js";
 
-// ---- Trazo y detalles compartidos (mismo grosor y proporciones en toda la colección) ----
-const TINTA = "#181620";
-const S = 'stroke="' + TINTA + '" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"';
-const SD = 'stroke="' + TINTA + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+// ---- Trazo anime clásico (grosor consistente en toda la colección Animales) ----
+const TINTA = "#14121b";
+const S = 'stroke="' + TINTA + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
+const SD = 'stroke="' + TINTA + '" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"';
+const SF = 'stroke="' + TINTA + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 
 // Envoltura SVG común: normal (140×124) y asomado sobre un cuadro (120×76)
 function svgNormal(c) {
-  return '<svg viewBox="0 0 140 124" aria-hidden="true">' + c + '</svg>';
+  return '<svg viewBox="0 0 140 124" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + c + '</svg>';
 }
 function svgAsomado(c) {
-  return '<svg viewBox="0 0 120 76" aria-hidden="true">' + c + '</svg>';
+  return '<svg viewBox="0 0 120 76" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + c + '</svg>';
 }
 
 function sombra(cx, cy, rx) {
-  return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="5.5" fill="#000" opacity=".26"/>';
+  return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="5.5" fill="#000" opacity=".32"/>';
 }
-// Manchas de luz retro-Tamagotchi en la parte alta de la cabeza (como el pulpito de referencia)
-function manchitas(cx, cy, color) {
-  return '<circle cx="' + (cx - 12) + '" cy="' + (cy - 16) + '" r="4.5" fill="' + color + '" opacity=".55"/>' +
-    '<circle cx="' + (cx - 2) + '" cy="' + (cy - 20) + '" r="2.8" fill="' + color + '" opacity=".45"/>' +
-    '<circle cx="' + (cx + 12) + '" cy="' + (cy - 15) + '" r="3.2" fill="' + color + '" opacity=".4"/>';
-}
-// Ojos cerrados relajados (estilo Tamagotchi descansando) + zZ limpias
+
+// Ojos cerrados estilo anime (líneas firmes y limpias, sin curvas infantiles)
 function ojosDormidos(x1, x2, y, col) {
   const c = col || TINTA;
-  return '<path d="M' + (x1 - 5) + ' ' + y + 'Q' + x1 + ' ' + (y + 4.5) + ' ' + (x1 + 5) + ' ' + y +
-    'M' + (x2 - 5) + ' ' + y + 'Q' + x2 + ' ' + (y + 4.5) + ' ' + (x2 + 5) + ' ' + y +
-    '" fill="none" stroke="' + c + '" stroke-width="2.8" stroke-linecap="round"/>';
+  return '<path d="M' + (x1 - 7) + ' ' + y + 'L' + (x1 - 1) + ' ' + (y + 2.2) + 'L' + (x1 + 5.5) + ' ' + (y + 0.5) +
+    'M' + (x2 - 5.5) + ' ' + (y + 0.5) + 'L' + (x2 + 1) + ' ' + (y + 2.2) + 'L' + (x2 + 7) + ' ' + y +
+    '" fill="none" stroke="' + c + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
 }
 function zzz(x, y) {
   return '<path d="M' + x + ' ' + (y + 10) + 'h8l-8 8.5h8M' + (x + 11) + ' ' + y + 'h6l-6 6.5h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
 }
 
 // =========================================================================
-// 1) TUMBADITO — Perezoso compacto y relajado con mirada cool
+// 1) TUMBADITO — Perezoso chill estilo anime clásico (mirada entrecerrada cool, mechón spiky)
 // =========================================================================
 function caraTumbadito(cx, cy, dormido) {
-  const mascara = '<path d="M' + (cx - 25) + ' ' + (cy + 1) + 'C' + (cx - 25) + ' ' + (cy - 12) + ' ' + (cx - 12) + ' ' + (cy - 15) + ' ' + cx + ' ' + (cy - 10) +
-    'C' + (cx + 12) + ' ' + (cy - 15) + ' ' + (cx + 25) + ' ' + (cy - 12) + ' ' + (cx + 25) + ' ' + (cy + 1) +
-    'C' + (cx + 25) + ' ' + (cy + 14) + ' ' + (cx + 14) + ' ' + (cy + 21) + ' ' + cx + ' ' + (cy + 21) +
-    'C' + (cx - 14) + ' ' + (cy + 21) + ' ' + (cx - 25) + ' ' + (cy + 14) + ' ' + (cx - 25) + ' ' + (cy + 1) + 'Z" fill="#f5e8d4"/>';
-  const parches = '<ellipse cx="' + (cx - 14) + '" cy="' + (cy + 1) + '" rx="9.5" ry="6.2" transform="rotate(-10 ' + (cx - 14) + ' ' + (cy + 1) + ')" fill="#4d3227"/>' +
-    '<ellipse cx="' + (cx + 14) + '" cy="' + (cy + 1) + '" rx="9.5" ry="6.2" transform="rotate(10 ' + (cx + 14) + ' ' + (cy + 1) + ')" fill="#4d3227"/>';
-  // Ojos medio cerrados relajados (actitud cool, sin ser agresivos)
+  // Máscara facial estructurada con plano de sombra cel-shading
+  const mascara = '<path d="M' + (cx - 25) + ' ' + (cy - 1) +
+    'L' + (cx - 20) + ' ' + (cy - 12) + 'L' + (cx - 7) + ' ' + (cy - 12) + 'L' + cx + ' ' + (cy - 8) +
+    'L' + (cx + 7) + ' ' + (cy - 12) + 'L' + (cx + 20) + ' ' + (cy - 12) + 'L' + (cx + 25) + ' ' + (cy - 1) +
+    'L' + (cx + 21) + ' ' + (cy + 14) + 'L' + cx + ' ' + (cy + 20) + 'L' + (cx - 21) + ' ' + (cy + 14) + 'Z" fill="#f3e5cf" ' + SF + '/>' +
+    '<path d="M' + (cx + 12) + ' ' + (cy - 11) + 'L' + (cx + 20) + ' ' + (cy - 12) + 'L' + (cx + 25) + ' ' + (cy - 1) +
+    'L' + (cx + 21) + ' ' + (cy + 14) + 'L' + cx + ' ' + (cy + 20) + 'L' + (cx + 13) + ' ' + (cy + 11) + 'Z" fill="#d9c3a3"/>';
+  // Parches oscuros angulares (vibra shonen)
+  const parches = '<path d="M' + (cx - 23) + ' ' + (cy - 4) + 'L' + (cx - 6) + ' ' + (cy - 1.5) + 'L' + (cx - 8) + ' ' + (cy + 6.5) + 'L' + (cx - 22) + ' ' + (cy + 4.5) + 'Z" fill="#462b20"/>' +
+    '<path d="M' + (cx + 23) + ' ' + (cy - 4) + 'L' + (cx + 6) + ' ' + (cy - 1.5) + 'L' + (cx + 8) + ' ' + (cy + 6.5) + 'L' + (cx + 22) + ' ' + (cy + 4.5) + 'Z" fill="#462b20"/>';
+  // Ojos horizontales entrecerrados súper chill (sin brillo kawaii)
   const ojos = dormido
-    ? ojosDormidos(cx - 14, cx + 14, cy + 1, "#f5e8d4")
-    : '<path d="M' + (cx - 19) + ' ' + (cy - 0.5) + 'H' + (cx - 9) + 'M' + (cx + 9) + ' ' + (cy - 0.5) + 'H' + (cx + 19) + '" stroke="#f5e8d4" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="2.6" fill="#ffb703"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="2.6" fill="#ffb703"/>' +
-      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/>';
-  const boca = '<ellipse cx="' + cx + '" cy="' + (cy + 6.5) + '" rx="4" ry="2.7" fill="#3a231c"/>' +
-    '<path d="M' + (cx - 5) + ' ' + (cy + 12.5) + 'Q' + (cx + 1) + ' ' + (cy + 14.5) + ' ' + (cx + 7) + ' ' + (cy + 10.5) + '" fill="none" ' + SD + '/>';
+    ? ojosDormidos(cx - 14, cx + 14, cy + 1, "#f3e5cf")
+    : '<path d="M' + (cx - 20) + ' ' + (cy - 1) + 'L' + (cx - 8) + ' ' + (cy - 0.5) + 'L' + (cx - 9.5) + ' ' + (cy + 4.2) + 'L' + (cx - 19) + ' ' + (cy + 3.5) + 'Z" fill="#fffdf7" stroke="' + TINTA + '" stroke-width="1.8"/>' +
+      '<path d="M' + (cx + 20) + ' ' + (cy - 1) + 'L' + (cx + 8) + ' ' + (cy - 0.5) + 'L' + (cx + 9.5) + ' ' + (cy + 4.2) + 'L' + (cx + 19) + ' ' + (cy + 3.5) + 'Z" fill="#fffdf7" stroke="' + TINTA + '" stroke-width="1.8"/>' +
+      '<rect x="' + (cx - 16) + '" y="' + (cy - 0.2) + '" width="4.2" height="4.1" fill="#d97706"/>' +
+      '<rect x="' + (cx + 11.8) + '" y="' + (cy - 0.2) + '" width="4.2" height="4.1" fill="#d97706"/>' +
+      '<rect x="' + (cx - 14.8) + '" y="' + (cy + 0.8) + '" width="2" height="2.2" fill="' + TINTA + '"/>' +
+      '<rect x="' + (cx + 12.8) + '" y="' + (cy + 0.8) + '" width="2" height="2.2" fill="' + TINTA + '"/>' +
+      '<path d="M' + (cx - 21) + ' ' + (cy - 1.5) + 'L' + (cx - 7.5) + ' ' + (cy - 0.8) + 'M' + (cx + 7.5) + ' ' + (cy - 0.8) + 'L' + (cx + 21) + ' ' + (cy - 1.5) + '" stroke="' + TINTA + '" stroke-width="2.9" stroke-linecap="round"/>';
+  const boca = '<path d="M' + (cx - 4) + ' ' + (cy + 6.5) + 'L' + cx + ' ' + (cy + 4.8) + 'L' + (cx + 4) + ' ' + (cy + 6.5) + 'L' + cx + ' ' + (cy + 9.2) + 'Z" fill="#321d16"/>' +
+    '<path d="M' + (cx - 5) + ' ' + (cy + 13) + 'L' + (cx + 2) + ' ' + (cy + 13.5) + 'L' + (cx + 8) + ' ' + (cy + 10.5) + '" fill="none" ' + SD + '/>';
   return mascara + parches + ojos + boca;
 }
 function tumbadito(dormido) {
   return svgNormal(
-    sombra(70, 114, 34) +
-    '<path d="M41 78C38 98 48 111 70 111C92 111 102 98 99 78C95 66 45 66 41 78Z" fill="#ad7c5b" ' + S + '/>' +
-    '<ellipse cx="70" cy="96" rx="17" ry="11.5" fill="#e8d4bc"/>' +
-    '<ellipse cx="51" cy="108" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
-    '<ellipse cx="89" cy="108" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
-    '<path d="M43 79C33 83 34 95 46 96C52 96 55 91 52 84" fill="#926348" ' + S + '/>' +
-    '<path d="M97 79C107 83 106 95 94 96C88 96 85 91 88 84" fill="#926348" ' + S + '/>' +
-    '<path d="M46 92l2 4M50 91l1 4M94 92l-2 4M90 91l-1 4" stroke="#fff4e6" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M62 25Q67 16 72 24Q77 18 79 26" fill="#ad7c5b" ' + S + '/>' +
-    '<ellipse cx="70" cy="53" rx="33" ry="28" fill="#ad7c5b" ' + S + '/>' +
-    manchitas(70, 50, "#cfa282") +
-    caraTumbadito(70, 54, dormido) +
-    (dormido ? zzz(105, 18) : "")
+    sombra(70, 115, 35) +
+    // Cuerpo con postura relajada y cel-shading en 2 tonos
+    '<path d="M40 77L37 101L48 111H92L103 101L100 77L88 68H52Z" fill="#a8734f" ' + S + '/>' +
+    '<path d="M84 70L98 78L101 100L91 109H78L86 96Z" fill="#7d4f33"/>' +
+    '<path d="M54 81H86L83 106H57Z" fill="#e6d0b4" ' + SF + '/>' +
+    // Patas con garras firmes
+    '<path d="M40 105L46 101H61L59 112H42Z" fill="#7d4f33" ' + S + '/>' +
+    '<path d="M100 105L94 101H79L81 112H98Z" fill="#7d4f33" ' + S + '/>' +
+    // Brazos cruzados/descansando con garras afiladas
+    '<path d="M41 79L30 88L37 97L53 95L55 86Z" fill="#8f5d3e" ' + S + '/>' +
+    '<path d="M99 79L110 88L103 97L87 95L85 86Z" fill="#8f5d3e" ' + S + '/>' +
+    '<path d="M49 91l3 5M53 89l2 5M91 91l-3 5M87 89l-2 5" stroke="#fff6e8" stroke-width="2.2" stroke-linecap="round"/>' +
+    // Cabeza angulosa + mechón spiky estilo Dragon Ball
+    '<path d="M38 52L43 32L56 24L63 14L69 22L78 15L80 25L97 33L102 52L95 72L70 79L45 72Z" fill="#a8734f" ' + S + '/>' +
+    // Cel-shading derecho + brillo izquierdo
+    '<path d="M86 30L96 35L100 52L93 70L76 76L88 63L91 45Z" fill="#7d4f33"/>' +
+    '<path d="M44 38L52 28L62 25L50 37Z" fill="#d4a37d" opacity=".65"/>' +
+    caraTumbadito(70, 53, dormido) +
+    (dormido ? zzz(105, 16) : "")
   );
 }
 function tumbaditoAsomado() {
   return svgAsomado(
-    '<path d="M53 20Q58 12 62 19Q66 14 68 21" fill="#ad7c5b" ' + S + '/>' +
-    '<ellipse cx="60" cy="45" rx="31" ry="25" fill="#ad7c5b" ' + S + '/>' +
-    manchitas(60, 42, "#cfa282") +
-    caraTumbadito(60, 46, false) +
-    '<ellipse cx="26" cy="65" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
-    '<ellipse cx="94" cy="65" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
-    '<path d="M21 67v4.5M26 67v4.5M31 67v4.5M89 67v4.5M94 67v4.5M99 67v4.5" stroke="#fff4e6" stroke-width="2.2" stroke-linecap="round"/>'
+    '<path d="M31 44L36 27L48 20L54 11L60 18L68 12L70 21L84 28L89 44L83 62L60 68L37 62Z" fill="#a8734f" ' + S + '/>' +
+    '<path d="M75 26L83 30L87 44L81 60L67 65L77 54L79 39Z" fill="#7d4f33"/>' +
+    caraTumbadito(60, 45, false) +
+    '<path d="M16 64L22 59H36L35 70H18Z" fill="#7d4f33" ' + S + '/>' +
+    '<path d="M104 64L98 59H84L85 70H102Z" fill="#7d4f33" ' + S + '/>' +
+    '<path d="M21 67v5M26 67v5M31 67v5M89 67v5M94 67v5M99 67v5" stroke="#fff6e8" stroke-width="2.1" stroke-linecap="round"/>'
   );
 }
 
 // =========================================================================
-// 2) XOLO — Ajolote retro-moderno con branquias redondeadas y sonrisa pícara
+// 2) XOLO — Ajolote anime con branquias afiladas cel-shaded y mirada confiada
 // =========================================================================
 function branquiasXolo(cx, cy) {
-  return '<g fill="#ff4f8e" ' + S + '>' +
-    '<path d="M' + (cx - 28) + ' ' + (cy - 10) + 'C' + (cx - 42) + ' ' + (cy - 20) + ' ' + (cx - 48) + ' ' + (cy - 11) + ' ' + (cx - 35) + ' ' + (cy - 4) + 'Z"/>' +
-    '<path d="M' + (cx - 30) + ' ' + (cy - 2) + 'C' + (cx - 48) + ' ' + (cy - 4) + ' ' + (cx - 48) + ' ' + (cy + 6) + ' ' + (cx - 31) + ' ' + (cy + 5) + 'Z"/>' +
-    '<path d="M' + (cx - 28) + ' ' + (cy + 8) + 'C' + (cx - 44) + ' ' + (cy + 12) + ' ' + (cx - 40) + ' ' + (cy + 20) + ' ' + (cx - 25) + ' ' + (cy + 13) + 'Z"/>' +
-    '<path d="M' + (cx + 28) + ' ' + (cy - 10) + 'C' + (cx + 42) + ' ' + (cy - 20) + ' ' + (cx + 48) + ' ' + (cy - 11) + ' ' + (cx + 35) + ' ' + (cy - 4) + 'Z"/>' +
-    '<path d="M' + (cx + 30) + ' ' + (cy - 2) + 'C' + (cx + 48) + ' ' + (cy - 4) + ' ' + (cx + 48) + ' ' + (cy + 6) + ' ' + (cx + 31) + ' ' + (cy + 5) + 'Z"/>' +
-    '<path d="M' + (cx + 28) + ' ' + (cy + 8) + 'C' + (cx + 44) + ' ' + (cy + 12) + ' ' + (cx + 40) + ' ' + (cy + 20) + ' ' + (cx + 25) + ' ' + (cy + 13) + 'Z"/>' +
+  return '<g ' + S + '>' +
+    // Izquierda (3 aletas dinámicas tipo Toriyama)
+    '<path d="M' + (cx - 26) + ' ' + (cy - 10) + 'L' + (cx - 46) + ' ' + (cy - 22) + 'L' + (cx - 42) + ' ' + (cy - 8) + 'L' + (cx - 29) + ' ' + (cy - 3) + 'Z" fill="#e63973"/>' +
+    '<path d="M' + (cx - 28) + ' ' + (cy - 2) + 'L' + (cx - 50) + ' ' + (cy - 4) + 'L' + (cx - 44) + ' ' + (cy + 7) + 'L' + (cx - 29) + ' ' + (cy + 5) + 'Z" fill="#ff4d88"/>' +
+    '<path d="M' + (cx - 26) + ' ' + (cy + 7) + 'L' + (cx - 44) + ' ' + (cy + 14) + 'L' + (cx - 35) + ' ' + (cy + 21) + 'L' + (cx - 22) + ' ' + (cy + 13) + 'Z" fill="#c7285e"/>' +
+    // Derecha
+    '<path d="M' + (cx + 26) + ' ' + (cy - 10) + 'L' + (cx + 46) + ' ' + (cy - 22) + 'L' + (cx + 42) + ' ' + (cy - 8) + 'L' + (cx + 29) + ' ' + (cy - 3) + 'Z" fill="#e63973"/>' +
+    '<path d="M' + (cx + 28) + ' ' + (cy - 2) + 'L' + (cx + 50) + ' ' + (cy - 4) + 'L' + (cx + 44) + ' ' + (cy + 7) + 'L' + (cx + 29) + ' ' + (cy + 5) + 'Z" fill="#ff4d88"/>' +
+    '<path d="M' + (cx + 26) + ' ' + (cy + 7) + 'L' + (cx + 44) + ' ' + (cy + 14) + 'L' + (cx + 35) + ' ' + (cy + 21) + 'L' + (cx + 22) + ' ' + (cy + 13) + 'Z" fill="#c7285e"/>' +
     '</g>';
 }
 function caraXolo(cx, cy, dormido) {
-  // Mirada confiada con ceja inclinada suave y sonrisita con mini colmillo
+  // Ojos rasgados confiados estilo Dragon Ball (trapezoide blanco + iris afilado, cero brillo kawaii)
   const ojos = dormido
-    ? ojosDormidos(cx - 15, cx + 15, cy, TINTA)
-    : '<path d="M' + (cx - 20) + ' ' + (cy - 4.5) + 'L' + (cx - 10) + ' ' + (cy - 2) + 'M' + (cx + 20) + ' ' + (cy - 4.5) + 'L' + (cx + 10) + ' ' + (cy - 2) + '" ' + SD + '/>' +
-      '<ellipse cx="' + (cx - 15) + '" cy="' + (cy + 1) + '" rx="3.8" ry="3.4" fill="' + TINTA + '"/><circle cx="' + (cx - 16.2) + '" cy="' + (cy - 0.2) + '" r="1.3" fill="#fff"/>' +
-      '<ellipse cx="' + (cx + 15) + '" cy="' + (cy + 1) + '" rx="3.8" ry="3.4" fill="' + TINTA + '"/><circle cx="' + (cx + 13.8) + '" cy="' + (cy - 0.2) + '" r="1.3" fill="#fff"/>';
-  const boca = '<path d="M' + (cx - 10) + ' ' + (cy + 8.5) + 'Q' + cx + ' ' + (cy + 13) + ' ' + (cx + 11) + ' ' + (cy + 7) + '" fill="none" ' + SD + '/>' +
-    '<path d="M' + (cx + 4.5) + ' ' + (cy + 9.5) + 'L' + (cx + 7.5) + ' ' + (cy + 13.2) + 'L' + (cx + 9) + ' ' + (cy + 8.2) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="1.5" stroke-linejoin="round"/>';
+    ? ojosDormidos(cx - 14, cx + 14, cy, TINTA)
+    : '<path d="M' + (cx - 22) + ' ' + (cy - 5) + 'L' + (cx - 8) + ' ' + (cy - 1.5) + 'L' + (cx - 10) + ' ' + (cy + 4.5) + 'L' + (cx - 20) + ' ' + (cy + 3) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M' + (cx + 22) + ' ' + (cy - 5) + 'L' + (cx + 8) + ' ' + (cy - 1.5) + 'L' + (cx + 10) + ' ' + (cy + 4.5) + 'L' + (cx + 20) + ' ' + (cy + 3) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M' + (cx - 16.5) + ' ' + (cy - 2.5) + 'H' + (cx - 12.2) + 'V' + (cy + 3.2) + 'H' + (cx - 16.5) + 'Z" fill="' + TINTA + '"/>' +
+      '<path d="M' + (cx + 12.2) + ' ' + (cy - 2.5) + 'H' + (cx + 16.5) + 'V' + (cy + 3.2) + 'H' + (cx + 12.2) + 'Z" fill="' + TINTA + '"/>' +
+      '<path d="M' + (cx - 23.5) + ' ' + (cy - 6.2) + 'L' + (cx - 7.5) + ' ' + (cy - 1.8) + 'M' + (cx + 23.5) + ' ' + (cy - 6.2) + 'L' + (cx + 7.5) + ' ' + (cy - 1.8) + '" stroke="' + TINTA + '" stroke-width="3" stroke-linecap="round"/>';
+  // Sonrisa pícara angular con colmillo limpio
+  const boca = '<path d="M' + (cx - 11) + ' ' + (cy + 10) + 'L' + (cx + 1) + ' ' + (cy + 12.2) + 'L' + (cx + 12) + ' ' + (cy + 7.2) + '" fill="none" ' + SD + '/>' +
+    '<path d="M' + (cx + 4.5) + ' ' + (cy + 10.6) + 'L' + (cx + 7.5) + ' ' + (cy + 15) + 'L' + (cx + 9.5) + ' ' + (cy + 8.6) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="1.6" stroke-linejoin="round"/>';
   return ojos + boca;
 }
 function xolo(dormido) {
   return svgNormal(
-    sombra(70, 114, 33) +
-    '<path d="M90 92C110 84 121 92 116 102C111 110 96 109 86 106Z" fill="#ff73ad" ' + S + '/>' +
-    '<path d="M44 78C41 98 49 111 70 111C91 111 99 98 96 78C92 66 48 66 44 78Z" fill="#ffa8ce" ' + S + '/>' +
-    '<ellipse cx="70" cy="96" rx="16.5" ry="11.5" fill="#ffd9ea"/>' +
-    '<ellipse cx="53" cy="109" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>' +
-    '<ellipse cx="87" cy="109" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>' +
-    '<ellipse cx="42" cy="88" rx="8" ry="5.5" transform="rotate(22 42 88)" fill="#ffa8ce" ' + S + '/>' +
-    '<ellipse cx="98" cy="88" rx="8" ry="5.5" transform="rotate(-22 98 88)" fill="#ffa8ce" ' + S + '/>' +
-    branquiasXolo(70, 53) +
-    '<ellipse cx="70" cy="54" rx="33" ry="27" fill="#ffa8ce" ' + S + '/>' +
-    manchitas(70, 51, "#ffd9ea") +
-    caraXolo(70, 55, dormido) +
-    (dormido ? zzz(105, 18) : "")
+    sombra(70, 115, 34) +
+    // Cola estilizada con aleta dorsal
+    '<path d="M89 92L116 80L124 91L112 106L87 107Z" fill="#ff5d97" ' + S + '/>' +
+    '<path d="M92 98L114 91L111 104L89 105Z" fill="#d93b75"/>' +
+    // Cuerpo con cel-shading
+    '<path d="M43 77L40 100L51 111H89L100 100L97 77L86 68H54Z" fill="#f79ec4" ' + S + '/>' +
+    '<path d="M84 71L96 78L98 99L88 109H78L86 96Z" fill="#de73a0"/>' +
+    '<path d="M55 82H85L82 107H58Z" fill="#ffd6e8"/>' +
+    '<path d="M44 106L50 102H62L60 112H45Z" fill="#e879a8" ' + S + '/>' +
+    '<path d="M96 106L90 102H78L80 112H95Z" fill="#e879a8" ' + S + '/>' +
+    '<path d="M43 82L33 90L39 97L49 92Z" fill="#f79ec4" ' + S + '/>' +
+    '<path d="M97 82L107 90L101 97L91 92Z" fill="#de73a0" ' + S + '/>' +
+    branquiasXolo(70, 52) +
+    // Cabeza anime con línea de mandíbula definida
+    '<path d="M38 51L44 31L70 25L96 31L102 51L93 72L70 79L47 72Z" fill="#f79ec4" ' + S + '/>' +
+    '<path d="M86 31L95 33L100 51L92 70L76 76L88 62L90 45Z" fill="#de73a0"/>' +
+    '<path d="M46 37L58 30L68 29L52 38Z" fill="#ffd6e8" opacity=".8"/>' +
+    caraXolo(70, 54, dormido) +
+    (dormido ? zzz(105, 16) : "")
   );
 }
 function xoloAsomado() {
   return svgAsomado(
     branquiasXolo(60, 44) +
-    '<ellipse cx="60" cy="45" rx="30" ry="24.5" fill="#ffa8ce" ' + S + '/>' +
-    manchitas(60, 42, "#ffd9ea") +
+    '<path d="M31 44L36 26L60 21L84 26L89 44L82 62L60 68L38 62Z" fill="#f79ec4" ' + S + '/>' +
+    '<path d="M74 26L82 28L87 44L80 60L67 65L77 53L79 39Z" fill="#de73a0"/>' +
     caraXolo(60, 46, false) +
-    '<ellipse cx="28" cy="66" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>' +
-    '<ellipse cx="92" cy="66" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>'
+    '<path d="M18 65L24 60H37L36 70H20Z" fill="#e879a8" ' + S + '/>' +
+    '<path d="M102 65L96 60H83L84 70H100Z" fill="#e879a8" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 3) PUERCOARAÑA — Cerdito compacto con antifaz arácnido y lentes con actitud
+// 3) PUERCOARAÑA — Cerdito héroe estilo anime (lentes angulares afilados + cel-shading rojo)
 // =========================================================================
 function caraPuercoarana(cx, cy, dormido) {
-  const antifaz = '<path d="M' + (cx - 30) + ' ' + (cy - 4) +
-    'C' + (cx - 27) + ' ' + (cy - 16) + ' ' + (cx - 10) + ' ' + (cy - 14) + ' ' + cx + ' ' + (cy - 9) +
-    'C' + (cx + 10) + ' ' + (cy - 14) + ' ' + (cx + 27) + ' ' + (cy - 16) + ' ' + (cx + 30) + ' ' + (cy - 4) +
-    'C' + (cx + 29) + ' ' + (cy + 7) + ' ' + (cx + 13) + ' ' + (cy + 9) + ' ' + cx + ' ' + (cy + 3.5) +
-    'C' + (cx - 13) + ' ' + (cy + 9) + ' ' + (cx - 29) + ' ' + (cy + 7) + ' ' + (cx - 30) + ' ' + (cy - 4) + 'Z" fill="#e03140" ' + S + '/>';
-  const red = '<path d="M' + cx + ' ' + (cy - 9) + 'V' + (cy + 3.5) +
-    'M' + cx + ' ' + (cy - 3) + 'L' + (cx - 26) + ' ' + (cy - 8) +
-    'M' + cx + ' ' + (cy - 3) + 'L' + (cx + 26) + ' ' + (cy - 8) + '" stroke="' + TINTA + '" stroke-width="1.5" opacity=".45"/>';
-  // Lentes blancos entrecerrados (cool y limpios)
+  const antifaz = '<path d="M' + (cx - 31) + ' ' + (cy - 5) + 'L' + (cx - 24) + ' ' + (cy - 17) + 'L' + cx + ' ' + (cy - 11) +
+    'L' + (cx + 24) + ' ' + (cy - 17) + 'L' + (cx + 31) + ' ' + (cy - 5) + 'L' + (cx + 25) + ' ' + (cy + 7) +
+    'L' + cx + ' ' + (cy + 3) + 'L' + (cx - 25) + ' ' + (cy + 7) + 'Z" fill="#dc2638" ' + S + '/>' +
+    '<path d="M' + (cx + 12) + ' ' + (cy - 13) + 'L' + (cx + 24) + ' ' + (cy - 16) + 'L' + (cx + 30) + ' ' + (cy - 5) + 'L' + (cx + 24) + ' ' + (cy + 6) + 'L' + (cx + 14) + ' ' + (cy + 4) + 'Z" fill="#a61726"/>';
+  const red = '<path d="M' + cx + ' ' + (cy - 11) + 'V' + (cy + 3) +
+    'M' + cx + ' ' + (cy - 4) + 'L' + (cx - 27) + ' ' + (cy - 9) +
+    'M' + cx + ' ' + (cy - 4) + 'L' + (cx + 27) + ' ' + (cy - 9) + '" stroke="' + TINTA + '" stroke-width="1.5" opacity=".5"/>';
+  // Lentes blancos angulares súper afilados (estilo anime acción, cero círculos)
   const lentes = dormido
     ? ojosDormidos(cx - 15, cx + 15, cy - 2, "#fff")
-    : '<path d="M' + (cx - 22) + ' ' + (cy - 6.5) + 'C' + (cx - 15) + ' ' + (cy - 7.5) + ' ' + (cx - 9) + ' ' + (cy - 3.5) + ' ' + (cx - 8) + ' ' + (cy + 1.5) +
-      'C' + (cx - 14) + ' ' + (cy + 3.5) + ' ' + (cx - 21) + ' ' + (cy + 1.5) + ' ' + (cx - 22) + ' ' + (cy - 6.5) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<path d="M' + (cx + 22) + ' ' + (cy - 6.5) + 'C' + (cx + 15) + ' ' + (cy - 7.5) + ' ' + (cx + 9) + ' ' + (cy - 3.5) + ' ' + (cx + 8) + ' ' + (cy + 1.5) +
-      'C' + (cx + 14) + ' ' + (cy + 3.5) + ' ' + (cx + 21) + ' ' + (cy + 1.5) + ' ' + (cx + 22) + ' ' + (cy - 6.5) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="2.5" stroke-linejoin="round"/>';
-  const trompa = '<ellipse cx="' + cx + '" cy="' + (cy + 11.5) + '" rx="11.5" ry="7.8" fill="#f5789f" stroke="' + TINTA + '" stroke-width="3"/>' +
-    '<ellipse cx="' + (cx - 4) + '" cy="' + (cy + 11.5) + '" rx="1.9" ry="2.7" fill="' + TINTA + '"/>' +
-    '<ellipse cx="' + (cx + 4) + '" cy="' + (cy + 11.5) + '" rx="1.9" ry="2.7" fill="' + TINTA + '"/>';
+    : '<path d="M' + (cx - 24) + ' ' + (cy - 9) + 'L' + (cx - 7.5) + ' ' + (cy - 3) + 'L' + (cx - 9.5) + ' ' + (cy + 3) + 'L' + (cx - 21) + ' ' + (cy + 1) + 'Z" fill="#ffffff" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M' + (cx + 24) + ' ' + (cy - 9) + 'L' + (cx + 7.5) + ' ' + (cy - 3) + 'L' + (cx + 9.5) + ' ' + (cy + 3) + 'L' + (cx + 21) + ' ' + (cy + 1) + 'Z" fill="#ffffff" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M' + (cx - 21) + ' ' + (cy - 6.5) + 'L' + (cx - 11) + ' ' + (cy - 2.8) + 'M' + (cx + 21) + ' ' + (cy - 6.5) + 'L' + (cx + 11) + ' ' + (cy - 2.8) + '" stroke="#cbd5e1" stroke-width="1.3"/>';
+  const trompa = '<path d="M' + (cx - 12) + ' ' + (cy + 9) + 'L' + (cx - 8) + ' ' + (cy + 4.5) + 'H' + (cx + 8) + 'L' + (cx + 12) + ' ' + (cy + 9) + 'L' + (cx + 9) + ' ' + (cy + 17) + 'H' + (cx - 9) + 'Z" fill="#f47299" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+    '<path d="M' + (cx - 5) + ' ' + (cy + 8.5) + 'V' + (cy + 13.5) + 'M' + (cx + 5) + ' ' + (cy + 8.5) + 'V' + (cy + 13.5) + '" stroke="' + TINTA + '" stroke-width="2.8" stroke-linecap="round"/>';
   return antifaz + red + lentes + trompa;
 }
 function orejasCerdo(cx, cy) {
-  return '<path d="M' + (cx - 26) + ' ' + (cy - 17) + 'C' + (cx - 33) + ' ' + (cy - 32) + ' ' + (cx - 17) + ' ' + (cy - 32) + ' ' + (cx - 12) + ' ' + (cy - 22) + 'Z" fill="#f7a1ba" ' + S + '/>' +
-    '<path d="M' + (cx + 26) + ' ' + (cy - 17) + 'C' + (cx + 33) + ' ' + (cy - 32) + ' ' + (cx + 17) + ' ' + (cy - 32) + ' ' + (cx + 12) + ' ' + (cy - 22) + 'Z" fill="#f7a1ba" ' + S + '/>';
+  return '<path d="M' + (cx - 26) + ' ' + (cy - 15) + 'L' + (cx - 33) + ' ' + (cy - 34) + 'L' + (cx - 11) + ' ' + (cy - 24) + 'Z" fill="#f59ab4" ' + S + '/>' +
+    '<path d="M' + (cx + 26) + ' ' + (cy - 15) + 'L' + (cx + 33) + ' ' + (cy - 34) + 'L' + (cx + 11) + ' ' + (cy - 24) + 'Z" fill="#d97694" ' + S + '/>';
 }
 function puercoarana(dormido) {
   return svgNormal(
-    sombra(70, 114, 34) +
-    '<path d="M98 96C109 94 113 83 105 84C99 85 102 92 109 91" fill="none" stroke="' + TINTA + '" stroke-width="7.5" stroke-linecap="round"/>' +
-    '<path d="M98 96C109 94 113 83 105 84C99 85 102 92 109 91" fill="none" stroke="#f7a1ba" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="M41 78C38 99 48 111 70 111C92 111 102 99 99 78C95 66 45 66 41 78Z" fill="#f7a1ba" ' + S + '/>' +
-    '<path d="M51 77C51 94 59 102 70 102C81 102 89 94 89 77Z" fill="#e03140" stroke="' + TINTA + '" stroke-width="3" stroke-linejoin="round"/>' +
-    '<circle cx="70" cy="90" r="3.2" fill="' + TINTA + '"/><path d="M63 87l4 2M63 93l4-2M77 87l-4 2M77 93l-4-2" stroke="' + TINTA + '" stroke-width="2" stroke-linecap="round"/>' +
-    '<ellipse cx="52" cy="109" rx="10" ry="6.2" fill="#e03140" ' + S + '/>' +
-    '<ellipse cx="88" cy="109" rx="10" ry="6.2" fill="#e03140" ' + S + '/>' +
-    '<ellipse cx="41" cy="88" rx="8.5" ry="5.8" transform="rotate(24 41 88)" fill="#e03140" ' + S + '/>' +
-    '<ellipse cx="99" cy="88" rx="8.5" ry="5.8" transform="rotate(-24 99 88)" fill="#e03140" ' + S + '/>' +
+    sombra(70, 115, 34) +
+    '<path d="M98 96C109 94 114 83 106 83C99 83 102 92 110 90" fill="none" stroke="' + TINTA + '" stroke-width="7.2" stroke-linecap="round"/>' +
+    '<path d="M98 96C109 94 114 83 106 83C99 83 102 92 110 90" fill="none" stroke="#f59ab4" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<path d="M40 77L37 100L48 111H92L103 100L100 77L88 68H52Z" fill="#1d4ed8" ' + S + '/>' +
+    '<path d="M51 74H89L84 103H56Z" fill="#dc2638" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+    '<path d="M74 75H88L84 102H74Z" fill="#a61726"/>' +
+    '<circle cx="70" cy="89" r="3" fill="' + TINTA + '"/><path d="M62 86l5 2.5M62 92l5-2.5M78 86l-5 2.5M78 92l-5-2.5" stroke="' + TINTA + '" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M42 106L48 102H61L59 112H43Z" fill="#dc2638" ' + S + '/>' +
+    '<path d="M98 106L92 102H79L81 112H97Z" fill="#a61726" ' + S + '/>' +
+    '<path d="M41 80L31 89L37 97L48 92Z" fill="#dc2638" ' + S + '/>' +
+    '<path d="M99 80L109 89L103 97L92 92Z" fill="#a61726" ' + S + '/>' +
     orejasCerdo(70, 52) +
-    '<ellipse cx="70" cy="53" rx="33" ry="28" fill="#f7a1ba" ' + S + '/>' +
-    manchitas(70, 49, "#ffd0de") +
+    '<path d="M38 51L44 30L70 24L96 30L102 51L93 73L70 79L47 73Z" fill="#f59ab4" ' + S + '/>' +
+    '<path d="M86 30L95 32L100 51L92 71L76 76L88 63Z" fill="#d97694"/>' +
     caraPuercoarana(70, 54, dormido) +
-    (dormido ? zzz(105, 18) : "")
+    (dormido ? zzz(105, 16) : "")
   );
 }
 function puercoaranaAsomado() {
   return svgAsomado(
     orejasCerdo(60, 44) +
-    '<ellipse cx="60" cy="45" rx="31" ry="25" fill="#f7a1ba" ' + S + '/>' +
-    manchitas(60, 41, "#ffd0de") +
+    '<path d="M31 44L36 25L60 20L84 25L89 44L82 62L60 68L38 62Z" fill="#f59ab4" ' + S + '/>' +
+    '<path d="M74 26L82 28L87 44L80 60L67 65L77 53Z" fill="#d97694"/>' +
     caraPuercoarana(60, 45, false) +
-    '<ellipse cx="27" cy="66" rx="10" ry="6.2" fill="#e03140" ' + S + '/>' +
-    '<ellipse cx="93" cy="66" rx="10" ry="6.2" fill="#e03140" ' + S + '/>'
+    '<path d="M17 65L23 60H36L35 70H19Z" fill="#dc2638" ' + S + '/>' +
+    '<path d="M103 65L97 60H84L85 70H101Z" fill="#a61726" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 4) PO — Panda compacto estilo Tamagotchi con mirada decidida
+// 4) PO — Panda guerrero estilo Dragon Ball (ceño decidido, cinta marcial, cel-shading)
 // =========================================================================
 function caraPo(cx, cy, dormido) {
-  const parches = '<ellipse cx="' + (cx - 14.5) + '" cy="' + (cy + 1) + '" rx="9.5" ry="7" transform="rotate(-14 ' + (cx - 14.5) + ' ' + (cy + 1) + ')" fill="#353140"/>' +
-    '<ellipse cx="' + (cx + 14.5) + '" cy="' + (cy + 1) + '" rx="9.5" ry="7" transform="rotate(14 ' + (cx + 14.5) + ' ' + (cy + 1) + ')" fill="#353140"/>';
-  // Ojos verde jade con ceño suave pero decidido
+  const parches = '<path d="M' + (cx - 24) + ' ' + (cy - 4) + 'L' + (cx - 7) + ' ' + (cy - 1) + 'L' + (cx - 9) + ' ' + (cy + 8) + 'L' + (cx - 22) + ' ' + (cy + 6) + 'Z" fill="#262330"/>' +
+    '<path d="M' + (cx + 24) + ' ' + (cy - 4) + 'L' + (cx + 7) + ' ' + (cy - 1) + 'L' + (cx + 9) + ' ' + (cy + 8) + 'L' + (cx + 22) + ' ' + (cy + 6) + 'Z" fill="#262330"/>';
+  // Ojos shonen tipo Goku/Piccolo: mirada decidida verde jade, cero chispas kawaii
   const ojos = dormido
-    ? ojosDormidos(cx - 14.5, cx + 14.5, cy + 1, "#f7f4ef")
-    : '<path d="M' + (cx - 20) + ' ' + (cy - 2.5) + 'L' + (cx - 9) + ' ' + (cy + 0.2) + 'M' + (cx + 20) + ' ' + (cy - 2.5) + 'L' + (cx + 9) + ' ' + (cy + 0.2) + '" stroke="#f7f4ef" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="2.8" fill="#4ee38b"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="2.8" fill="#4ee38b"/>' +
-      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/>';
-  const boca = '<ellipse cx="' + cx + '" cy="' + (cy + 6.5) + '" rx="3.8" ry="2.6" fill="' + TINTA + '"/>' +
-    '<path d="M' + (cx - 6) + ' ' + (cy + 12.5) + 'Q' + cx + ' ' + (cy + 14.5) + ' ' + (cx + 7) + ' ' + (cy + 10.5) + '" fill="none" ' + SD + '/>';
+    ? ojosDormidos(cx - 14.5, cx + 14.5, cy + 1, "#f5f2eb")
+    : '<path d="M' + (cx - 21) + ' ' + (cy - 3.2) + 'L' + (cx - 8.5) + ' ' + (cy + 0.5) + 'L' + (cx - 10) + ' ' + (cy + 5.2) + 'L' + (cx - 20) + ' ' + (cy + 3.8) + 'Z" fill="#ffffff" stroke="' + TINTA + '" stroke-width="1.6"/>' +
+      '<path d="M' + (cx + 21) + ' ' + (cy - 3.2) + 'L' + (cx + 8.5) + ' ' + (cy + 0.5) + 'L' + (cx + 10) + ' ' + (cy + 5.2) + 'L' + (cx + 20) + ' ' + (cy + 3.8) + 'Z" fill="#ffffff" stroke="' + TINTA + '" stroke-width="1.6"/>' +
+      '<rect x="' + (cx - 16) + '" y="' + (cy - 0.3) + '" width="4.4" height="4.6" fill="#22c55e"/>' +
+      '<rect x="' + (cx + 11.6) + '" y="' + (cy - 0.3) + '" width="4.4" height="4.6" fill="#22c55e"/>' +
+      '<rect x="' + (cx - 14.8) + '" y="' + (cy + 1) + '" width="2.1" height="2.4" fill="' + TINTA + '"/>' +
+      '<rect x="' + (cx + 12.7) + '" y="' + (cy + 1) + '" width="2.1" height="2.4" fill="' + TINTA + '"/>' +
+      '<path d="M' + (cx - 22.5) + ' ' + (cy - 4.2) + 'L' + (cx - 7.5) + ' ' + (cy + 0.4) + 'M' + (cx + 22.5) + ' ' + (cy - 4.2) + 'L' + (cx + 7.5) + ' ' + (cy + 0.4) + '" stroke="#f5f2eb" stroke-width="2.2" stroke-linecap="round"/>';
+  const boca = '<path d="M' + (cx - 4.5) + ' ' + (cy + 7.2) + 'L' + cx + ' ' + (cy + 5.2) + 'L' + (cx + 4.5) + ' ' + (cy + 7.2) + 'L' + cx + ' ' + (cy + 10) + 'Z" fill="' + TINTA + '"/>' +
+    '<path d="M' + (cx - 7) + ' ' + (cy + 13.5) + 'L' + (cx + 1) + ' ' + (cy + 14.2) + 'L' + (cx + 8) + ' ' + (cy + 11.2) + '" fill="none" ' + SD + '/>';
   return parches + ojos + boca;
 }
 function po(dormido) {
   return svgNormal(
-    sombra(70, 114, 36) +
-    '<path d="M38 77C35 99 45 112 70 112C95 112 105 99 102 77C98 65 42 65 38 77Z" fill="#f7f4ef" ' + S + '/>' +
-    '<path d="M40 76C48 70 92 70 100 76L98 86C86 82 54 82 42 86Z" fill="#353140" ' + S + '/>' +
-    '<ellipse cx="50" cy="108" rx="11" ry="6.8" fill="#353140" ' + S + '/>' +
-    '<ellipse cx="90" cy="108" rx="11" ry="6.8" fill="#353140" ' + S + '/>' +
-    '<ellipse cx="41" cy="88" rx="9.5" ry="6.5" transform="rotate(26 41 88)" fill="#353140" ' + S + '/>' +
-    '<ellipse cx="99" cy="88" rx="9.5" ry="6.5" transform="rotate(-26 99 88)" fill="#353140" ' + S + '/>' +
-    '<circle cx="43" cy="31" r="10.5" fill="#353140" ' + S + '/>' +
-    '<circle cx="97" cy="31" r="10.5" fill="#353140" ' + S + '/>' +
-    '<ellipse cx="70" cy="53" rx="34" ry="28" fill="#f7f4ef" ' + S + '/>' +
-    manchitas(70, 50, "#dcd8d0") +
-    caraPo(70, 54, dormido) +
-    (dormido ? zzz(106, 17) : "")
+    sombra(70, 115, 36) +
+    // Cuerpo marcial con sombra cel-shading y cinta naranja/roja tipo Dragon Ball
+    '<path d="M38 76L35 101L46 112H94L105 101L102 76L88 67H52Z" fill="#f5f2eb" ' + S + '/>' +
+    '<path d="M84 70L100 77L103 100L93 110H78L87 96Z" fill="#d6d0c4"/>' +
+    '<path d="M40 76L52 68H88L100 76L98 86L70 82L42 86Z" fill="#262330" ' + S + '/>' +
+    // Cinturón marcial estilo Toriyama
+    '<path d="M40 94H100V101H40Z" fill="#e85d22" stroke="' + TINTA + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M72 95L80 107L74 109L67 99Z" fill="#c94612" stroke="' + TINTA + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M39 107L46 102H61L59 113H41Z" fill="#262330" ' + S + '/>' +
+    '<path d="M101 107L94 102H79L81 113H99Z" fill="#262330" ' + S + '/>' +
+    '<path d="M40 80L29 88L35 97L48 92Z" fill="#262330" ' + S + '/>' +
+    '<path d="M100 80L111 88L105 97L92 92Z" fill="#262330" ' + S + '/>' +
+    // Orejas firmes + cabeza angulosa
+    '<path d="M36 33L42 20L53 26L46 38Z" fill="#262330" ' + S + '/>' +
+    '<path d="M104 33L98 20L87 26L94 38Z" fill="#262330" ' + S + '/>' +
+    '<path d="M37 51L43 30L70 24L97 30L103 51L94 73L70 79L46 73Z" fill="#f5f2eb" ' + S + '/>' +
+    '<path d="M86 30L96 32L101 51L93 71L77 76L88 63L91 45Z" fill="#d6d0c4"/>' +
+    caraPo(70, 53, dormido) +
+    (dormido ? zzz(106, 16) : "")
   );
 }
 function poAsomado() {
   return svgAsomado(
-    '<circle cx="35" cy="24" r="9.5" fill="#353140" ' + S + '/>' +
-    '<circle cx="85" cy="24" r="9.5" fill="#353140" ' + S + '/>' +
-    '<ellipse cx="60" cy="45" rx="31.5" ry="25" fill="#f7f4ef" ' + S + '/>' +
-    manchitas(60, 42, "#dcd8d0") +
-    caraPo(60, 46, false) +
-    '<ellipse cx="26" cy="65" rx="10.5" ry="6.5" fill="#353140" ' + S + '/>' +
-    '<ellipse cx="94" cy="65" rx="10.5" ry="6.5" fill="#353140" ' + S + '/>'
+    '<path d="M29 27L35 16L45 21L38 32Z" fill="#262330" ' + S + '/>' +
+    '<path d="M91 27L85 16L75 21L82 32Z" fill="#262330" ' + S + '/>' +
+    '<path d="M30 44L35 25L60 20L85 25L90 44L82 62L60 68L38 62Z" fill="#f5f2eb" ' + S + '/>' +
+    '<path d="M74 25L83 27L88 44L80 60L67 65L77 53Z" fill="#d6d0c4"/>' +
+    caraPo(60, 45, false) +
+    '<path d="M16 65L22 60H36L35 70H18Z" fill="#262330" ' + S + '/>' +
+    '<path d="M104 65L98 60H84L85 70H102Z" fill="#262330" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 5) CTHULHU — Pulpo estilo Tamagotchi (ref. imagen 1) con vibra abisal cool
+// 5) CTHULHU — Pulpo abisal con ojos rojos estilo Shenron (ref. IMG_2628)
 // =========================================================================
 function caraCthulhu(cx, cy, dormido) {
-  // Ojos carmesí medio cerrados con personalidad (dormido = arcos clásicos de la ref. 1)
+  // Ojos rasgados rojo carmesí con ceño marcado estilo Shenron (cero brillo kawaii)
   const ojos = dormido
     ? ojosDormidos(cx - 14, cx + 14, cy, TINTA)
-    : '<path d="M' + (cx - 20) + ' ' + (cy - 3.5) + 'L' + (cx - 8) + ' ' + (cy - 0.5) + 'M' + (cx + 20) + ' ' + (cy - 3.5) + 'L' + (cx + 8) + ' ' + (cy - 0.5) + '" ' + SD + '/>' +
-      '<ellipse cx="' + (cx - 14) + '" cy="' + (cy + 1.5) + '" rx="4.2" ry="3.2" fill="#ff4757" stroke="' + TINTA + '" stroke-width="1.8"/>' +
-      '<ellipse cx="' + (cx + 14) + '" cy="' + (cy + 1.5) + '" rx="4.2" ry="3.2" fill="#ff4757" stroke="' + TINTA + '" stroke-width="1.8"/>' +
-      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 1.5) + '" r="1.4" fill="#fff"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 1.5) + '" r="1.4" fill="#fff"/>';
-  // Barba compacta de tentaculitos curvos (guiño claro a Cthulhu sin volverse afilado)
-  const barba = '<g fill="#2da88e" stroke="' + TINTA + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M' + (cx - 11) + ' ' + (cy + 9) + 'Q' + (cx - 13) + ' ' + (cy + 18) + ' ' + (cx - 9) + ' ' + (cy + 21) + 'Q' + (cx - 5) + ' ' + (cy + 17) + ' ' + (cx - 5) + ' ' + (cy + 9) + '"/>' +
-    '<path d="M' + (cx - 4) + ' ' + (cy + 9) + 'Q' + cx + ' ' + (cy + 22) + ' ' + (cx + 4) + ' ' + (cy + 9) + '"/>' +
-    '<path d="M' + (cx + 5) + ' ' + (cy + 9) + 'Q' + (cx + 5) + ' ' + (cy + 17) + ' ' + (cx + 9) + ' ' + (cy + 21) + 'Q' + (cx + 13) + ' ' + (cy + 18) + ' ' + (cx + 11) + ' ' + (cy + 9) + '"/>' +
+    : '<path d="M' + (cx - 24) + ' ' + (cy - 5) + 'L' + (cx - 7) + ' ' + (cy + 0.2) + 'L' + (cx - 10) + ' ' + (cy + 5) + 'L' + (cx - 21) + ' ' + (cy + 2.5) + 'Z" fill="#e11d36" stroke="' + TINTA + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M' + (cx + 24) + ' ' + (cy - 5) + 'L' + (cx + 7) + ' ' + (cy + 0.2) + 'L' + (cx + 10) + ' ' + (cy + 5) + 'L' + (cx + 21) + ' ' + (cy + 2.5) + 'Z" fill="#e11d36" stroke="' + TINTA + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      // Pupila vertical fina de dragón/entidad antigua
+      '<path d="M' + (cx - 15) + ' ' + (cy - 1.5) + 'V' + (cy + 3.4) + 'M' + (cx + 15) + ' ' + (cy - 1.5) + 'V' + (cy + 3.4) + '" stroke="' + TINTA + '" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M' + (cx - 25.5) + ' ' + (cy - 6.5) + 'L' + (cx - 6.5) + ' ' + (cy - 0.5) + 'M' + (cx + 25.5) + ' ' + (cy - 6.5) + 'L' + (cx + 6.5) + ' ' + (cy - 0.5) + '" stroke="' + TINTA + '" stroke-width="3.2" stroke-linecap="round"/>';
+  // Barba de tentáculos con trazos anime afilados
+  const barba = '<g fill="#268f78" stroke="' + TINTA + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M' + (cx - 12) + ' ' + (cy + 9) + 'L' + (cx - 15) + ' ' + (cy + 19) + 'L' + (cx - 9) + ' ' + (cy + 23) + 'L' + (cx - 5) + ' ' + (cy + 10) + 'Z"/>' +
+    '<path d="M' + (cx - 4.5) + ' ' + (cy + 9) + 'L' + cx + ' ' + (cy + 25) + 'L' + (cx + 4.5) + ' ' + (cy + 9) + 'Z"/>' +
+    '<path d="M' + (cx + 5) + ' ' + (cy + 10) + 'L' + (cx + 9) + ' ' + (cy + 23) + 'L' + (cx + 15) + ' ' + (cy + 19) + 'L' + (cx + 12) + ' ' + (cy + 9) + 'Z"/>' +
     '</g>';
   return ojos + barba;
 }
 function cthulhu(dormido) {
   return svgNormal(
-    sombra(70, 114, 40) +
-    // Alitas compactas redondeadas a los lados
-    '<path d="M40 66C24 58 18 68 24 78C20 82 28 88 40 82Z" fill="#238874" ' + S + '/>' +
-    '<path d="M100 66C116 58 122 68 116 78C120 82 112 88 100 82Z" fill="#238874" ' + S + '/>' +
-    // Tentáculos rizados hacia afuera (silueta fiel a la referencia 1)
-    '<g fill="#4cc7aa" ' + S + '>' +
-    '<path d="M44 82C30 88 22 97 27 105C32 111 45 106 50 96"/>' +
-    '<path d="M96 82C110 88 118 97 113 105C108 111 95 106 90 96"/>' +
-    '<path d="M52 88C44 98 42 112 52 113C59 113 62 103 62 94"/>' +
-    '<path d="M88 88C96 98 98 112 88 113C81 113 78 103 78 94"/>' +
-    '<path d="M62 91C60 103 63 113 70 113C77 113 80 103 78 91"/>' +
+    sombra(70, 115, 40) +
+    // Alas membranosas angulares estilo anime oscuro
+    '<path d="M40 66L16 52L20 71L14 81L29 84L40 78Z" fill="#1e705f" ' + S + '/>' +
+    '<path d="M100 66L124 52L120 71L126 81L111 84L100 78Z" fill="#155749" ' + S + '/>' +
+    // Tentáculos inferiores dinámicos con sombra cel-shaded
+    '<g ' + S + '>' +
+      '<path d="M44 82L25 91L23 104L37 109L50 96Z" fill="#3bb59a"/>' +
+      '<path d="M96 82L115 91L117 104L103 109L90 96Z" fill="#268f78"/>' +
+      '<path d="M52 88L42 106L52 114L62 101V91Z" fill="#3bb59a"/>' +
+      '<path d="M88 88L98 106L88 114L78 101V91Z" fill="#268f78"/>' +
+      '<path d="M62 91L61 108L70 114L79 108L78 91Z" fill="#3bb59a"/>' +
     '</g>' +
-    // Cabeza redonda tipo cúpula con manchas claras en la coronilla
-    '<path d="M36 65C34 34 50 22 70 22C90 22 106 34 104 65C104 82 91 92 70 92C49 92 36 82 36 65Z" fill="#4cc7aa" ' + S + '/>' +
-    manchitas(70, 52, "#9bf0db") +
-    caraCthulhu(70, 62, dormido) +
-    (dormido ? zzz(105, 18) : "")
+    // Cúpula craneal estructurada con 2 tonos cel-shading y líneas de cresta
+    '<path d="M36 62L42 32L57 20H83L98 32L104 62L93 84L70 91L47 84Z" fill="#3bb59a" ' + S + '/>' +
+    '<path d="M80 22L96 33L102 61L91 82L74 88L87 72L90 46Z" fill="#268f78"/>' +
+    '<path d="M45 37L57 25H69L54 36Z" fill="#86e5cf" opacity=".7"/>' +
+    '<path d="M62 29V42M78 29V42" ' + SF + ' opacity=".5"/>' +
+    caraCthulhu(70, 59, dormido) +
+    (dormido ? zzz(106, 16) : "")
   );
 }
 function cthulhuAsomado() {
   return svgAsomado(
-    '<path d="M29 55C27 27 42 17 60 17C78 17 93 27 91 55C91 66 79 71 60 71C41 71 29 66 29 55Z" fill="#4cc7aa" ' + S + '/>' +
-    manchitas(60, 44, "#9bf0db") +
-    caraCthulhu(60, 45, false) +
-    '<path d="M26 57C17 60 18 71 28 70C34 69 36 64 34 60" fill="#4cc7aa" ' + S + '/>' +
-    '<path d="M94 57C103 60 102 71 92 70C86 69 84 64 86 60" fill="#4cc7aa" ' + S + '/>'
+    '<path d="M29 53L34 25L48 16H72L86 25L91 53L80 68L60 72L40 68Z" fill="#3bb59a" ' + S + '/>' +
+    '<path d="M70 18L84 26L89 52L79 66L65 70L76 56L78 38Z" fill="#268f78"/>' +
+    caraCthulhu(60, 44, false) +
+    '<path d="M27 57L15 62L18 71L32 70L35 61Z" fill="#3bb59a" ' + S + '/>' +
+    '<path d="M93 57L105 62L102 71L88 70L85 61Z" fill="#268f78" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 6) CAPI — Capibara compacto y chill con mirada imperturbable (sin accesorios)
+// 6) CAPI — Capibara sensei estoico estilo anime (ojos rectos zen, SIN naranja)
 // =========================================================================
 function caraCapi(cx, cy, dormido) {
-  const hocico = '<ellipse cx="' + cx + '" cy="' + (cy + 10) + '" rx="17" ry="11" fill="#9a6842"/>';
-  // Párpados rectos con mirada zen/boss (suave pero con toda la actitud)
+  // Hocico cuadrado estructurado de capibara con 2 tonos cel-shading
+  const hocico = '<path d="M' + (cx - 17) + ' ' + (cy + 4) + 'L' + (cx - 13) + ' ' + (cy - 1) + 'H' + (cx + 13) + 'L' + (cx + 17) + ' ' + (cy + 4) +
+    'L' + (cx + 15) + ' ' + (cy + 18) + 'L' + cx + ' ' + (cy + 21) + 'L' + (cx - 15) + ' ' + (cy + 18) + 'Z" fill="#8f5c36" ' + SF + '/>' +
+    '<path d="M' + (cx + 5) + ' ' + cy + 'H' + (cx + 12) + 'L' + (cx + 16) + ' ' + (cy + 4) + 'L' + (cx + 14) + ' ' + (cy + 17) + 'L' + cx + ' ' + (cy + 20) + 'L' + (cx + 7) + ' ' + (cy + 13) + 'Z" fill="#6f4324"/>';
+  // Ojos rectos estoicos imperturbables (línea pesada horizontal + pupila tranquila, cero kawaii)
   const ojos = dormido
-    ? ojosDormidos(cx - 15, cx + 15, cy - 1, TINTA)
-    : '<path d="M' + (cx - 21) + ' ' + (cy - 2.5) + 'H' + (cx - 9) + 'M' + (cx + 9) + ' ' + (cy - 2.5) + 'H' + (cx + 21) + '" stroke="' + TINTA + '" stroke-width="3.2" stroke-linecap="round"/>' +
-      '<ellipse cx="' + (cx - 15) + '" cy="' + (cy + 0.5) + '" rx="3.2" ry="2.2" fill="' + TINTA + '"/><circle cx="' + (cx - 16) + '" cy="' + cy + '" r="1" fill="#fff"/>' +
-      '<ellipse cx="' + (cx + 15) + '" cy="' + (cy + 0.5) + '" rx="3.2" ry="2.2" fill="' + TINTA + '"/><circle cx="' + (cx + 14) + '" cy="' + cy + '" r="1" fill="#fff"/>';
-  const boca = '<path d="M' + (cx - 4.5) + ' ' + (cy + 7) + 'l1.6 1.6M' + (cx + 4.5) + ' ' + (cy + 7) + 'l-1.6 1.6M' + cx + ' ' + (cy + 9) + 'v5M' + (cx - 5.5) + ' ' + (cy + 14.5) + 'H' + (cx + 5.5) + '" fill="none" ' + SD + '/>';
+    ? ojosDormidos(cx - 16, cx + 16, cy - 3, TINTA)
+    : '<path d="M' + (cx - 23) + ' ' + (cy - 5) + 'H' + (cx - 9) + 'M' + (cx + 9) + ' ' + (cy - 5) + 'H' + (cx + 23) + '" stroke="' + TINTA + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<path d="M' + (cx - 21) + ' ' + (cy - 4) + 'H' + (cx - 11) + 'V' + (cy - 0.5) + 'H' + (cx - 21) + 'Z" fill="#fffdf7"/>' +
+      '<path d="M' + (cx + 11) + ' ' + (cy - 4) + 'H' + (cx + 21) + 'V' + (cy - 0.5) + 'H' + (cx + 11) + 'Z" fill="#fffdf7"/>' +
+      '<rect x="' + (cx - 17.5) + '" y="' + (cy - 4) + '" width="3.8" height="3.5" fill="' + TINTA + '"/>' +
+      '<rect x="' + (cx + 13.7) + '" y="' + (cy - 4) + '" width="3.8" height="3.5" fill="' + TINTA + '"/>';
+  const boca = '<path d="M' + (cx - 6) + ' ' + (cy + 6.5) + 'l2.4 2.4M' + (cx + 6) + ' ' + (cy + 6.5) + 'l-2.4 2.4M' + cx + ' ' + (cy + 9.5) + 'v5.5M' + (cx - 6.5) + ' ' + (cy + 15) + 'H' + (cx + 6.5) + '" fill="none" ' + SD + '/>';
   return hocico + ojos + boca;
 }
 function capi(dormido) {
   return svgNormal(
-    sombra(70, 114, 35) +
-    '<path d="M40 78C36 99 46 111 70 111C94 111 104 99 100 78C96 66 44 66 40 78Z" fill="#c69160" ' + S + '/>' +
-    '<ellipse cx="70" cy="96" rx="17.5" ry="11.5" fill="#e2bc95"/>' +
-    '<ellipse cx="52" cy="109" rx="10" ry="6.2" fill="#8f5d38" ' + S + '/>' +
-    '<ellipse cx="88" cy="109" rx="10" ry="6.2" fill="#8f5d38" ' + S + '/>' +
-    '<ellipse cx="42" cy="88" rx="8.5" ry="5.8" transform="rotate(20 42 88)" fill="#8f5d38" ' + S + '/>' +
-    '<ellipse cx="98" cy="88" rx="8.5" ry="5.8" transform="rotate(-20 98 88)" fill="#8f5d38" ' + S + '/>' +
-    '<circle cx="44" cy="34" r="7.5" fill="#8f5d38" ' + S + '/>' +
-    '<circle cx="96" cy="34" r="7.5" fill="#8f5d38" ' + S + '/>' +
-    '<path d="M37 55C37 35 51 27 70 27C89 27 103 35 103 55C103 73 90 81 70 81C50 81 37 73 37 55Z" fill="#c69160" ' + S + '/>' +
-    manchitas(70, 52, "#e5be96") +
-    caraCapi(70, 55, dormido) +
-    (dormido ? zzz(105, 18) : "")
+    sombra(70, 115, 36) +
+    '<path d="M39 77L36 101L47 111H93L104 101L101 77L88 68H52Z" fill="#c28b57" ' + S + '/>' +
+    '<path d="M84 70L99 78L102 100L92 109H78L86 96Z" fill="#946239"/>' +
+    '<path d="M54 81H86L83 107H57Z" fill="#e3be96"/>' +
+    '<path d="M41 106L47 102H61L59 112H42Z" fill="#82532e" ' + S + '/>' +
+    '<path d="M99 106L93 102H79L81 112H98Z" fill="#82532e" ' + S + '/>' +
+    '<path d="M40 81L31 89L36 97L48 92Z" fill="#82532e" ' + S + '/>' +
+    '<path d="M100 81L109 89L104 97L92 92Z" fill="#6f4324" ' + S + '/>' +
+    // Orejitas pequeñas barridas hacia atrás (SIN naranja ni accesorios)
+    '<path d="M38 38L41 25L51 30L46 40Z" fill="#82532e" ' + S + '/>' +
+    '<path d="M102 38L99 25L89 30L94 40Z" fill="#6f4324" ' + S + '/>' +
+    // Cabeza rectangular-ovalada característica de capibara
+    '<path d="M37 52L43 31L57 26H83L97 31L103 52L95 74L70 80L45 74Z" fill="#c28b57" ' + S + '/>' +
+    '<path d="M84 28L95 32L101 52L93 72L76 77L88 64L90 45Z" fill="#946239"/>' +
+    '<path d="M46 35L58 29H70L53 36Z" fill="#e6c39c" opacity=".75"/>' +
+    caraCapi(70, 54, dormido) +
+    (dormido ? zzz(105, 16) : "")
   );
 }
 function capiAsomado() {
   return svgAsomado(
-    '<circle cx="36" cy="29" r="7" fill="#8f5d38" ' + S + '/>' +
-    '<circle cx="84" cy="29" r="7" fill="#8f5d38" ' + S + '/>' +
-    '<path d="M30 47C30 29 43 22 60 22C77 22 90 29 90 47C90 63 78 70 60 70C42 70 30 63 30 47Z" fill="#c69160" ' + S + '/>' +
-    manchitas(60, 44, "#e5be96") +
-    caraCapi(60, 47, false) +
-    '<ellipse cx="27" cy="66" rx="9.5" ry="6.2" fill="#8f5d38" ' + S + '/>' +
-    '<ellipse cx="93" cy="66" rx="9.5" ry="6.2" fill="#8f5d38" ' + S + '/>'
+    '<path d="M31 32L34 21L43 25L38 34Z" fill="#82532e" ' + S + '/>' +
+    '<path d="M89 32L86 21L77 25L82 34Z" fill="#6f4324" ' + S + '/>' +
+    '<path d="M30 45L35 26L48 22H72L85 26L90 45L83 63L60 69L37 63Z" fill="#c28b57" ' + S + '/>' +
+    '<path d="M73 24L83 27L88 45L81 61L67 66L77 54Z" fill="#946239"/>' +
+    caraCapi(60, 46, false) +
+    '<path d="M17 65L23 60H36L35 70H19Z" fill="#82532e" ' + S + '/>' +
+    '<path d="M103 65L97 60H84L85 70H101Z" fill="#6f4324" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 7) DUKE — Beagle con estilo gráfico/cartoon chill (mirada relajada, cel-shading y bandana urbana)
+// 7) DUKE — Beagle estilo anime Toriyama (pelaje crema/blanco, orejas caídas y bandana azul)
 // =========================================================================
 function orejasDuke(cx, cy, ancho, largo) {
-  // Orejas largas y caídas con silueta gráfica más estructurada y sombra cel-shaded
   const xIzq = cx - ancho;
   const xDer = cx + ancho;
-  return '<g fill="#b98a5a" ' + S + '>' +
-    '<path d="M' + (xIzq + 5) + ' ' + (cy - 13) +
-      'L' + (xIzq - 8) + ' ' + (cy - 7) +
-      'C' + (xIzq - 14) + ' ' + (cy + largo * 0.35) + ' ' + (xIzq - 13) + ' ' + (cy + largo * 0.85) + ' ' + (xIzq - 8) + ' ' + (cy + largo + 2) +
-      'Q' + (xIzq - 1) + ' ' + (cy + largo + 7) + ' ' + (xIzq + 4) + ' ' + (cy + largo - 1) +
-      'L' + (xIzq + 7) + ' ' + (cy + 2) + 'Z"/>' +
-    '<path d="M' + (xDer - 5) + ' ' + (cy - 13) +
-      'L' + (xDer + 8) + ' ' + (cy - 7) +
-      'C' + (xDer + 14) + ' ' + (cy + largo * 0.35) + ' ' + (xDer + 13) + ' ' + (cy + largo * 0.85) + ' ' + (xDer + 8) + ' ' + (cy + largo + 2) +
-      'Q' + (xDer + 1) + ' ' + (cy + largo + 7) + ' ' + (xDer - 4) + ' ' + (cy + largo - 1) +
-      'L' + (xDer - 7) + ' ' + (cy + 2) + 'Z"/>' +
+  return '<g fill="#b9834e" ' + S + '>' +
+    '<path d="M' + (xIzq + 5) + ' ' + (cy - 13) + 'L' + (xIzq - 9) + ' ' + (cy - 6) +
+      'L' + (xIzq - 13) + ' ' + (cy + largo) + 'L' + (xIzq - 4) + ' ' + (cy + largo + 6) +
+      'L' + (xIzq + 5) + ' ' + (cy + largo - 2) + 'L' + (xIzq + 7) + ' ' + (cy + 2) + 'Z"/>' +
+    '<path d="M' + (xDer - 5) + ' ' + (cy - 13) + 'L' + (xDer + 9) + ' ' + (cy - 6) +
+      'L' + (xDer + 13) + ' ' + (cy + largo) + 'L' + (xDer + 4) + ' ' + (cy + largo + 6) +
+      'L' + (xDer - 5) + ' ' + (cy + largo - 2) + 'L' + (xDer - 7) + ' ' + (cy + 2) + 'Z"/>' +
     '</g>' +
-    // Plano de sombra duro (estilo animación gráfica, nada pastel)
-    '<path d="M' + (xIzq - 4) + ' ' + (cy - 3) + 'L' + (xIzq - 7) + ' ' + (cy + largo - 2) + 'L' + (xIzq - 2) + ' ' + (cy + largo) + 'L' + (xIzq + 1) + ' ' + (cy - 1) + 'Z" fill="#92653b" opacity=".55"/>' +
-    '<path d="M' + (xDer + 4) + ' ' + (cy - 3) + 'L' + (xDer + 7) + ' ' + (cy + largo - 2) + 'L' + (xDer + 2) + ' ' + (cy + largo) + 'L' + (xDer - 1) + ' ' + (cy - 1) + 'Z" fill="#92653b" opacity=".55"/>';
+    // Plano duro de sombra cel-shading en ambas orejas
+    '<path d="M' + (xIzq - 6) + ' ' + (cy - 2) + 'L' + (xIzq - 10) + ' ' + (cy + largo - 1) + 'L' + (xIzq - 3) + ' ' + (cy + largo + 3) + 'L' + (xIzq + 1) + ' ' + (cy + 1) + 'Z" fill="#8f5d32"/>' +
+    '<path d="M' + (xDer + 6) + ' ' + (cy - 2) + 'L' + (xDer + 10) + ' ' + (cy + largo - 1) + 'L' + (xDer + 3) + ' ' + (cy + largo + 3) + 'L' + (xDer - 1) + ' ' + (cy + 1) + 'Z" fill="#8f5d32"/>';
 }
 function caraDuke(cx, cy, dormido) {
-  // Hocico blanco estructurado (puente nasal definido + carrillos firmes de sabueso)
-  const hocico = '<path d="M' + (cx - 5) + ' ' + (cy - 11) +
-    'L' + (cx + 5) + ' ' + (cy - 11) +
-    'L' + (cx + 7.5) + ' ' + (cy - 1) +
-    'C' + (cx + 15) + ' ' + (cy + 1) + ' ' + (cx + 17.5) + ' ' + (cy + 7) + ' ' + (cx + 16) + ' ' + (cy + 14) +
-    'C' + (cx + 14.5) + ' ' + (cy + 20) + ' ' + (cx + 8) + ' ' + (cy + 22) + ' ' + cx + ' ' + (cy + 21.5) +
-    'C' + (cx - 8) + ' ' + (cy + 22) + ' ' + (cx - 14.5) + ' ' + (cy + 20) + ' ' + (cx - 16) + ' ' + (cy + 14) +
-    'C' + (cx - 17.5) + ' ' + (cy + 7) + ' ' + (cx - 15) + ' ' + (cy + 1) + ' ' + (cx - 7.5) + ' ' + (cy - 1) + 'Z" fill="#f7f1e6"/>' +
-    // Sombra sutil bajo el hocico para dar volumen cartoon
-    '<path d="M' + (cx - 13) + ' ' + (cy + 16) + 'Q' + cx + ' ' + (cy + 22) + ' ' + (cx + 13) + ' ' + (cy + 16) + 'Q' + cx + ' ' + (cy + 19.5) + ' ' + (cx - 13) + ' ' + (cy + 16) + 'Z" fill="#d8cbb8" opacity=".8"/>';
-  // Mirada cool / relajada con párpados pesados rectos (vibra chill, cero ojos kawaii)
+  // Hocico blanco estructurado de beagle (puente nasal + carrillos definidos)
+  const hocico = '<path d="M' + (cx - 5) + ' ' + (cy - 11) + 'H' + (cx + 5) + 'L' + (cx + 8) + ' ' + (cy - 1) +
+    'L' + (cx + 17) + ' ' + (cy + 3) + 'L' + (cx + 15) + ' ' + (cy + 16) + 'L' + cx + ' ' + (cy + 21) +
+    'L' + (cx - 15) + ' ' + (cy + 16) + 'L' + (cx - 17) + ' ' + (cy + 3) + 'L' + (cx - 8) + ' ' + (cy - 1) + 'Z" fill="#faf5ec" ' + SF + '/>' +
+    '<path d="M' + (cx + 5) + ' ' + (cy + 2) + 'L' + (cx + 16) + ' ' + (cy + 4) + 'L' + (cx + 14) + ' ' + (cy + 15) + 'L' + cx + ' ' + (cy + 20) + 'L' + (cx + 7) + ' ' + (cy + 14) + 'Z" fill="#dfd3c0"/>';
+  // Ojos anime tranquilos y amigables con actitud (trapezoide limpio + párpado firme, CERO ojos kawaii)
   const ojos = dormido
     ? ojosDormidos(cx - 14, cx + 14, cy - 2, TINTA)
-    : '<path d="M' + (cx - 21) + ' ' + (cy - 4.5) + 'L' + (cx - 8.5) + ' ' + (cy - 3) +
-        'M' + (cx + 8.5) + ' ' + (cy - 3) + 'L' + (cx + 21) + ' ' + (cy - 4.5) + '" stroke="' + TINTA + '" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<path d="M' + (cx - 18.5) + ' ' + (cy - 3.6) + 'A4.2 3.2 0 0 0 ' + (cx - 10.5) + ' ' + (cy - 2.8) + 'Z" fill="' + TINTA + '"/>' +
-      '<path d="M' + (cx + 10.5) + ' ' + (cy - 2.8) + 'A4.2 3.2 0 0 0 ' + (cx + 18.5) + ' ' + (cy - 3.6) + 'Z" fill="' + TINTA + '"/>' +
-      '<circle cx="' + (cx - 15.8) + '" cy="' + (cy - 1.5) + '" r="1.1" fill="#fff"/>' +
-      '<circle cx="' + (cx + 13.2) + '" cy="' + (cy - 1.5) + '" r="1.1" fill="#fff"/>';
-  // Nariz negra ancha y firme con brillo gráfico en barra
-  const nariz = '<path d="M' + (cx - 7.8) + ' ' + (cy + 4.2) +
-    'Q' + cx + ' ' + (cy + 1.5) + ' ' + (cx + 7.8) + ' ' + (cy + 4.2) +
-    'L' + (cx + 5.5) + ' ' + (cy + 9.8) +
-    'Q' + cx + ' ' + (cy + 12.2) + ' ' + (cx - 5.5) + ' ' + (cy + 9.8) + 'Z" fill="' + TINTA + '"/>' +
-    '<path d="M' + (cx - 4.2) + ' ' + (cy + 4.8) + 'H' + (cx - 0.5) + '" stroke="#645c73" stroke-width="1.8" stroke-linecap="round"/>';
-  // Boquita ladeada tranquila con actitud segura (sin sonrisa bebé)
-  const boca = '<path d="M' + cx + ' ' + (cy + 11.4) + 'v3.2' +
-    'M' + (cx - 7.5) + ' ' + (cy + 15.2) + 'Q' + (cx - 1) + ' ' + (cy + 15.8) + ' ' + (cx + 7.5) + ' ' + (cy + 13.4) + '" fill="none" ' + SD + '/>';
+    : '<path d="M' + (cx - 21) + ' ' + (cy - 5) + 'L' + (cx - 8.5) + ' ' + (cy - 3.2) + 'L' + (cx - 10) + ' ' + (cy + 2.2) + 'L' + (cx - 19.5) + ' ' + (cy + 1.4) + 'Z" fill="#ffffff" stroke="' + TINTA + '" stroke-width="1.9" stroke-linejoin="round"/>' +
+      '<path d="M' + (cx + 21) + ' ' + (cy - 5) + 'L' + (cx + 8.5) + ' ' + (cy - 3.2) + 'L' + (cx + 10) + ' ' + (cy + 2.2) + 'L' + (cx + 19.5) + ' ' + (cy + 1.4) + 'Z" fill="#ffffff" stroke="' + TINTA + '" stroke-width="1.9" stroke-linejoin="round"/>' +
+      '<rect x="' + (cx - 16.5) + '" y="' + (cy - 3.4) + '" width="4.5" height="4.8" fill="#3a2318"/>' +
+      '<rect x="' + (cx + 12) + '" y="' + (cy - 3.4) + '" width="4.5" height="4.8" fill="#3a2318"/>' +
+      '<rect x="' + (cx - 15.2) + '" y="' + (cy - 2) + '" width="2" height="2.3" fill="' + TINTA + '"/>' +
+      '<rect x="' + (cx + 13.2) + '" y="' + (cy - 2) + '" width="2" height="2.3" fill="' + TINTA + '"/>' +
+      '<path d="M' + (cx - 22.5) + ' ' + (cy - 5.6) + 'L' + (cx - 8) + ' ' + (cy - 3.5) + 'M' + (cx + 22.5) + ' ' + (cy - 5.6) + 'L' + (cx + 8) + ' ' + (cy - 3.5) + '" stroke="' + TINTA + '" stroke-width="3.2" stroke-linecap="round"/>';
+  // Nariz negra angulosa + brillo gráfico
+  const nariz = '<path d="M' + (cx - 7.5) + ' ' + (cy + 4) + 'L' + cx + ' ' + (cy + 2) + 'L' + (cx + 7.5) + ' ' + (cy + 4) +
+    'L' + (cx + 5) + ' ' + (cy + 9.5) + 'L' + cx + ' ' + (cy + 11.5) + 'L' + (cx - 5) + ' ' + (cy + 9.5) + 'Z" fill="' + TINTA + '"/>' +
+    '<path d="M' + (cx - 4) + ' ' + (cy + 4.6) + 'H' + (cx - 0.5) + '" stroke="#6b647a" stroke-width="1.7" stroke-linecap="round"/>';
+  const boca = '<path d="M' + cx + ' ' + (cy + 11.2) + 'v3.2M' + (cx - 7) + ' ' + (cy + 15) + 'L' + (cx + 1) + ' ' + (cy + 15.5) + 'L' + (cx + 8) + ' ' + (cy + 13) + '" fill="none" ' + SD + '/>';
   return hocico + ojos + nariz + boca;
 }
 function duke(dormido) {
   return svgNormal(
-    sombra(70, 114, 35) +
-    // Colita erguida con punta blanca limpia (silueta gráfica)
-    '<path d="M94 97C107 94 115 84 112 75C109 71 102 74 98 85Z" fill="#dfc59f"/>' +
-    '<path d="M104 86C110 82 114 78 111 75C109 72 104 75 101 82Z" fill="#f7f1e6"/>' +
-    '<path d="M94 97C107 94 115 84 112 75C109 71 102 74 98 85" fill="none" ' + S + '/>' +
-    // Cuerpo compacto más firme con cel-shading lateral
-    '<path d="M41 79C38 99 47 111 70 111C93 111 102 99 99 79C95 67 45 67 41 79Z" fill="#dfc59f" ' + S + '/>' +
-    '<path d="M84 74C92 84 92 100 84 109C95 106 100 95 98 79C96 73 91 71 84 74Z" fill="#c7a579" opacity=".6"/>' +
-    '<ellipse cx="70" cy="96" rx="16.5" ry="11.5" fill="#f3e8d8"/>' +
-    // Patas firmes con puntas blancas
-    '<path d="M40 107C40 102 60 102 60 108C60 113 40 113 40 107Z" fill="#f7f1e6" ' + S + '/>' +
-    '<path d="M80 108C80 102 100 102 100 107C100 113 80 113 80 108Z" fill="#f7f1e6" ' + S + '/>' +
-    '<path d="M47 107v4M53 107v4M87 107v4M93 107v4" stroke="' + TINTA + '" stroke-width="2" stroke-linecap="round" opacity=".65"/>' +
-    // Brazos laterales firmes
-    '<ellipse cx="41" cy="89" rx="8.2" ry="5.6" transform="rotate(20 41 89)" fill="#dfc59f" ' + S + '/>' +
-    '<ellipse cx="99" cy="89" rx="8.2" ry="5.6" transform="rotate(-20 99 89)" fill="#dfc59f" ' + S + '/>' +
-    // Bandana urbana azul con nudo lateral, sombra cel-shaded, ribete dorado y puntos amarillos
-    '<path d="M45 76L36 81L41 86L49 81Z" fill="#1a3b8c" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-    '<path d="M45 73Q70 79 95 73L92 81L70 94L48 81Z" fill="#234eb0" stroke="' + TINTA + '" stroke-width="3.2" stroke-linejoin="round"/>' +
-    '<path d="M70 78L93 74L91 80L70 93Z" fill="#173680" opacity=".55"/>' +
-    '<path d="M50 80L70 91.5L90 80" fill="none" stroke="#e8aa42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<circle cx="57" cy="79" r="1.4" fill="#ffd447"/><circle cx="64.5" cy="83" r="1.4" fill="#ffd447"/>' +
-    '<circle cx="70" cy="87" r="1.4" fill="#ffd447"/><circle cx="75.5" cy="83" r="1.4" fill="#ffd447"/>' +
-    '<circle cx="83" cy="79" r="1.4" fill="#ffd447"/>' +
-    // Cabeza más estructurada (menos redonda/bebé) con sombra gráfica + orejas largas
-    '<path d="M40 50C40 31 52 24 70 24C88 24 100 31 100 50C100 69 89 77 70 77C51 77 40 69 40 50Z" fill="#dfc59f" ' + S + '/>' +
-    '<path d="M84 29C93 35 97 46 95 62C98 58 99 52 99 48C99 36 93 30 84 29Z" fill="#c7a579" opacity=".6"/>' +
-    orejasDuke(70, 51, 29, 25) +
+    sombra(70, 115, 35) +
+    // Colita erguida estilo anime con punta blanca
+    '<path d="M94 96L113 85L114 72L104 75L96 86Z" fill="#e6cfa9" ' + S + '/>' +
+    '<path d="M104 83L112 79L112 74L105 76Z" fill="#faf5ec"/>' +
+    // Cuerpo en crema/beige con cel-shading 2 tonos
+    '<path d="M40 78L37 100L48 111H92L103 100L100 78L88 68H52Z" fill="#e6cfa9" ' + S + '/>' +
+    '<path d="M84 71L98 79L101 99L91 109H78L86 96Z" fill="#c7a272"/>' +
+    '<path d="M54 84H86L83 107H57Z" fill="#faf5ec"/>' +
+    '<path d="M40 106L46 102H61L59 112H42Z" fill="#faf5ec" ' + S + '/>' +
+    '<path d="M100 106L94 102H79L81 112H98Z" fill="#faf5ec" ' + S + '/>' +
+    '<path d="M47 106v5M53 106v5M87 106v5M93 106v5" stroke="' + TINTA + '" stroke-width="1.9" stroke-linecap="round" opacity=".7"/>' +
+    '<path d="M41 81L31 89L36 97L48 92Z" fill="#e6cfa9" ' + S + '/>' +
+    '<path d="M99 81L109 89L104 97L92 92Z" fill="#c7a272" ' + S + '/>' +
+    // Pañuelo/bandana azul con nudo, cel-shading y puntitos amarillos
+    '<path d="M45 75L34 81L40 87L49 81Z" fill="#173885" stroke="' + TINTA + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<path d="M45 72L70 78L95 72L92 81L70 95L48 81Z" fill="#2352b8" stroke="' + TINTA + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M70 78L93 73L91 80L70 93Z" fill="#173885"/>' +
+    '<path d="M50 80L70 92L90 80" fill="none" stroke="#eab308" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="57" cy="79" r="1.4" fill="#fde047"/><circle cx="64.5" cy="83.5" r="1.4" fill="#fde047"/>' +
+    '<circle cx="70" cy="87.5" r="1.4" fill="#fde047"/><circle cx="75.5" cy="83.5" r="1.4" fill="#fde047"/>' +
+    '<circle cx="83" cy="79" r="1.4" fill="#fde047"/>' +
+    // Cabeza estructurada estilo Toriyama + orejas caídas
+    '<path d="M39 50L45 30L70 24L95 30L101 50L92 71L70 77L48 71Z" fill="#e6cfa9" ' + S + '/>' +
+    '<path d="M84 29L94 31L99 50L91 69L76 74L87 61L89 44Z" fill="#c7a272"/>' +
+    '<path d="M47 35L59 28L70 27L53 36Z" fill="#faf2e4" opacity=".8"/>' +
+    orejasDuke(70, 50, 29, 25) +
     caraDuke(70, 52, dormido) +
-    (dormido ? zzz(106, 17) : "")
+    (dormido ? zzz(106, 16) : "")
   );
 }
 function dukeAsomado() {
   return svgAsomado(
-    // Bandana urbana asomando firme bajo la barbilla
-    '<path d="M38 62Q60 66 82 62L78 71L60 74L42 71Z" fill="#234eb0" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-    '<path d="M44 69L60 72.5L76 69" fill="none" stroke="#e8aa42" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<circle cx="51" cy="67" r="1.3" fill="#ffd447"/><circle cx="60" cy="69" r="1.3" fill="#ffd447"/><circle cx="69" cy="67" r="1.3" fill="#ffd447"/>' +
-    '<path d="M32 42C32 25 43 19 60 19C77 19 88 25 88 42C88 59 78 66 60 66C42 66 32 59 32 42Z" fill="#dfc59f" ' + S + '/>' +
+    '<path d="M38 62L60 66L82 62L78 71L60 74L42 71Z" fill="#2352b8" stroke="' + TINTA + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<path d="M44 69L60 72.5L76 69" fill="none" stroke="#eab308" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<circle cx="51" cy="67" r="1.3" fill="#fde047"/><circle cx="60" cy="69" r="1.3" fill="#fde047"/><circle cx="69" cy="67" r="1.3" fill="#fde047"/>' +
+    '<path d="M32 42L37 24L60 19L83 24L88 42L80 61L60 66L40 61Z" fill="#e6cfa9" ' + S + '/>' +
+    '<path d="M73 24L82 26L86 42L79 59L66 64L76 52Z" fill="#c7a272"/>' +
     orejasDuke(60, 42, 27, 20) +
     caraDuke(60, 43, false) +
-    '<path d="M17 65C17 60 36 60 36 66C36 71 17 71 17 65Z" fill="#f7f1e6" ' + S + '/>' +
-    '<path d="M84 66C84 60 103 60 103 65C103 71 84 71 84 66Z" fill="#f7f1e6" ' + S + '/>'
+    '<path d="M17 65L23 60H36L35 70H19Z" fill="#faf5ec" ' + S + '/>' +
+    '<path d="M103 65L97 60H84L85 70H101Z" fill="#faf5ec" ' + S + '/>'
   );
 }
 

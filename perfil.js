@@ -75,7 +75,7 @@ async function leerPerfil() {
     banner: x.banner || null,
     mascota: x.mascota || null,       // { id, lugares:[...] } o { id:"ninguna" }
     rankCategorias: Array.isArray(x.rankCategorias) ? x.rankCategorias : [],   // categorías personalizadas de Rank (botón +)
-    diario: x.diario && x.diario.fecha ? x.diario : { fecha: "", cont: {} }
+    diario: x.diario && x.diario.fecha ? { fecha: x.diario.fecha, cont: Object.assign({}, x.diario.cont || {}) } : { fecha: "", cont: {} }
   };
 }
 export { leerPerfil };
@@ -107,7 +107,9 @@ async function aplicarXP(clave, multiplicador, opciones) {
 
     // Tope diario
     const hoy = fechaDeHoy();
-    const diario = perfil.diario.fecha === hoy ? perfil.diario : { fecha: hoy, cont: {} };
+    const diario = perfil.diario && perfil.diario.fecha === hoy
+      ? { fecha: hoy, cont: Object.assign({}, perfil.diario.cont || {}) }
+      : { fecha: hoy, cont: {} };
     const claveCap = opc.claveCap || clave;
     const limite = opc.limite !== undefined ? opc.limite : LIMITES[clave];
     const veces = diario.cont[claveCap] || 0;
@@ -122,10 +124,16 @@ async function aplicarXP(clave, multiplicador, opciones) {
     const despues = calcularNivel(xpNuevo).nivel;
     let monedas = Math.round(ganado * MONEDAS_POR_XP);
     for (let n = antes + 1; n <= despues; n++) { monedas += 20 + 5 * n; } // bono por cada nivel que subes
+    const monedasNuevas = perfil.monedas + monedas;
 
     await updateDoc(doc(db, "perfil", perfil.id), {
-      xp: xpNuevo, monedas: perfil.monedas + monedas, diario: diario
+      xp: xpNuevo, monedas: monedasNuevas, diario: diario
     });
+
+    // Sincronizamos caché local y cualquier barra #barra-xp visible al instante (Inicio, Weekl, etc.)
+    try { localStorage.setItem("lecono-perfil-ui", JSON.stringify({ xp: xpNuevo, monedas: monedasNuevas, banner: perfil.banner })); } catch (e) { /* nada */ }
+    const elBarra = document.getElementById("barra-xp");
+    if (elBarra) { pintarBarraXP(elBarra, { xp: xpNuevo, monedas: monedasNuevas }); }
 
     const unidad = document.documentElement.getAttribute("data-tema") === "mena" ? "♥" : "monedas";
     aviso("+" + ganado + " XP  ·  +" + monedas + " " + unidad);
@@ -133,7 +141,7 @@ async function aplicarXP(clave, multiplicador, opciones) {
       fuegosArtificiales(despues);
       setTimeout(function () { aviso("¡Subiste al nivel " + despues + "!", true); }, 900);
     }
-    return { ganado: ganado, monedas: monedas, nivel: despues };
+    return { ganado: ganado, monedas: monedas, nivel: despues, xp: xpNuevo, totalMonedas: monedasNuevas };
   } catch (error) {
     console.log("No se pudo dar XP:", error.code || error.message);
     return null;
