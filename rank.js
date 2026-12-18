@@ -532,11 +532,11 @@ function cambiarTipo() {
   estadoApi.textContent = "";
   turnoBusqueda++;
   if (f) {
-    campoApi.placeholder = "Buscar en " + f.fuente + " (" + tipo.toLowerCase() + ")... autocompleta portada y datos";
+    campoApi.placeholder = "Buscar " + tipo.toLowerCase() + "...";
   } else {
     portadaSel = ""; extraSel = "";                 // en manual no hay portada de API
   }
-  campoCreador.placeholder = rolDe(tipo) + " (opcional)";
+  campoCreador.placeholder = rolDe(tipo) + " (op)";
   campoCreador.setAttribute("aria-label", rolDe(tipo));
   pintarVistaPortada();
 }

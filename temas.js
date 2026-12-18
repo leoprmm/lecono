@@ -514,7 +514,7 @@ export const TEMAS_TIENDA = [
   {
     id: "dracula",
     nombre: "Dracula",
-    rareza: "poor",
+    rareza: "rare",
     descripcion: "Oscuro vampírico en púrpura profundo y acentos carmesí.",
     precio: 0,
     preview: previewTemaUI({ id: "dracula", bg1: "#0b0510", bg2: "#1d0b24", card: "#160a1e", borde: "#c026d3", acento: "#f43f5e", acento2: "#a855f7", texto: "#fdf4ff", suave: "#c4b5fd", radio: 10 })
@@ -546,7 +546,7 @@ export const TEMAS_TIENDA = [
   {
     id: "matrix",
     nombre: "Matrix",
-    rareza: "poor",
+    rareza: "super-rare",
     descripcion: "Terminal fósforo verde sobre rejilla oscura.",
     precio: 0,
     preview: previewTemaUI({ id: "matrix", bg1: "#020a04", bg2: "#05190a", grid: "#16a34a", card: "#041208", borde: "#22c55e", acento: "#22c55e", acento2: "#4ade80", texto: "#bbf7d0", suave: "#4ade80", radio: 4 })
