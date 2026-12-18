@@ -1383,7 +1383,24 @@ main > h1, #titulo-app { position: relative; }
 }
 
 /* Acento de contorno en tarjetas según rareza */
-.articulo.rar-poor .banner { border-color: rgba(156,163,175,.38); }
+.articulo.rar-poor .banner {
+  border-color: rgba(156,163,175,.38);
+  background:
+    radial-gradient(circle at 72% 52%, color-mix(in srgb, var(--acento, #fff) 11%, transparent), transparent 68%),
+    linear-gradient(160deg, var(--tile-a, #1c1c1c), var(--tile-b, #0d0d0d));
+}
+.banner svg.bn-poor {
+  color: var(--acento, #fff);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--acento, #fff) 48%, transparent));
+}
+#banner:has(svg.bn-poor)::after {
+  opacity: .35;
+}
+html[data-tema="blanco"] .banner svg.bn-poor,
+html[data-tema="mena"] .banner svg.bn-poor,
+html[data-tema="pixel"] .banner svg.bn-poor {
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--acento, #111) 24%, transparent));
+}
 .articulo.rar-rare .banner { border-color: rgba(34,197,94,.42); }
 .articulo.rar-super-rare .banner { border-color: rgba(59,130,246,.48); }
 .articulo.rar-epic .banner { border-color: rgba(168,85,247,.55); box-shadow: 0 6px 20px rgba(168,85,247,.16); }
