@@ -51,25 +51,26 @@ function envolver(contenido) {
 }
 
 // Envoltura para banners POOR: fondo 100% transparente + trazos limpios con currentColor que heredan el tema activo
+// Centrados en x=600 (preserveAspectRatio="xMidYMid slice") para encuadrar perfecto en Tienda, desktop y móvil
 function envolverPoor(contenido) {
-  return '<svg class="bn-poor" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+  return '<svg class="bn-poor" viewBox="0 0 1200 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
     '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
       contenido +
     '</g></svg>';
 }
 
 // =========================================================================
-// POOR 1. TELARAÑA — Telaraña geométrica fina y estilizada (SIN araña, fondo transparente)
+// POOR 1. TELARAÑA — Telaraña geométrica fina y estilizada centrada (SIN araña, fondo transparente)
 // =========================================================================
 function svgPoorTelarana() {
-  const cx = 970, cy = 44, radios = 14, anillos = 8, R = 285;
+  const cx = 600, cy = 44, radios = 14, anillos = 7, R = 235;
   const angs = [];
   for (let i = 0; i < radios; i++) {
     angs.push((i * 2 * Math.PI / radios) + (i % 2 === 0 ? 0.03 : -0.02));
   }
   let hilos = "", espiral = "", gotas = "";
   angs.forEach(function (a) {
-    const x2 = Math.round(cx + Math.cos(a) * R * 1.65);
+    const x2 = Math.round(cx + Math.cos(a) * R * 1.45);
     const y2 = Math.round(cy + Math.sin(a) * R * 1.15);
     hilos += 'M' + cx + ' ' + cy + 'L' + x2 + ' ' + y2;
   });
@@ -84,144 +85,144 @@ function svgPoorTelarana() {
       espiral += 'M' + x1.toFixed(0) + ' ' + y1.toFixed(0) +
         'Q' + (cx + Math.cos(am) * cr).toFixed(0) + ' ' + (cy + Math.sin(am) * cr).toFixed(0) +
         ' ' + x2.toFixed(0) + ' ' + y2.toFixed(0);
-      if (i >= 2 && (i + k) % 5 === 0 && x1 > 460 && x1 < 1185 && y1 > 10 && y1 < 285) {
+      if (i >= 2 && (i + k) % 5 === 0 && x1 > 340 && x1 < 860 && y1 > 10 && y1 < 285) {
         gotas += '<circle cx="' + x1.toFixed(0) + '" cy="' + y1.toFixed(0) + '" r="2.1" fill="currentColor" stroke="none" opacity=".78"/>' +
           '<circle cx="' + x1.toFixed(0) + '" cy="' + y1.toFixed(0) + '" r="5" stroke-width=".9" opacity=".26"/>';
       }
     }
   }
   return envolverPoor(
-    // Hilos largos de anclaje cruzando suavemente hacia la izquierda
-    '<path d="M970 44 L220 12 M970 44 L340 286 M970 44 L510 185" stroke-width="1.2" opacity=".32"/>' +
-    // Telaraña fina principal (geométrica, sin araña)
+    // Hilos largos de anclaje extendiéndose equilibradamente hacia ambos lados
+    '<path d="M600 44 L80 14 M600 44 L1120 14 M600 44 L180 278 M600 44 L1020 278" stroke-width="1.2" opacity=".3"/>' +
+    // Telaraña fina principal centrada (geométrica, sin araña)
     '<g class="bn-oscila">' +
-      '<path d="' + hilos + '" stroke-width="1.6" opacity=".76"/>' +
-      '<path d="' + espiral + '" stroke-width="1.45" opacity=".88"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="10" stroke-width="1.3" opacity=".55"/>' +
+      '<path d="' + hilos + '" stroke-width="1.55" opacity=".74"/>' +
+      '<path d="' + espiral + '" stroke-width="1.4" opacity=".88"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="9" stroke-width="1.3" opacity=".55"/>' +
       gotas +
     '</g>'
   );
 }
 
 // =========================================================================
-// POOR 2. CAMPO JAPONÉS — Sendero rural, casita tradicional y colinas en contorno limpio
+// POOR 2. CAMPO JAPONÉS — Sendero rural, casita tradicional y colinas centrados
 // =========================================================================
 function svgPoorCampoJapones() {
   return envolverPoor(
-    // Nubes minimalistas y montañas en capas al fondo
-    '<path d="M555 68 Q574 52 598 58 Q616 44 642 56 Q664 52 676 68 Z" stroke-width="1.5" opacity=".42"/>' +
-    '<path d="M1015 58 Q1034 45 1056 52 Q1074 42 1094 58 Z" stroke-width="1.4" opacity=".38"/>' +
-    '<path d="M40 162 Q185 112 340 144 Q490 92 655 138 Q780 68 920 128 Q1040 82 1200 132" stroke-width="1.7" opacity=".46"/>' +
-    '<path d="M210 176 Q385 128 560 164 Q705 118 855 156 Q995 114 1180 168" stroke-width="2" opacity=".68"/>' +
-    // Línea de horizonte del arrozal y bosque bajo
-    '<path d="M0 184 H778 M922 184 H1200" stroke-width="1.8" opacity=".72"/>' +
-    // Arbolitos / cedros sutiles a los lados de la casita
-    '<path d="M726 184 Q734 152 746 154 Q756 144 766 156 Q778 158 780 184" stroke-width="1.7" opacity=".74"/>' +
-    '<path d="M920 184 Q928 156 942 152 Q956 142 970 156 Q982 158 986 184" stroke-width="1.7" opacity=".74"/>' +
-    '<path d="M1032 184 L1042 148 L1052 184 M1056 184 L1068 140 L1080 184" stroke-width="1.6" opacity=".58"/>' +
-    // Casita rural japonesa (minka) con techo de paja pronunciado al fondo del sendero
-    '<g transform="translate(850,184)">' +
+    // Nubes minimalistas y montañas en capas cubriendo todo el horizonte
+    '<path d="M405 64 Q424 48 448 54 Q466 40 492 52 Q514 48 526 64 Z" stroke-width="1.45" opacity=".42"/>' +
+    '<path d="M725 56 Q744 43 766 50 Q784 40 804 56 Z" stroke-width="1.35" opacity=".38"/>' +
+    '<path d="M0 156 Q140 108 290 140 Q445 84 600 132 Q745 72 895 128 Q1040 86 1200 136" stroke-width="1.7" opacity=".46"/>' +
+    '<path d="M40 174 Q220 124 395 162 Q540 116 690 156 Q855 114 1030 162 Q1125 142 1200 160" stroke-width="2" opacity=".68"/>' +
+    // Línea de horizonte del arrozal
+    '<path d="M0 184 H532 M668 184 H1200" stroke-width="1.8" opacity=".72"/>' +
+    // Arbolitos / cedros equilibrados a los lados de la casita (x=600)
+    '<path d="M476 184 Q484 152 496 154 Q506 144 516 156 Q528 158 530 184" stroke-width="1.7" opacity=".74"/>' +
+    '<path d="M670 184 Q678 156 692 152 Q706 142 720 156 Q732 158 736 184" stroke-width="1.7" opacity=".74"/>' +
+    '<path d="M402 184 L412 148 L422 184 M776 184 L788 140 L800 184" stroke-width="1.6" opacity=".58"/>' +
+    // Casita rural japonesa (minka) centrada en x=600
+    '<g transform="translate(600,184)">' +
       '<path d="M-64 -26 L-44 -54 H44 L64 -26 Z" fill="currentColor" fill-opacity=".08" stroke-width="2.4"/>' +
       '<path d="M-50 -54 H50 M-55 -40 H55 M-34 -54 L-44 -26 M34 -54 L44 -26" stroke-width="1.4" opacity=".65"/>' +
       '<rect x="-48" y="-26" width="96" height="26" stroke-width="2.1"/>' +
-      // Puerta shoji y ventanitas con cuadrícula limpia
       '<rect x="-14" y="-20" width="28" height="20" stroke-width="1.7"/>' +
       '<path d="M0 -20 V0 M-14 -10 H14" stroke-width="1.2" opacity=".72"/>' +
       '<rect x="-38" y="-18" width="14" height="11" stroke-width="1.4" opacity=".75"/>' +
       '<rect x="24" y="-18" width="14" height="11" stroke-width="1.4" opacity=".75"/>' +
     '</g>' +
     // Sendero rural en perspectiva hacia la casita
-    '<path d="M830 184 L718 300 M870 184 L982 300" stroke-width="2.3" opacity=".92"/>' +
-    '<path d="M844 198 L832 214 M858 220 L842 240 M850 256 L868 282" stroke-width="1.4" opacity=".45"/>' +
-    // Surcos suaves de arrozales a izquierda y derecha
-    '<path d="M786 202 H540 M762 224 H420 M734 250 H280 M702 280 H140" stroke-width="1.35" opacity=".42"/>' +
-    '<path d="M914 202 H1160 M938 224 H1190 M966 250 H1200 M998 280 H1200" stroke-width="1.35" opacity=".42"/>'
+    '<path d="M580 184 L468 300 M620 184 L732 300" stroke-width="2.3" opacity=".92"/>' +
+    '<path d="M594 198 L582 214 M608 220 L592 240 M600 256 L618 282" stroke-width="1.4" opacity=".45"/>' +
+    // Surcos simétricos de arrozales a izquierda y derecha
+    '<path d="M536 202 H240 M512 224 H140 M484 250 H60 M452 280 H0" stroke-width="1.35" opacity=".42"/>' +
+    '<path d="M664 202 H960 M688 224 H1060 M716 250 H1140 M748 280 H1200" stroke-width="1.35" opacity=".42"/>'
   );
 }
 
 // =========================================================================
-// POOR 3. CALLES EUROPEAS — Callejón vintage en perspectiva con arcos, faroles y torre
+// POOR 3. CALLES EUROPEAS — Callejón vintage en perspectiva centrado en x=600
 // =========================================================================
 function svgPoorCallesEuropeas() {
   return envolverPoor(
-    // Campanario / torre europea al fondo del callejón (punto de fuga x=860)
-    '<g transform="translate(860,188)">' +
-      '<path d="M-24 0 V-108 L0 -144 L24 -108 V0" fill="currentColor" fill-opacity=".06" stroke-width="2.1"/>' +
-      '<path d="M-28 -108 H28 M-24 -76 H24" stroke-width="1.5" opacity=".7"/>' +
-      '<path d="M-11 -76 V-96 A11 11 0 0 1 11 -96 V-76" stroke-width="1.6" opacity=".82"/>' +
-      '<circle cx="0" cy="-54" r="9" stroke-width="1.5" opacity=".78"/>' +
-      '<path d="M0 -59 V-54 L4 -52" stroke-width="1.3" opacity=".75"/>' +
-      '<line x1="0" y1="-144" x2="0" y2="-158" stroke-width="1.7"/>' +
+    // Campanario / torre europea al fondo del callejón (punto de fuga x=600)
+    '<g transform="translate(600,192)">' +
+      '<path d="M-24 0 V-106 L0 -142 L24 -106 V0" fill="currentColor" fill-opacity=".06" stroke-width="2.1"/>' +
+      '<path d="M-28 -106 H28 M-24 -74 H24" stroke-width="1.5" opacity=".7"/>' +
+      '<path d="M-11 -74 V-94 A11 11 0 0 1 11 -94 V-74" stroke-width="1.6" opacity=".82"/>' +
+      '<circle cx="0" cy="-52" r="9" stroke-width="1.5" opacity=".78"/>' +
+      '<path d="M0 -57 V-52 L4 -50" stroke-width="1.3" opacity=".75"/>' +
+      '<line x1="0" y1="-142" x2="0" y2="-156" stroke-width="1.7"/>' +
     '</g>' +
-    // Fachadas históricas izquierda convergiendo hacia el centro
-    '<path d="M510 18 L826 112 V198 L510 278 Z" fill="currentColor" fill-opacity=".04" stroke-width="2.2"/>' +
-    '<path d="M622 52 V248 M718 80 V225 M782 99 V208" stroke-width="1.5" opacity=".62"/>' +
-    // Arcos de galería y balconcitos izquierda
-    '<path d="M542 268 V192 A26 26 0 0 1 594 192 V255" stroke-width="2" opacity=".86"/>' +
-    '<path d="M642 242 V186 A22 22 0 0 1 686 186 V232" stroke-width="1.8" opacity=".78"/>' +
-    '<path d="M734 220 V180 A16 16 0 0 1 766 180 V212" stroke-width="1.6" opacity=".7"/>' +
-    '<rect x="548" y="88" width="38" height="54" rx="2" stroke-width="1.6" opacity=".68"/>' +
-    '<path d="M542 142 H592 M550 142 V154 M567 142 V154 M584 142 V154" stroke-width="1.3" opacity=".55"/>' +
-    '<rect x="646" y="106" width="32" height="44" rx="2" stroke-width="1.5" opacity=".62"/>' +
-    // Fachadas históricas derecha convergiendo hacia el centro
-    '<path d="M1192 14 L894 112 V198 L1192 278 Z" fill="currentColor" fill-opacity=".04" stroke-width="2.2"/>' +
-    '<path d="M1086 49 V249 M992 80 V225 M934 99 V208" stroke-width="1.5" opacity=".62"/>' +
-    '<path d="M1108 256 V190 A26 26 0 0 1 1160 190 V268" stroke-width="2" opacity=".86"/>' +
-    '<path d="M1014 232 V184 A22 22 0 0 1 1058 184 V242" stroke-width="1.8" opacity=".78"/>' +
-    '<path d="M948 212 V178 A16 16 0 0 1 980 178 V220" stroke-width="1.6" opacity=".7"/>' +
-    '<rect x="1114" y="84" width="38" height="54" rx="2" stroke-width="1.6" opacity=".68"/>' +
-    '<rect x="1020" y="106" width="32" height="44" rx="2" stroke-width="1.5" opacity=".62"/>' +
+    // Fachadas históricas izquierda convergiendo hacia el centro (x=600)
+    '<path d="M210 14 L566 114 V200 L210 282 Z" fill="currentColor" fill-opacity=".04" stroke-width="2.2"/>' +
+    '<path d="M338 50 V252 M446 80 V228 M518 100 V211" stroke-width="1.5" opacity=".62"/>' +
+    '<path d="M250 272 V192 A26 26 0 0 1 302 192 V260" stroke-width="2" opacity=".86"/>' +
+    '<path d="M362 246 V188 A22 22 0 0 1 406 188 V236" stroke-width="1.8" opacity=".78"/>' +
+    '<path d="M462 224 V182 A16 16 0 0 1 494 182 V216" stroke-width="1.6" opacity=".7"/>' +
+    '<rect x="256" y="88" width="38" height="54" rx="2" stroke-width="1.6" opacity=".68"/>' +
+    '<path d="M250 142 H300 M258 142 V154 M275 142 V154 M292 142 V154" stroke-width="1.3" opacity=".55"/>' +
+    '<rect x="366" y="106" width="32" height="44" rx="2" stroke-width="1.5" opacity=".62"/>' +
+    // Fachadas históricas derecha simétricas convergiendo hacia el centro (x=600)
+    '<path d="M990 14 L634 114 V200 L990 282 Z" fill="currentColor" fill-opacity=".04" stroke-width="2.2"/>' +
+    '<path d="M862 50 V252 M754 80 V228 M682 100 V211" stroke-width="1.5" opacity=".62"/>' +
+    '<path d="M898 260 V192 A26 26 0 0 1 950 192 V272" stroke-width="2" opacity=".86"/>' +
+    '<path d="M794 236 V188 A22 22 0 0 1 838 188 V246" stroke-width="1.8" opacity=".78"/>' +
+    '<path d="M706 216 V182 A16 16 0 0 1 738 182 V224" stroke-width="1.6" opacity=".7"/>' +
+    '<rect x="906" y="88" width="38" height="54" rx="2" stroke-width="1.6" opacity=".68"/>' +
+    '<path d="M900 142 H950 M908 142 V154 M925 142 V154 M942 142 V154" stroke-width="1.3" opacity=".55"/>' +
+    '<rect x="802" y="106" width="32" height="44" rx="2" stroke-width="1.5" opacity=".62"/>' +
     // Faroles vintage colgando hacia el callejón con halo neón sutil
     '<g class="bn-pulso">' +
-      '<path d="M718 118 Q744 114 750 128" stroke-width="1.8"/>' +
-      '<path d="M744 128 H756 L753 144 H747 Z" fill="currentColor" fill-opacity=".18" stroke-width="1.6"/>' +
-      '<circle cx="750" cy="136" r="14" stroke-width="1" opacity=".32"/>' +
-      '<path d="M992 118 Q966 114 960 128" stroke-width="1.8"/>' +
-      '<path d="M954 128 H966 L963 144 H957 Z" fill="currentColor" fill-opacity=".18" stroke-width="1.6"/>' +
-      '<circle cx="960" cy="136" r="14" stroke-width="1" opacity=".32"/>' +
+      '<path d="M446 118 Q472 114 478 128" stroke-width="1.8"/>' +
+      '<path d="M472 128 H484 L481 144 H475 Z" fill="currentColor" fill-opacity=".18" stroke-width="1.6"/>' +
+      '<circle cx="478" cy="136" r="14" stroke-width="1" opacity=".32"/>' +
+      '<path d="M754 118 Q728 114 722 128" stroke-width="1.8"/>' +
+      '<path d="M716 128 H728 L725 144 H719 Z" fill="currentColor" fill-opacity=".18" stroke-width="1.6"/>' +
+      '<circle cx="722" cy="136" r="14" stroke-width="1" opacity=".32"/>' +
     '</g>' +
-    // Calzada adoquinada en perspectiva + reflejos de luz suaves
-    '<path d="M826 198 L612 300 M894 198 L1108 300 M860 198 V300" stroke-width="1.6" opacity=".48"/>' +
-    '<path d="M768 236 H952 M720 260 H1000 M668 286 H1052" stroke-width="1.3" stroke-dasharray="14 10" opacity=".42"/>' +
-    // Extensión minimalista a la izquierda para armonizar en escritorio
-    '<path d="M60 220 Q240 206 480 236" stroke-width="1.2" opacity=".24"/>'
+    // Calzada adoquinada en perspectiva centrada
+    '<path d="M566 200 L352 300 M634 200 L848 300 M600 200 V300" stroke-width="1.6" opacity=".48"/>' +
+    '<path d="M508 238 H692 M460 262 H740 M408 288 H792" stroke-width="1.3" stroke-dasharray="14 10" opacity=".42"/>' +
+    // Extensión arquitectónica suave hacia ambos extremos en escritorio
+    '<path d="M0 240 L210 282 M1200 240 L990 282" stroke-width="1.3" opacity=".26"/>'
   );
 }
 
 // =========================================================================
-// POOR 4. ATARDECER — Horizonte marino, olas fluidas y sol poniéndose en trazo limpio
+// POOR 4. ATARDECER — Horizonte marino, olas fluidas y sol poniéndose centrado
 // =========================================================================
 function svgPoorAtardecer() {
   return envolverPoor(
     // Cielo con bandas de nubes tenues al atardecer
-    '<path d="M460 72 Q540 58 630 68 Q690 74 745 64" stroke-width="1.4" opacity=".38"/>' +
-    '<path d="M955 62 Q1030 50 1120 62" stroke-width="1.4" opacity=".42"/>' +
-    '<path d="M560 108 Q645 98 730 106" stroke-width="1.3" opacity=".32"/>' +
-    // Sol poniéndose justo sobre el horizonte marino (x=870, y=166)
+    '<path d="M240 72 Q325 58 415 68 Q470 74 525 64" stroke-width="1.4" opacity=".38"/>' +
+    '<path d="M695 62 Q780 50 875 62 Q930 68 990 58" stroke-width="1.4" opacity=".42"/>' +
+    '<path d="M350 108 Q435 98 510 106" stroke-width="1.3" opacity=".32"/>' +
+    // Sol poniéndose justo sobre el horizonte marino en el centro (x=600, y=166)
     '<g class="bn-pulso">' +
-      '<path d="M806 166 A64 64 0 0 1 934 166" fill="currentColor" fill-opacity=".09" stroke-width="2.6"/>' +
-      '<path d="M782 166 A88 88 0 0 1 958 166" stroke-width="1.3" stroke-dasharray="10 10" opacity=".45"/>' +
-      '<path d="M756 166 A114 114 0 0 1 984 166" stroke-width="1.1" opacity=".24"/>' +
+      '<path d="M536 166 A64 64 0 0 1 664 166" fill="currentColor" fill-opacity=".09" stroke-width="2.6"/>' +
+      '<path d="M512 166 A88 88 0 0 1 688 166" stroke-width="1.3" stroke-dasharray="10 10" opacity=".45"/>' +
+      '<path d="M486 166 A114 114 0 0 1 714 166" stroke-width="1.1" opacity=".24"/>' +
     '</g>' +
     // Gaviotas minimalistas cerca del sol
-    '<path d="M736 86 Q744 78 752 86 Q760 78 768 86" stroke-width="1.8" opacity=".78"/>' +
-    '<path d="M982 96 Q988 90 994 96 Q1000 90 1006 96" stroke-width="1.6" opacity=".68"/>' +
-    // Acantilado / cabo suave a la derecha
-    '<path d="M1018 166 Q1068 124 1128 118 Q1168 114 1200 124" stroke-width="2" opacity=".7"/>' +
+    '<path d="M466 86 Q474 78 482 86 Q490 78 498 86" stroke-width="1.8" opacity=".78"/>' +
+    '<path d="M712 96 Q718 90 724 96 Q730 90 736 96" stroke-width="1.6" opacity=".68"/>' +
+    // Cabos suaves en ambos extremos del horizonte
+    '<path d="M0 132 Q65 120 132 134 Q182 146 226 166" stroke-width="1.8" opacity=".62"/>' +
+    '<path d="M974 166 Q1024 128 1086 120 Q1145 114 1200 128" stroke-width="1.8" opacity=".62"/>' +
     // Línea nítida del horizonte marino
     '<line x1="0" y1="166" x2="1200" y2="166" stroke-width="2" opacity=".82"/>' +
-    // Reflejo luminoso del sol descendiendo sobre el mar
-    '<path d="M824 180 H916 M834 194 H906 M820 210 H920 M842 226 H898 M828 244 H912 M848 262 H892 M858 280 H882" stroke-width="2.1" opacity=".82"/>' +
-    // Olas fluidas y orilla curvada
+    // Reflejo luminoso del sol descendiendo sobre el mar (centrado en x=600)
+    '<path d="M554 180 H646 M564 194 H636 M550 210 H650 M572 226 H628 M558 244 H642 M578 262 H622 M588 280 H612" stroke-width="2.1" opacity=".82"/>' +
+    // Olas fluidas de extremo a extremo
     '<path d="M0 198 Q180 184 360 198 T720 198 T1080 198 T1200 196" stroke-width="1.6" opacity=".48"/>' +
-    '<path d="M40 228 Q210 212 390 228 T760 228 T1140 228" stroke-width="1.8" opacity=".62"/>' +
+    '<path d="M0 228 Q210 212 390 228 T780 228 T1200 226" stroke-width="1.8" opacity=".62"/>' +
     '<path d="M0 262 Q190 246 390 262 T820 264 T1200 258" stroke-width="2" opacity=".74"/>' +
-    '<path d="M510 288 Q690 272 880 286 T1195 282" stroke-width="1.6" opacity=".52"/>'
+    '<path d="M220 288 Q420 272 600 286 T980 284" stroke-width="1.6" opacity=".52"/>'
   );
 }
 
 // =========================================================================
-// POOR 5. BIBLIOTECA — Estanterías arqueadas, escalera y lámpara cálida de escritorio
+// POOR 5. BIBLIOTECA — Estanterías arqueadas, escalera y lámpara centradas
 // =========================================================================
 function svgPoorBiblioteca() {
   function estante(x0, y0, w, filas) {
@@ -241,41 +242,43 @@ function svgPoorBiblioteca() {
     return out;
   }
   return envolverPoor(
-    // Moldura superior y arcos arquitectónicos clásicos
-    '<path d="M460 26 H1185 M460 36 H1185" stroke-width="1.5" opacity=".42"/>' +
-    // Estanterías izquierda y derecha
-    estante(516, 48, 168, 6) +
-    estante(1002, 48, 168, 6) +
+    // Moldura superior de extremo a extremo
+    '<path d="M40 26 H1160 M40 36 H1160" stroke-width="1.5" opacity=".4"/>' +
+    // Estanterías izquierda y derecha simétricas flanqueando el arco central (x=600)
+    estante(274, 48, 168, 6) +
+    estante(758, 48, 168, 6) +
+    // Estanterías exteriores sutiles para escritorio panorámico
+    '<g opacity=".45">' + estante(74, 48, 168, 6) + estante(958, 48, 168, 6) + '</g>' +
     // Escalera inclinada apoyada en la estantería izquierda
-    '<path d="M652 54 L616 254 M682 54 L646 254" stroke-width="2" opacity=".82"/>' +
-    '<path d="M647 86 H676 M641 118 H670 M635 150 H664 M629 182 H658 M623 214 H652" stroke-width="1.5" opacity=".68"/>' +
-    // Gran arco central con ventanal alto
-    '<path d="M724 230 V120 A118 118 0 0 1 960 120 V230" fill="currentColor" fill-opacity=".04" stroke-width="2.3" opacity=".88"/>' +
-    '<path d="M744 230 V122 A98 98 0 0 1 940 122 V230" stroke-width="1.4" opacity=".48"/>' +
-    '<path d="M842 24 V224 M744 128 H940 M744 176 H940" stroke-width="1.2" opacity=".32"/>' +
+    '<path d="M410 54 L374 254 M440 54 L404 254" stroke-width="2" opacity=".82"/>' +
+    '<path d="M405 86 H434 M399 118 H428 M393 150 H422 M387 182 H416 M381 214 H410" stroke-width="1.5" opacity=".68"/>' +
+    // Gran arco central con ventanal alto (centrado en x=600)
+    '<path d="M482 230 V120 A118 118 0 0 1 718 120 V230" fill="currentColor" fill-opacity=".04" stroke-width="2.3" opacity=".88"/>' +
+    '<path d="M502 230 V122 A98 98 0 0 1 698 122 V230" stroke-width="1.4" opacity=".48"/>' +
+    '<path d="M600 24 V224 M502 128 H698 M502 176 H698" stroke-width="1.2" opacity=".32"/>' +
     // Escritorio clásico frente al arco
-    '<path d="M708 230 H976 V244 H708 Z M730 244 V294 M954 244 V294 M730 264 H954" stroke-width="2.1" opacity=".88"/>' +
+    '<path d="M466 230 H734 V244 H466 Z M488 244 V294 M712 244 V294 M488 264 H712" stroke-width="2.1" opacity=".88"/>' +
     // Pila de libros sobre el escritorio
-    '<rect x="748" y="216" width="44" height="14" rx="2" stroke-width="1.7" opacity=".82"/>' +
-    '<rect x="754" y="204" width="36" height="12" rx="2" stroke-width="1.6" opacity=".76"/>' +
+    '<rect x="506" y="216" width="44" height="14" rx="2" stroke-width="1.7" opacity=".82"/>' +
+    '<rect x="512" y="204" width="36" height="12" rx="2" stroke-width="1.6" opacity=".76"/>' +
     // Lámpara de escritorio clásica con cono de luz sutil
-    '<g transform="translate(888,230)" class="bn-pulso">' +
+    '<g transform="translate(646,230)" class="bn-pulso">' +
       '<path d="M-14 0 H14 M0 0 V-42 Q0 -54 -14 -54" stroke-width="2.2"/>' +
       '<path d="M-32 -42 L-22 -58 H-4 L4 -42 Z" fill="currentColor" fill-opacity=".16" stroke-width="2.1"/>' +
       '<path d="M-28 -42 L-48 0 M0 -42 L20 0" stroke-width="1.2" stroke-dasharray="5 6" opacity=".45"/>' +
       '<circle cx="-14" cy="-42" r="22" stroke-width="1" opacity=".28"/>' +
     '</g>' +
-    // Piso y detalle arquitectónico hacia la izquierda
-    '<line x1="60" y1="292" x2="1190" y2="292" stroke-width="1.4" opacity=".3"/>'
+    // Piso arquitectónico completo
+    '<line x1="20" y1="292" x2="1180" y2="292" stroke-width="1.4" opacity=".3"/>'
   );
 }
 
 // =========================================================================
-// POOR 6. LAGO ALPINO — Picos montañosos, pinos y reflejo tenue en el agua
+// POOR 6. LAGO ALPINO — Picos montañosos, pinos y reflejo centrados en x=600
 // =========================================================================
 function svgPoorLagoAlpino() {
-  // Pinos minimalistas a lo largo de la orilla
-  const pinosX = [530, 554, 574, 602, 622, 648, 672, 996, 1020, 1044, 1068, 1094, 1118, 1146, 1172];
+  // Pinos minimalistas a lo largo de ambas orillas
+  const pinosX = [250, 274, 298, 324, 348, 376, 404, 796, 822, 848, 874, 900, 926, 954, 980];
   let pinos = "", pinosRef = "";
   pinosX.forEach(function (x, i) {
     const h = 24 + (i % 3) * 10;
@@ -284,28 +287,28 @@ function svgPoorLagoAlpino() {
   });
   return envolverPoor(
     // Luna creciente minimalista y estrellitas tenues
-    '<path d="M622 52 A14 14 0 1 0 638 68 A11 11 0 1 1 622 52 Z" stroke-width="1.7" opacity=".75"/>' +
-    '<circle cx="718" cy="44" r="1.6" fill="currentColor" stroke="none" opacity=".55"/>' +
-    '<circle cx="1062" cy="48" r="1.8" fill="currentColor" stroke="none" opacity=".55"/>' +
-    // Picos montañosos alpinos con aristas de nieve geométricas
-    '<path d="M220 176 L355 112 L470 176" stroke-width="1.5" opacity=".36"/>' +
-    '<path d="M490 176 L645 78 L770 176" stroke-width="2" opacity=".72"/>' +
-    '<path d="M645 78 L664 128 L698 148 M645 78 L612 118" stroke-width="1.3" opacity=".42"/>' +
-    '<path d="M688 176 L862 48 L1038 176" fill="currentColor" fill-opacity=".05" stroke-width="2.4" opacity=".92"/>' +
-    '<path d="M862 48 L882 114 L924 144 M862 48 L828 102 L796 120" stroke-width="1.4" opacity=".5"/>' +
-    '<path d="M936 176 L1068 84 L1200 176" stroke-width="2" opacity=".76"/>' +
-    '<path d="M1068 84 L1086 128" stroke-width="1.3" opacity=".42"/>' +
+    '<path d="M392 52 A14 14 0 1 0 408 68 A11 11 0 1 1 392 52 Z" stroke-width="1.7" opacity=".75"/>' +
+    '<circle cx="488" cy="44" r="1.6" fill="currentColor" stroke="none" opacity=".55"/>' +
+    '<circle cx="792" cy="48" r="1.8" fill="currentColor" stroke="none" opacity=".55"/>' +
+    // Picos montañosos alpinos equilibrados alrededor de x=600
+    '<path d="M40 176 L175 112 L290 176 M910 176 L1035 114 L1170 176" stroke-width="1.5" opacity=".36"/>' +
+    '<path d="M230 176 L385 78 L510 176" stroke-width="2" opacity=".72"/>' +
+    '<path d="M385 78 L404 128 L438 148 M385 78 L352 118" stroke-width="1.3" opacity=".42"/>' +
+    '<path d="M426 176 L600 48 L774 176" fill="currentColor" fill-opacity=".05" stroke-width="2.4" opacity=".92"/>' +
+    '<path d="M600 48 L620 114 L662 144 M600 48 L566 102 L534 120" stroke-width="1.4" opacity=".5"/>' +
+    '<path d="M674 176 L806 84 L946 176" stroke-width="2" opacity=".76"/>' +
+    '<path d="M806 84 L824 128" stroke-width="1.3" opacity=".42"/>' +
     // Bosque de pinos en la orilla
     '<path d="' + pinos + '" fill="currentColor" fill-opacity=".12" stroke-width="1.5" opacity=".82"/>' +
     // Línea nítida de la superficie del lago
     '<line x1="0" y1="176" x2="1200" y2="176" stroke-width="2" opacity=".85"/>' +
     // Reflejo invertido y tenue de montañas y pinos sobre el agua
     '<g opacity=".34">' +
-      '<path d="M490 176 L645 252 L770 176 M688 176 L862 276 L1038 176 M936 176 L1068 248 L1200 176" stroke-width="1.6"/>' +
+      '<path d="M230 176 L385 252 L510 176 M426 176 L600 276 L774 176 M674 176 L806 248 L946 176" stroke-width="1.6"/>' +
       '<path d="' + pinosRef + '" stroke-width="1.2"/>' +
     '</g>' +
-    // Ondas sutiles y neblina horizontal rompiendo el reflejo
-    '<path d="M610 198 H945 M540 218 H1080 M660 240 H1020 M730 262 H960 M790 282 H915" stroke-width="1.4" stroke-dasharray="28 14" opacity=".52"/>'
+    // Ondas sutiles rompiendo el reflejo
+    '<path d="M350 198 H850 M260 218 H940 M400 240 H800 M470 262 H730 M530 282 H670" stroke-width="1.4" stroke-dasharray="28 14" opacity=".52"/>'
   );
 }
 
@@ -1269,12 +1272,12 @@ function svgRuinasVerdes() {
 // =========================================================================
 export const BANNERS = [
   // ----- POOR (gris · gratis / por defecto — contorno transparente adaptable al tema activo) -----
-  { id: "telarana",        nombre: "Telaraña",        rareza: "poor",       precio: 0,   foco: "Max", svg: svgPoorTelarana() },
-  { id: "campo-japones",   nombre: "Campo Japonés",   rareza: "poor",       precio: 0,   foco: "Max", svg: svgPoorCampoJapones() },
-  { id: "calles-europeas", nombre: "Calles Europeas", rareza: "poor",       precio: 0,   foco: "Max", svg: svgPoorCallesEuropeas() },
-  { id: "atardecer",       nombre: "Atardecer",       rareza: "poor",       precio: 0,   foco: "Max", svg: svgPoorAtardecer() },
-  { id: "biblioteca",      nombre: "Biblioteca",      rareza: "poor",       precio: 0,   foco: "Max", svg: svgPoorBiblioteca() },
-  { id: "lago-alpino",     nombre: "Lago Alpino",     rareza: "poor",       precio: 0,   foco: "Max", svg: svgPoorLagoAlpino() },
+  { id: "telarana",        nombre: "Telaraña",        rareza: "poor",       precio: 0,   foco: "Mid", svg: svgPoorTelarana() },
+  { id: "campo-japones",   nombre: "Campo Japonés",   rareza: "poor",       precio: 0,   foco: "Mid", svg: svgPoorCampoJapones() },
+  { id: "calles-europeas", nombre: "Calles Europeas", rareza: "poor",       precio: 0,   foco: "Mid", svg: svgPoorCallesEuropeas() },
+  { id: "atardecer",       nombre: "Atardecer",       rareza: "poor",       precio: 0,   foco: "Mid", svg: svgPoorAtardecer() },
+  { id: "biblioteca",      nombre: "Biblioteca",      rareza: "poor",       precio: 0,   foco: "Mid", svg: svgPoorBiblioteca() },
+  { id: "lago-alpino",     nombre: "Lago Alpino",     rareza: "poor",       precio: 0,   foco: "Mid", svg: svgPoorLagoAlpino() },
 
   // ----- RARE (verde) -----
   { id: "dark-fantasy",   nombre: "Dark Fantasy",   rareza: "rare",       precio: 120, foco: "Max", svg: svgDarkFantasy() },

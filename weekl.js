@@ -14,7 +14,7 @@ import {
   collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta } from "./fechas.js";
-import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
+import { darXP, XP, leerPerfil, pintarBarraXP } from "./perfil.js"; // NUEVO: experiencia, monedas y barra en vivo
 import { marcarBorrar } from "./ui.js";
 
 // ===== AJUSTES DEL JUEGO (cámbialos a tu gusto) =====
@@ -29,12 +29,13 @@ const MSJ_MEDIO = ["Ahí la llevas, a apretar un poquito 💪", "A medias: ni ta
 const GUSTITOS = ["un helado 🍦", "un capítulo sin culpa 📺", "una siesta 😴", "tu snack favorito 🍫", "una partida sin culpa 🎮"];
 
 // ===== DATOS =====
-let habitos = [];      // { id, nombre, tipo, conteo, esperado, ultimoDia }
+let habitos = [];      // { id, nombre, tipo, conteo, esperado, ultimoDia, hoyConteo, maxHoy }
 let semana = null;     // semana abierta { id, inicio, cierre }
 let historial = [];    // semanas cerradas, la más reciente primero
 let reporteVisible = false;
 
 // ===== ELEMENTOS =====
+const barraXP = document.getElementById("barra-xp");
 const infoSemana = document.getElementById("info-semana");
 const cuadroReporte = document.getElementById("reporte");
 const botonReporte = document.getElementById("boton-reporte");
@@ -47,6 +48,15 @@ const listaHistorial = document.getElementById("historial");
 
 function elegir(lista) {
   return lista[Math.floor(Math.random() * lista.length)];
+}
+
+async function refrescarBarraXP() {
+  if (!barraXP || !auth.currentUser) { return; }
+  try {
+    const perfil = await leerPerfil();
+    pintarBarraXP(barraXP, perfil);
+    try { localStorage.setItem("lecono-perfil-ui", JSON.stringify({ xp: perfil.xp, monedas: perfil.monedas, banner: perfil.banner })); } catch (e) { /* nada */ }
+  } catch (e) { /* sin internet: queda la copia local */ }
 }
 
 // ===== META OCULTA =====
@@ -62,7 +72,7 @@ onAuthStateChanged(auth, async function (usuario) {
     window.location.href = "index.html";
     return;
   }
-  await actualizar();
+  await Promise.all([actualizar(), refrescarBarraXP()]);
 });
 
 // ===== CARGAR =====
@@ -71,13 +81,15 @@ async function cargar() {
     const resH = await getDocs(collection(db, "habitos"));
     habitos = resH.docs.map(function (d) {
       const x = d.data();
+      const hoyConteo = Number(x.hoyConteo) || (x.tipo !== "multiple" && x.ultimoDia ? 1 : 0);
       return {
         id: d.id, nombre: x.nombre || "",
         // metaDia = veces que quieres hacerlo por día. Hábitos viejos: "diario" = 1, "multiple" = 3
         metaDia: Number(x.metaDia) || (x.tipo === "multiple" ? 3 : 1),
         conteo: Number(x.conteo) || 0, esperado: Number(x.esperado) || 1,
         ultimoDia: x.ultimoDia || "",                    // último día en que lo marcaste
-        hoyConteo: Number(x.hoyConteo) || (x.tipo !== "multiple" && x.ultimoDia ? 1 : 0), // veces que lo hiciste ese día
+        hoyConteo: hoyConteo,                            // veces que lo hiciste ese día
+        maxHoy: Math.max(hoyConteo, Number(x.maxHoy) || 0), // máximo ya premiado hoy (anti-farmeo con +1/-1)
         creada: x.creada && x.creada.toMillis ? x.creada.toMillis() : 0
       };
     });
@@ -145,6 +157,7 @@ function dibujar() {
 
     // Veces de HOY (si el último día que lo hiciste no fue hoy, hoy lleva 0)
     const deHoy = function () { return h.ultimoDia === hoy ? h.hoyConteo : 0; };
+    const maxHoy = function () { return h.ultimoDia === hoy ? (Number(h.maxHoy) || 0) : 0; };
 
     const cuenta = document.createElement("div");
     cuenta.classList.add("resumen-grande");
@@ -163,22 +176,51 @@ function dibujar() {
     const acciones = document.createElement("div");
     acciones.classList.add("acciones");
 
-    // +1: suma a hoy y a la semana. Se ve al instante y se guarda en la nube por detrás.
+    // +1: suma a hoy y a la semana. Solo da XP si supera maxHoy (evita farmear con +1 / -1).
     acciones.appendChild(boton("+1", async function () {
       const antes = deHoy();
-      h.hoyConteo = antes + 1; h.ultimoDia = hoy; h.conteo += 1;
+      const maxAntes = maxHoy();
+      const nuevoHoy = antes + 1;
+      const nuevoMax = Math.max(maxAntes, nuevoHoy);
+      const nuevoConteo = h.conteo + 1;
+      const previo = { hoyConteo: h.hoyConteo, maxHoy: h.maxHoy, ultimoDia: h.ultimoDia, conteo: h.conteo };
+      h.hoyConteo = nuevoHoy; h.maxHoy = nuevoMax; h.ultimoDia = hoy; h.conteo = nuevoConteo;
       pintarCuenta(); guardarCacheWeekl();
-      await updateDoc(doc(db, "habitos", h.id), { conteo: h.conteo, hoyConteo: h.hoyConteo, ultimoDia: hoy });
-      darXP("weeklMultiple"); // XP chiquito por cada +1 (máx. 10 al día)
-      // Al llegar justo a tu meta del día: premio mayor (una vez al día por hábito)
-      if (antes + 1 === h.metaDia) { darXP("weeklDiario", 1, { claveCap: "diario" + h.id, limite: 1 }); }
+      try {
+        await updateDoc(doc(db, "habitos", h.id), {
+          conteo: h.conteo, hoyConteo: h.hoyConteo, maxHoy: h.maxHoy, ultimoDia: hoy
+        });
+      } catch (err) {
+        Object.assign(h, previo);
+        pintarCuenta(); guardarCacheWeekl();
+        throw err;
+      }
+      if (nuevoHoy > maxAntes) {
+        if (nuevoHoy === h.metaDia) {
+          // Al completar la meta diaria: premio diario (+8 XP, 1 vez al día por hábito)
+          await darXP("weeklDiario", 1, { claveCap: "diario" + h.id, limite: 1 });
+        } else {
+          // Progreso intermedio o extra (+3 XP, tope diario en perfil.js)
+          await darXP("weeklMultiple");
+        }
+      }
     }));
     acciones.appendChild(boton("−1", async function () {
       if (deHoy() === 0 || h.conteo === 0) { return; }
+      const previo = { hoyConteo: h.hoyConteo, conteo: h.conteo };
       h.hoyConteo = deHoy() - 1; h.conteo -= 1;
       pintarCuenta(); guardarCacheWeekl();
-      await updateDoc(doc(db, "habitos", h.id), { conteo: h.conteo, hoyConteo: h.hoyConteo, ultimoDia: hoy });
+      try {
+        await updateDoc(doc(db, "habitos", h.id), {
+          conteo: h.conteo, hoyConteo: h.hoyConteo, maxHoy: maxHoy(), ultimoDia: hoy
+        });
+      } catch (err) {
+        Object.assign(h, previo);
+        pintarCuenta(); guardarCacheWeekl();
+        throw err;
+      }
     }));
+    // Borrar hábito: NUNCA otorga XP
     acciones.appendChild(marcarBorrar(boton("Borrar", async function () {
       if (!confirm("¿Borrar el hábito «" + h.nombre + "»?")) { return; }
       await deleteDoc(doc(db, "habitos", h.id));
@@ -223,7 +265,10 @@ function boton(texto, accion) {
   b.type = "button";
   b.textContent = texto;
   b.addEventListener("click", async function () {
+    if (b.disabled) { return; }
+    b.disabled = true;
     try { await accion(); } catch (error) { alert("No se pudo: " + (error.code || error.message)); }
+    finally { b.disabled = false; }
   });
   return b;
 }
@@ -281,7 +326,7 @@ botonNueva.addEventListener("click", async function () {
     for (let i = 0; i < habitos.length; i++) {
       const h = habitos[i];
       await updateDoc(doc(db, "habitos", h.id), {
-        conteo: 0, hoyConteo: 0, ultimoDia: "", esperado: calcularEsperado(h.metaDia)
+        conteo: 0, hoyConteo: 0, maxHoy: 0, ultimoDia: "", esperado: calcularEsperado(h.metaDia)
       });
     }
     // 4) Abre la semana nueva
@@ -289,12 +334,12 @@ botonNueva.addEventListener("click", async function () {
       inicio: fechaDeHoy(), cierre: fechaEnDias(DIAS_SEMANA), abierta: true, creada: serverTimestamp()
     });
     reporteVisible = false;
-    // NUEVO: premio por cerrar la semana. Ganada = al menos la mitad de los hábitos cumplidos
+    // Premio por cerrar la semana (esperamos a que persista antes de recargar)
     if (resultados.length > 0 && ganadas * 2 >= resultados.length) {
-      darXP("weeklSemanaGanada");
-      if (ganadas > 0) { setTimeout(function () { darXP("weeklPorHabito", ganadas, { limite: 99 }); }, 1500); }
+      await darXP("weeklSemanaGanada");
+      if (ganadas > 0) { await darXP("weeklPorHabito", ganadas, { limite: 99 }); }
     } else {
-      darXP("weeklSemanaPerdida");
+      await darXP("weeklSemanaPerdida");
     }
     await actualizar();
   } catch (error) {
@@ -310,7 +355,7 @@ formulario.addEventListener("submit", async function (evento) {
   const metaDia = Math.max(1, Math.min(99, Math.round(Number(campoMeta.value) || 1))); // veces al día (1 a 99)
   try {
     await addDoc(collection(db, "habitos"), {
-      nombre: nombre, metaDia: metaDia, conteo: 0, hoyConteo: 0, ultimoDia: "",
+      nombre: nombre, metaDia: metaDia, conteo: 0, hoyConteo: 0, maxHoy: 0, ultimoDia: "",
       esperado: calcularEsperado(metaDia), // meta oculta de la semana desde el primer día
       creada: serverTimestamp()
     });
@@ -323,7 +368,7 @@ formulario.addEventListener("submit", async function (evento) {
 });
 
 document.addEventListener("visibilitychange", function () {
-  if (document.visibilityState === "visible" && auth.currentUser) { actualizar(); }
+  if (document.visibilityState === "visible" && auth.currentUser) { actualizar(); refrescarBarraXP(); }
 });
 // Guarda en el teléfono la última copia para pintar al instante la próxima vez
 function guardarCacheWeekl() {
@@ -332,6 +377,10 @@ function guardarCacheWeekl() {
 
 // ===== DIBUJO INMEDIATO CON LA COPIA GUARDADA (sin esperar a Firebase) =====
 (function pintarDeCache() {
+  try {
+    const p = JSON.parse(localStorage.getItem("lecono-perfil-ui"));
+    if (barraXP && p && typeof p.xp === "number") { pintarBarraXP(barraXP, p); }
+  } catch (e) { /* nada */ }
   try {
     const c = JSON.parse(localStorage.getItem("lecono-weekl"));
     if (c && c.semana && Array.isArray(c.habitos)) {

@@ -51,12 +51,17 @@ const campoFecha = document.getElementById("fecha-pendiente");
 const selectorDif = document.getElementById("selector-dificultad");
 const infoDif = document.getElementById("info-dificultad");
 const selectCategoria = document.getElementById("categoria");
-const campoCategoriaNueva = document.getElementById("categoria-nueva");
 const botonGuardar = document.getElementById("boton-guardar");
 const botonCancelar = document.getElementById("boton-cancelar");
 const barraFiltros = document.getElementById("barra-filtros");
 const checkOcultar = document.getElementById("ocultar-hechos");
 const lista = document.getElementById("lista-pendientes");
+const dialogoCat = document.getElementById("pend-dialogo-cat");
+const campoCatNombre = document.getElementById("pend-cat-nombre");
+const botonCatCrear = document.getElementById("pend-cat-crear");
+const avisoCat = document.getElementById("pend-cat-aviso");
+const listaCats = document.getElementById("pend-cat-lista");
+const botonCatCerrar = document.getElementById("pend-cat-cerrar");
 
 // ===== SESIÓN =====
 onAuthStateChanged(auth, async function (usuario) {
@@ -119,7 +124,9 @@ async function actualizar() {
   if (!cargaOk) {
     return;
   }
-  await limpiarCategoriasVacias();
+  if (filtroActivo !== "" && !buscarCategoria(filtroActivo)) {
+    filtroActivo = "";
+  }
   llenarSelect();
   dibujarFiltros();
   dibujarLista();
@@ -156,28 +163,8 @@ async function asegurarCategoria(nombre) {
     nombre: nombreLimpio, color: color, creada: serverTimestamp()
   });
   categorias.push({ id: ref.id, nombre: nombreLimpio, color: color });
+  try { localStorage.setItem("lecono-pendientes", JSON.stringify({ pendientes: pendientes, categorias: categorias })); } catch (e) { /* nada */ }
   return nombreLimpio;
-}
-
-// Borra los filtros que ya no usa ningún pendiente (hechos o no)
-async function limpiarCategoriasVacias() {
-  if (!cargaOk) {
-    return; // si la carga falló, NO borramos nada
-  }
-  const sobrantes = categorias.filter(function (c) {
-    return !pendientes.some(function (p) { return p.categoria.toLowerCase() === c.nombre.toLowerCase(); });
-  });
-  for (let i = 0; i < sobrantes.length; i++) {
-    try {
-      await deleteDoc(doc(db, "categorias", sobrantes[i].id));
-    } catch (error) {
-      console.log("No se pudo borrar el filtro:", error.code);
-    }
-  }
-  categorias = categorias.filter(function (c) { return sobrantes.indexOf(c) === -1; });
-  if (filtroActivo !== "" && !buscarCategoria(filtroActivo)) {
-    filtroActivo = ""; // el filtro seleccionado desapareció: volvemos a "Todos"
-  }
 }
 
 function colorDe(nombre) {
@@ -199,24 +186,115 @@ function llenarSelect() {
   opcion("", "Sin filtro");
   categorias.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre); })
     .forEach(function (c) { opcion(c.nombre, c.nombre); });
-  opcion(NUEVO, "➕ Añadir filtro nuevo...");
+  opcion(NUEVO, "➕ Nuevo filtro...");
 
   selectCategoria.value = anterior;
-  if (selectCategoria.value !== anterior) {
+  if (selectCategoria.value !== anterior || selectCategoria.value === NUEVO) {
     selectCategoria.value = ""; // lo que estaba elegido ya no existe
   }
-  campoCategoriaNueva.hidden = selectCategoria.value !== NUEVO;
 }
 
-// Muestra u oculta la cajita del nombre del filtro nuevo
+// Ventana unificada de filtros (exactamente la misma estructura, estilos y comportamiento que en Rank)
+function dibujarCatsDialogo() {
+  listaCats.innerHTML = "";
+  if (categorias.length === 0) {
+    const v = document.createElement("li");
+    v.classList.add("rank-cat-vacia");
+    v.textContent = "Aún no tienes filtros creados.";
+    listaCats.appendChild(v);
+    return;
+  }
+  categorias.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre); }).forEach(function (c) {
+    const li = document.createElement("li");
+    li.classList.add("rank-cat-item");
+    const nombre = document.createElement("span");
+    nombre.classList.add("pend-cat-etiqueta");
+    const punto = document.createElement("span");
+    punto.classList.add("punto");
+    punto.style.background = c.color;
+    nombre.appendChild(punto);
+    const cuantos = pendientes.filter(function (p) { return p.categoria.toLowerCase() === c.nombre.toLowerCase(); }).length;
+    nombre.appendChild(document.createTextNode(c.nombre + " (" + cuantos + ")"));
+    li.appendChild(nombre);
+    const borrar = document.createElement("button");
+    borrar.type = "button";
+    marcarBorrar(borrar, "Borrar filtro " + c.nombre);
+    borrar.addEventListener("click", function () { borrarFiltro(c); });
+    li.appendChild(borrar);
+    listaCats.appendChild(li);
+  });
+}
+
+async function crearFiltroDesdeModal() {
+  const nombre = campoCatNombre.value.trim().replace(/\s+/g, " ").slice(0, 30);
+  avisoCat.textContent = "";
+  if (nombre === "") { avisoCat.textContent = "Escribe un nombre."; campoCatNombre.focus(); return; }
+  if (buscarCategoria(nombre)) { avisoCat.textContent = "«" + nombre + "» ya existe."; return; }
+  botonCatCrear.disabled = true;
+  try {
+    const creado = await asegurarCategoria(nombre);
+    campoCatNombre.value = "";
+    avisoCat.textContent = "Listo: «" + creado + "» creado.";
+    llenarSelect();
+    selectCategoria.value = creado;
+    dibujarFiltros();
+    dibujarCatsDialogo();
+  } catch (error) {
+    avisoCat.textContent = "No se pudo guardar: " + (error.code || error.message);
+  } finally {
+    botonCatCrear.disabled = false;
+  }
+}
+
+async function borrarFiltro(cat) {
+  const suyos = pendientes.filter(function (p) { return p.categoria.toLowerCase() === cat.nombre.toLowerCase(); });
+  const pregunta = suyos.length
+    ? "¿Borrar el filtro «" + cat.nombre + "»? Los " + suyos.length + (suyos.length === 1 ? " pendiente quedará" : " pendientes quedarán") + " sin filtro."
+    : "¿Borrar el filtro «" + cat.nombre + "»?";
+  if (!confirm(pregunta)) { return; }
+  try {
+    for (let i = 0; i < suyos.length; i++) {
+      await updateDoc(doc(db, "pendientes", suyos[i].id), { categoria: "" });
+      suyos[i].categoria = "";
+    }
+    await deleteDoc(doc(db, "categorias", cat.id));
+    categorias = categorias.filter(function (x) { return x.id !== cat.id; });
+    if (filtroActivo.toLowerCase() === cat.nombre.toLowerCase()) { filtroActivo = ""; }
+    try { localStorage.setItem("lecono-pendientes", JSON.stringify({ pendientes: pendientes, categorias: categorias })); } catch (e) { /* nada */ }
+    llenarSelect(); dibujarFiltros(); dibujarLista(); dibujarCatsDialogo();
+    avisoCat.textContent = "«" + cat.nombre + "» borrado.";
+  } catch (error) {
+    alert("No se pudo borrar el filtro: " + (error.code || error.message));
+    actualizar();
+  }
+}
+
+function abrirDialogoCat() {
+  avisoCat.textContent = "";
+  dibujarCatsDialogo();
+  if (typeof dialogoCat.showModal === "function") { dialogoCat.showModal(); } else { dialogoCat.setAttribute("open", ""); }
+  setTimeout(function () { campoCatNombre.focus(); }, 30);
+}
+function cerrarDialogoCat() {
+  if (typeof dialogoCat.close === "function") { dialogoCat.close(); } else { dialogoCat.removeAttribute("open"); }
+}
+
+botonCatCrear.addEventListener("click", crearFiltroDesdeModal);
+campoCatNombre.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); crearFiltroDesdeModal(); } });
+botonCatCerrar.addEventListener("click", cerrarDialogoCat);
+dialogoCat.addEventListener("click", function (e) { if (e.target === dialogoCat) { cerrarDialogoCat(); } });
+dialogoCat.addEventListener("close", function () {
+  if (selectCategoria.value === NUEVO) { selectCategoria.value = ""; }
+});
+
+// Al elegir "➕ Nuevo filtro..." en el select, abre la misma ventana modal
 selectCategoria.addEventListener("change", function () {
-  campoCategoriaNueva.hidden = selectCategoria.value !== NUEVO;
-  if (!campoCategoriaNueva.hidden) {
-    campoCategoriaNueva.focus();
+  if (selectCategoria.value === NUEVO) {
+    abrirDialogoCat();
   }
 });
 
-// Botoncitos "Todos" + uno por filtro (con su punto de color y cuántos pendientes tiene)
+// Botoncitos "Todos" + uno por filtro (con su punto de color y cuántos pendientes tiene) + botón "+" al final
 function dibujarFiltros() {
   barraFiltros.innerHTML = "";
 
@@ -250,6 +328,16 @@ function dibujarFiltros() {
       }).length;
       chip(c.nombre, c.nombre + " (" + cuantos + ")", c.color);
     });
+
+  // Botón + al final: abre exactamente la misma ventana de agregar/administrar filtros que Rank
+  const mas = document.createElement("button");
+  mas.type = "button";
+  mas.textContent = "+";
+  mas.classList.add("chip", "chip-mas");
+  mas.setAttribute("aria-label", "Nuevo filtro");
+  mas.title = "Nuevo filtro";
+  mas.addEventListener("click", abrirDialogoCat);
+  barraFiltros.appendChild(mas);
 }
 
 // ===== LISTA =====
@@ -425,7 +513,6 @@ function empezarEdicion(p) {
   dificultadForm = buscarDificultad(p.dificultad).id;
   dibujarSelectorDificultad();
   selectCategoria.value = p.categoria && buscarCategoria(p.categoria) ? buscarCategoria(p.categoria).nombre : "";
-  campoCategoriaNueva.hidden = true;
   botonGuardar.textContent = "Guardar cambios";
   botonCancelar.hidden = false;
   campoTexto.focus();
@@ -437,7 +524,6 @@ function terminarEdicion() {
   formulario.reset();
   dificultadForm = DIF_DEFAULT;
   dibujarSelectorDificultad();
-  campoCategoriaNueva.hidden = true;
   botonGuardar.textContent = "ADD";
   botonCancelar.hidden = true;
 }
@@ -453,11 +539,7 @@ formulario.addEventListener("submit", async function (evento) {
 
   try {
     // Qué filtro le toca
-    let categoria = selectCategoria.value;
-    if (categoria === NUEVO) {
-      const nombre = campoCategoriaNueva.value.trim();
-      categoria = nombre === "" ? "" : await asegurarCategoria(nombre);
-    }
+    const categoria = selectCategoria.value === NUEVO ? "" : selectCategoria.value;
 
     const datos = { texto: texto, fecha: campoFecha.value, categoria: categoria, dificultad: dificultadForm };
 

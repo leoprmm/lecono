@@ -62,6 +62,7 @@
             <input type="text" id="rank-creador" placeholder="Director (opcional)" maxlength="80">
             <div class="rank-form-mini">
               <input type="text" id="rank-anio" placeholder="Año" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" title="Año de 4 dígitos (opcional)">
+              <input type="date" id="rank-fecha" aria-label="Fecha">
               <button type="button" id="rank-quitar-portada" class="secundario" hidden>Quitar portada</button>
             </div>
           </div>
@@ -69,9 +70,6 @@
 
         <!-- Rangos: botones de colores. rank.js los dibuja y guarda cuál elegiste -->
         <div id="rank-tiers" class="rank-tiers" role="group" aria-label="Rango"></div>
-
-        <label for="rank-fecha">Fecha</label>
-        <input type="date" id="rank-fecha">
 
         <!-- Reseña opcional (se esconde si eliges "Por ver") -->
         <textarea id="rank-resena" placeholder="Reseña (opcional)"></textarea>
