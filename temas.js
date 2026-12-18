@@ -492,6 +492,155 @@ function previewTemaUI(o) {
   '</svg>';
 }
 
+// =========================================================================
+// MASCOTA EXCLUSIVA DE NAMEK: SHEN LONG (Dragón Sagrado estilo Akira Toriyama)
+// Dragón verde con escamas, cuernos marrones, melena verde, ojos rojos intensos,
+// vientre crema segmentado, garras, bigotes largos y Esferas del Dragón flotando.
+// =========================================================================
+const SL_TINTA = "#0c0f10";
+const SL_S = 'stroke="' + SL_TINTA + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const SL_SF = 'stroke="' + SL_TINTA + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+
+function esferaDragon(cx, cy, r, estrellas) {
+  let pts = "";
+  const off = estrellas === 1
+    ? [[0, 0]]
+    : (estrellas === 2
+      ? [[-r * 0.34, -r * 0.16], [r * 0.34, r * 0.18]]
+      : (estrellas === 3
+        ? [[0, -r * 0.36], [-r * 0.34, r * 0.24], [r * 0.34, r * 0.24]]
+        : [[-r * 0.32, -r * 0.3], [r * 0.32, -r * 0.3], [-r * 0.32, r * 0.3], [r * 0.32, r * 0.3]]));
+  for (let i = 0; i < off.length; i++) {
+    const sx = (cx + off[i][0]).toFixed(1);
+    const sy = (cy + off[i][1]).toFixed(1);
+    pts += '<circle cx="' + sx + '" cy="' + sy + '" r="' + Math.max(1.2, r * 0.21).toFixed(1) + '" fill="#d92027"/>';
+  }
+  return '<g>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ff8c1a" stroke="' + SL_TINTA + '" stroke-width="1.8"/>' +
+    '<path d="M' + (cx - r * 0.55).toFixed(1) + ' ' + (cy - r * 0.45).toFixed(1) + 'A' + (r * 0.72).toFixed(1) + ' ' + (r * 0.72).toFixed(1) + ' 0 0 1 ' + (cx + r * 0.35).toFixed(1) + ' ' + (cy - r * 0.58).toFixed(1) + '" fill="none" stroke="#fff6d6" stroke-width="' + Math.max(1.3, r * 0.22).toFixed(1) + '" stroke-linecap="round" opacity=".9"/>' +
+    pts +
+  '</g>';
+}
+
+function cabezaShenLong(cx, cy, dormido) {
+  // Cuernos marrones ramificados estilo Toriyama
+  const cuernos = '<g fill="#8c522b" ' + SL_S + '>' +
+    '<path d="M' + (cx - 12) + ' ' + (cy - 14) + 'L' + (cx - 20) + ' ' + (cy - 34) + 'L' + (cx - 13) + ' ' + (cy - 36) + 'L' + (cx - 8) + ' ' + (cy - 22) + 'L' + (cx - 26) + ' ' + (cy - 25) + 'L' + (cx - 24) + ' ' + (cy - 30) + 'L' + (cx - 12) + ' ' + (cy - 26) + 'Z"/>' +
+    '<path d="M' + (cx + 10) + ' ' + (cy - 15) + 'L' + (cx + 18) + ' ' + (cy - 36) + 'L' + (cx + 25) + ' ' + (cy - 34) + 'L' + (cx + 17) + ' ' + (cy - 15) + 'Z"/>' +
+    '<path d="M' + (cx + 16) + ' ' + (cy - 24) + 'L' + (cx + 28) + ' ' + (cy - 28) + 'L' + (cx + 27) + ' ' + (cy - 22) + 'L' + (cx + 15) + ' ' + (cy - 19) + 'Z"/>' +
+  '</g>';
+  // Melena verde frondosa y afilada detrás de la cabeza
+  const melena = '<g fill="#3f9e37" ' + SL_S + '>' +
+    '<path d="M' + (cx + 6) + ' ' + (cy - 16) + 'L' + (cx + 28) + ' ' + (cy - 22) + 'L' + (cx + 21) + ' ' + (cy - 10) + 'L' + (cx + 34) + ' ' + (cy - 12) + 'L' + (cx + 24) + ' ' + (cy - 2) + 'L' + (cx + 32) + ' ' + (cy + 5) + 'L' + (cx + 14) + ' ' + (cy + 6) + 'Z"/>' +
+    '<path d="M' + (cx - 16) + ' ' + (cy - 12) + 'L' + (cx - 24) + ' ' + (cy - 20) + 'L' + (cx - 18) + ' ' + (cy - 5) + 'Z"/>' +
+  '</g>' +
+  '<path d="M' + (cx + 11) + ' ' + (cy - 13) + 'L' + (cx + 24) + ' ' + (cy - 17) + 'M' + (cx + 13) + ' ' + (cy - 7) + 'L' + (cx + 27) + ' ' + (cy - 8) + 'M' + (cx + 14) + ' ' + (cy - 1) + 'L' + (cx + 25) + ' ' + (cy + 2) + '" ' + SL_SF + '/>';
+  // Cráneo y hocico alargado de dragón con ceño feroz y colmillos
+  const craneo =
+    '<path d="M' + (cx - 17) + ' ' + (cy - 13) + 'L' + (cx - 8) + ' ' + (cy - 19) + 'L' + (cx + 12) + ' ' + (cy - 17) + 'L' + (cx + 19) + ' ' + (cy - 4) + 'L' + (cx + 14) + ' ' + (cy + 14) + 'L' + (cx + 2) + ' ' + (cy + 17) + 'L' + (cx - 8) + ' ' + (cy + 9) + 'L' + (cx - 20) + ' ' + (cy + 8) + 'L' + (cx - 22) + ' ' + (cy - 1) + 'L' + (cx - 15) + ' ' + (cy - 5) + 'Z" fill="#46ab3d" ' + SL_S + '/>' +
+    '<path d="M' + (cx + 4) + ' ' + (cy - 16) + 'L' + (cx + 12) + ' ' + (cy - 17) + 'L' + (cx + 18) + ' ' + (cy - 4) + 'L' + (cx + 13) + ' ' + (cy + 13) + 'L' + (cx + 4) + ' ' + (cy + 15) + 'L' + (cx + 9) + ' ' + (cy + 1) + 'Z" fill="#266b24"/>' +
+    // Mejilla crema y mandíbula abierta con colmillos
+    '<path d="M' + (cx - 17) + ' ' + (cy + 8) + 'L' + (cx - 4) + ' ' + (cy + 6) + 'L' + (cx + 8) + ' ' + (cy + 13) + 'L' + (cx - 2) + ' ' + (cy + 19) + 'L' + (cx - 14) + ' ' + (cy + 15) + 'Z" fill="#8f1d28" ' + SL_SF + '/>' +
+    '<path d="M' + (cx - 16) + ' ' + (cy + 8) + 'l2.5 4l2.5 -4.2l2.5 3.6l2.5 -4.2l2.5 3.4l2.5 -3.6" fill="#ffffff" stroke="' + SL_TINTA + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M' + (cx - 12) + ' ' + (cy + 15) + 'l2.5 -3.4l2.5 3.4l2.5 -3l2.5 3" fill="#ffffff" stroke="' + SL_TINTA + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M' + (cx + 5) + ' ' + (cy + 2) + 'Q' + (cx + 14) + ' ' + (cy + 2) + ' ' + (cx + 14) + ' ' + (cy + 11) + 'Q' + (cx + 8) + ' ' + (cy + 16) + ' ' + (cx + 3) + ' ' + (cy + 13) + 'Z" fill="#f4dfb0" ' + SL_SF + '/>' +
+    // Fosas nasales + trazos de escamas en frente
+    '<circle cx="' + (cx - 17.5) + '" cy="' + (cy + 2) + '" r="1.4" fill="' + SL_TINTA + '"/>' +
+    '<path d="M' + (cx - 9) + ' ' + (cy - 12) + 'q2 2 4 0M' + (cx - 1) + ' ' + (cy - 12) + 'q2 2 4 0M' + (cx - 5) + ' ' + (cy - 8) + 'q2 2 4 0" fill="none" stroke="' + SL_TINTA + '" stroke-width="1.3" stroke-linecap="round"/>';
+  // Ojos rojos intensos rasgados (cero kawaii)
+  const ojos = dormido
+    ? '<path d="M' + (cx - 12) + ' ' + (cy - 4) + 'L' + (cx - 4) + ' ' + (cy - 2) + 'M' + (cx + 1) + ' ' + (cy - 2) + 'L' + (cx + 9) + ' ' + (cy - 5) + '" fill="none" stroke="' + SL_TINTA + '" stroke-width="2.6" stroke-linecap="round"/>'
+    : '<g class="pet-shenlong-eyes">' +
+        '<path d="M' + (cx - 13) + ' ' + (cy - 5.5) + 'L' + (cx - 4) + ' ' + (cy - 2.5) + 'L' + (cx - 6) + ' ' + (cy + 1) + 'L' + (cx - 12) + ' ' + (cy - 1) + 'Z" fill="#ef1e2e" stroke="' + SL_TINTA + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M' + (cx + 10) + ' ' + (cy - 6.5) + 'L' + (cx + 0.5) + ' ' + (cy - 2.5) + 'L' + (cx + 2.5) + ' ' + (cy + 1.5) + 'L' + (cx + 9.5) + ' ' + (cy - 1.2) + 'Z" fill="#ef1e2e" stroke="' + SL_TINTA + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M' + (cx - 14.5) + ' ' + (cy - 7) + 'L' + (cx - 2.5) + ' ' + (cy - 3) + 'M' + (cx + 11.5) + ' ' + (cy - 8) + 'L' + (cx - 0.5) + ' ' + (cy - 3) + '" stroke="' + SL_TINTA + '" stroke-width="2.5" stroke-linecap="round"/>' +
+      '</g>';
+  // Bigotes largos ondulantes estilo Toriyama
+  const bigotes = '<g class="pet-shenlong-whiskers" fill="none" stroke-linecap="round">' +
+    '<path d="M' + (cx - 19) + ' ' + (cy + 5) + 'C' + (cx - 36) + ' ' + (cy + 12) + ' ' + (cx - 42) + ' ' + (cy - 6) + ' ' + (cx - 32) + ' ' + (cy - 16) + '" stroke="' + SL_TINTA + '" stroke-width="4"/>' +
+    '<path d="M' + (cx - 19) + ' ' + (cy + 5) + 'C' + (cx - 36) + ' ' + (cy + 12) + ' ' + (cx - 42) + ' ' + (cy - 6) + ' ' + (cx - 32) + ' ' + (cy - 16) + '" stroke="#c5e063" stroke-width="1.8"/>' +
+    '<path d="M' + (cx - 10) + ' ' + (cy + 5) + 'C' + (cx + 8) + ' ' + (cy + 14) + ' ' + (cx + 30) + ' ' + (cy + 6) + ' ' + (cx + 34) + ' ' + (cy - 16) + 'C' + (cx + 36) + ' ' + (cy - 28) + ' ' + (cx + 46) + ' ' + (cy - 28) + ' ' + (cx + 52) + ' ' + (cy - 20) + '" stroke="' + SL_TINTA + '" stroke-width="4"/>' +
+    '<path d="M' + (cx - 10) + ' ' + (cy + 5) + 'C' + (cx + 8) + ' ' + (cy + 14) + ' ' + (cx + 30) + ' ' + (cy + 6) + ' ' + (cx + 34) + ' ' + (cy - 16) + 'C' + (cx + 36) + ' ' + (cy - 28) + ' ' + (cx + 46) + ' ' + (cy - 28) + ' ' + (cx + 52) + ' ' + (cy - 20) + '" stroke="#c5e063" stroke-width="1.8"/>' +
+  '</g>';
+  return cuernos + melena + craneo + ojos + bigotes;
+}
+
+function shenLongTumbado(dormido) {
+  return '<svg class="pet-svg pet-shenlong" viewBox="0 0 140 124" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+    // Esferas del Dragón flotando alrededor (2 grupos con levitación y brillo alternado)
+    '<g class="pet-shenlong-balls-a">' +
+      esferaDragon(18, 22, 10, 4) +
+      esferaDragon(120, 26, 9.5, 2) +
+      esferaDragon(16, 98, 9, 3) +
+    '</g>' +
+    '<g class="pet-shenlong-balls-b">' +
+      esferaDragon(94, 15, 8.5, 1) +
+      esferaDragon(124, 84, 9.5, 4) +
+      esferaDragon(108, 110, 7.5, 3) +
+    '</g>' +
+    '<ellipse cx="70" cy="116" rx="40" ry="5" fill="#000" opacity=".32"/>' +
+    '<g class="pet-shenlong-body">' +
+      // Cuerpo serpentino enroscado verde + vientre crema segmentado
+      '<path d="M36 96C22 86 24 62 42 54C56 48 80 54 94 46C106 38 116 54 114 74C112 96 92 110 64 110C48 110 42 104 36 96Z" fill="#2d7a2b" ' + SL_S + '/>' +
+      // Bucle superior verde claro con escamas
+      '<path d="M56 34C74 22 104 28 110 50C114 66 96 80 72 82C48 84 30 74 34 56C36 46 44 40 56 34Z" fill="#3f9e37" ' + SL_S + '/>' +
+      // Vientre crema segmentado con bandas ocre
+      '<path d="M98 44C112 52 114 74 100 88C84 104 54 106 36 94C46 92 64 90 78 82C92 74 98 58 98 44Z" fill="#f4dfb0" ' + SL_S + '/>' +
+      '<path d="M97 56L108 60M93 68L106 74M85 78L97 87M73 86L82 97M59 91L64 102M47 93L49 101" stroke="#c97d32" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M97 56L108 60M93 68L106 74M85 78L97 87M73 86L82 97M59 91L64 102" stroke="' + SL_TINTA + '" stroke-width="1.4" stroke-linecap="round"/>' +
+      // Trazos de escamas en el lomo verde
+      '<path d="M74 32q3 3 6 0M86 35q3 3 6 0M96 42q3 3 6 0M42 66q3 3 6 0M52 72q3 3 6 0M36 84q3 3 6 0" fill="none" stroke="' + SL_TINTA + '" stroke-width="1.4" stroke-linecap="round"/>' +
+      // Garras delanteras feroces con uñas negras
+      '<g ' + SL_S + '>' +
+        '<path d="M44 78L36 86L44 92L54 90L62 84L56 76Z" fill="#f0d59c"/>' +
+        '<path d="M36 86L31 92M43 91L40 98M52 90L53 96" stroke="' + SL_TINTA + '" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path d="M88 74L98 70L106 76L102 84L92 84Z" fill="#f0d59c"/>' +
+        '<path d="M98 70L103 64M105 75L111 72M103 83L109 86" stroke="' + SL_TINTA + '" stroke-width="3" stroke-linecap="round"/>' +
+      '</g>' +
+      // Cabeza majestuosa de Shen Long
+      '<g class="pet-shenlong-head">' +
+        cabezaShenLong(60, 50, dormido) +
+      '</g>' +
+    '</g>' +
+    (dormido ? '<g class="pet-shenlong-zzz"><path d="M104 22h8l-8 8.5h8M115 12h6l-6 6.5h6" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>' : '') +
+  '</svg>';
+}
+
+function shenLongAsomado() {
+  return '<svg class="pet-svg pet-shenlong" viewBox="0 0 120 76" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+    '<g class="pet-shenlong-balls-a">' +
+      esferaDragon(14, 20, 7.5, 4) +
+      esferaDragon(106, 22, 7.5, 2) +
+    '</g>' +
+    '<g class="pet-shenlong-body">' +
+      '<path d="M34 68C32 48 44 38 60 38C76 38 88 48 86 68Z" fill="#3f9e37" ' + SL_S + '/>' +
+      '<path d="M44 66H76L72 72H48Z" fill="#f4dfb0" ' + SL_SF + '/>' +
+      '<g class="pet-shenlong-head">' +
+        cabezaShenLong(58, 44, false) +
+      '</g>' +
+      // Garras asomadas al borde de la tarjeta
+      '<path d="M18 64L25 58H37L36 69H20Z" fill="#f0d59c" ' + SL_S + '/>' +
+      '<path d="M21 67v5M26 67v5M32 67v5" stroke="' + SL_TINTA + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M102 64L95 58H83L84 69H100Z" fill="#f0d59c" ' + SL_S + '/>' +
+      '<path d="M88 67v5M94 67v5M99 67v5" stroke="' + SL_TINTA + '" stroke-width="2.6" stroke-linecap="round"/>' +
+    '</g>' +
+  '</svg>';
+}
+
+const MASCOTA_NAMEK = {
+  id: "shen-long",
+  nombre: "Shen Long",
+  especie: "Dragón Sagrado",
+  paquete: "especiales",
+  temaId: "namek",
+  poses: {
+    tumbado: shenLongTumbado(false),
+    dormido: shenLongTumbado(true),
+    asomado: shenLongAsomado()
+  },
+  usa: { barra: "tumbado", titulo: "dormido", banner: "tumbado", palabra: "asomado", inicio: "dormido", modulo: "asomado" }
+};
+
 // ===== CATÁLOGO COMPLETO DE TEMAS (organizados por rareza: Poor → Super Rare → Legendary → Especial) =====
 export const TEMAS_TIENDA = [
   // ---- POOR (Temas gratuitos / base) ----
@@ -599,8 +748,8 @@ export const TEMAS_TIENDA = [
     id: "namek",
     nombre: "Namek",
     rareza: "especial",
-    etiqueta: "Especial · Banner",
-    descripcion: "Estética manga/anime noventero estilo Toriyama: tinta negra marcada, cel-shading duro, cielo de Namek y banner exclusivo.",
+    etiqueta: "Banner + Mascota",
+    descripcion: "Estética manga/anime noventero estilo Toriyama, banner animado de Namek y mascota exclusiva Shen Long.",
     precio: 0, // gratis temporalmente para probar
     preview:
       '<svg viewBox="0 0 420 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
@@ -831,7 +980,8 @@ export const TEMAS_TIENDA = [
           '<rect width="1200" height="300" fill="url(#nk-velo-izq)"/>' +
           '<rect width="1200" height="300" fill="url(#nk-velo-abajo)"/>' +
         '</svg>'
-    }
+    },
+    mascota: MASCOTA_NAMEK
   }
 ];
 

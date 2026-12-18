@@ -1311,7 +1311,14 @@ main > h1, #titulo-app { position: relative; }
 .pet-svg .pet-cthulhu-aura,
 .pet-svg .pet-cthulhu-tentacles,
 .pet-svg .pet-cthulhu-beard,
-.pet-svg .pet-cthulhu-eyes {
+.pet-svg .pet-cthulhu-eyes,
+.pet-svg .pet-shenlong-body,
+.pet-svg .pet-shenlong-head,
+.pet-svg .pet-shenlong-whiskers,
+.pet-svg .pet-shenlong-eyes,
+.pet-svg .pet-shenlong-balls-a,
+.pet-svg .pet-shenlong-balls-b,
+.pet-svg .pet-shenlong-zzz {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -1429,6 +1436,39 @@ main > h1, #titulo-app { position: relative; }
 @keyframes pet-cthulhu-eyes {
   0%, 100% { filter: drop-shadow(0 0 2px rgba(52,245,197,.45)); }
   50% { filter: drop-shadow(0 0 6px rgba(52,245,197,.9)); }
+}
+
+/* 6) Shen Long (Dragón Sagrado Namek): ondulación serpentina, bigotes fluidos, ojos rojos y Esferas del Dragón */
+.pet-shenlong .pet-shenlong-body { transform-origin: center bottom; animation: pet-shenlong-undulate 3.4s ease-in-out infinite; }
+.pet-shenlong .pet-shenlong-head { transform-origin: center bottom; animation: pet-shenlong-head 3.4s ease-in-out infinite; }
+.pet-shenlong .pet-shenlong-whiskers { transform-origin: center top; animation: pet-shenlong-whiskers 2.4s ease-in-out infinite alternate; }
+.pet-shenlong .pet-shenlong-eyes { animation: pet-shenlong-eyes 2.6s ease-in-out infinite; }
+.pet-shenlong .pet-shenlong-balls-a { animation: pet-shenlong-orb-a 3.2s ease-in-out infinite; }
+.pet-shenlong .pet-shenlong-balls-b { animation: pet-shenlong-orb-b 3.6s ease-in-out infinite; }
+.pet-shenlong .pet-shenlong-zzz { animation: pet-tumbadito-zzz 2.8s ease-in-out infinite; }
+@keyframes pet-shenlong-undulate {
+  0%, 100% { transform: translateY(0) scaleX(1.01) scaleY(0.99) rotate(-0.8deg); }
+  50% { transform: translateY(-3.5px) scaleX(0.99) scaleY(1.02) rotate(1deg); }
+}
+@keyframes pet-shenlong-head {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+  50% { transform: translateY(-2px) rotate(1.8deg); }
+}
+@keyframes pet-shenlong-whiskers {
+  0% { transform: rotate(-3.5deg) scaleX(0.97) skewX(-2deg); }
+  100% { transform: rotate(3.5deg) scaleX(1.04) skewX(2deg); }
+}
+@keyframes pet-shenlong-eyes {
+  0%, 100% { filter: drop-shadow(0 0 1.5px rgba(239, 30, 46, .45)); }
+  50% { filter: drop-shadow(0 0 5.5px rgba(255, 59, 48, .98)); }
+}
+@keyframes pet-shenlong-orb-a {
+  0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 2px rgba(255, 179, 26, .45)); }
+  50% { transform: translateY(-4px); filter: drop-shadow(0 0 6.5px rgba(255, 210, 77, .98)) brightness(1.12); }
+}
+@keyframes pet-shenlong-orb-b {
+  0%, 100% { transform: translateY(-3px); filter: drop-shadow(0 0 6px rgba(255, 210, 77, .95)) brightness(1.1); }
+  50% { transform: translateY(2px); filter: drop-shadow(0 0 2px rgba(255, 160, 26, .4)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pet-svg * { animation: none !important; }
