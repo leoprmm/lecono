@@ -1177,6 +1177,42 @@ button.btn-borrar:active { transform: scale(.86); background: var(--rojo-fuerte)
 @media (hover: hover) { html:not([data-tema="og"]) button.btn-borrar:hover { background: var(--rojo-fuerte); color: #fff; box-shadow: 0 0 0 4px rgba(229,72,77,.25); transform: none; } button.btn-borrar:hover svg { transform: rotate(-10deg) scale(1.1); } }
 .acciones-blog button.btn-borrar, #borrar-hechos { width: 38px; height: 38px; align-self: center; }
 .acciones-blog button.btn-borrar svg, #borrar-hechos svg { width: 19px; height: 19px; }
+
+/* 3) Círculo azul clarito de editar (lápiz outline, mismo tamaño y estilo que borrar) */
+html:not([data-tema="og"]) button.btn-editar, button.btn-editar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 32px; height: 32px; min-width: 0; padding: 0; margin: 0; border-radius: 50%; border: 0;
+  background: #38bdf8; color: #ffffff; cursor: pointer;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), background .2s ease, box-shadow .2s ease;
+}
+button.btn-editar svg { width: 16px; height: 16px; transition: transform .25s ease; }
+button.btn-editar:active { transform: scale(.86); background: #0ea5e9; }
+@media (hover: hover) {
+  html:not([data-tema="og"]) button.btn-editar:hover, button.btn-editar:hover {
+    background: #0ea5e9; color: #ffffff; box-shadow: 0 0 0 4px rgba(56,189,248,.26); transform: none;
+  }
+  button.btn-editar:hover svg { transform: rotate(-10deg) scale(1.1); }
+}
+
+/* 4) Círculo moradito de XP (cobra los puntos de dificultad del pendiente) */
+html:not([data-tema="og"]) button.btn-xp, button.btn-xp {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 32px; height: 32px; min-width: 0; padding: 0; margin: 0; border-radius: 50%; border: 0;
+  background: #a855f7; color: #ffffff; cursor: pointer;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), background .2s ease, box-shadow .2s ease, opacity .2s ease;
+}
+button.btn-xp:active:not(:disabled) { transform: scale(.86); background: #9333ea; }
+@media (hover: hover) {
+  html:not([data-tema="og"]) button.btn-xp:hover:not(:disabled), button.btn-xp:hover:not(:disabled) {
+    background: #9333ea; color: #ffffff; box-shadow: 0 0 0 4px rgba(168,85,247,.3); transform: none;
+  }
+}
+html:not([data-tema="og"]) button.btn-xp.cobrado, button.btn-xp.cobrado,
+html:not([data-tema="og"]) button.btn-xp:disabled, button.btn-xp:disabled {
+  opacity: .38; cursor: default; box-shadow: none; transform: none;
+}
+
 /* en las filas de botones, que los círculos y los de texto queden alineados */
 .acciones, .nota-botones { align-items: center; }
 
@@ -1271,6 +1307,128 @@ main > h1, #titulo-app { position: relative; }
 .apartados { gap: 6px; margin: 6px 0 14px; }
 .apartados button { width: auto; flex: 1; min-width: 0; margin: 0; padding: 10px 6px; font-size: 13px; white-space: nowrap; border-radius: 12px; background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444); }
 .apartados button.activo { background: var(--acento); color: var(--on-acento, #000); border-color: var(--acento); }
+
+/* ---- Sistema escalable de RAREZAS en Tienda (Poor → Rare → Super Rare → Epic → Legendary → Especial) ---- */
+:root {
+  --rar-poor: #9ca3af;
+  --rar-rare: #22c55e;
+  --rar-super-rare: #3b82f6;
+  --rar-epic: #a855f7;
+  --rar-legendary: #f5b82e;
+  --rar-arcoiris: linear-gradient(90deg, #ff4ca8, #ffd43b, #3ee89c, #38d6ff, #a855f7, #ff4ca8);
+}
+@keyframes rareza-arcoiris {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.rareza-arcoiris-txt {
+  background: var(--rar-arcoiris);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rareza-arcoiris 4s linear infinite;
+}
+
+/* Badges de rareza (reutilizables en Banners, Mascotas, etc.) */
+.rareza-badge {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; line-height: 1.3; white-space: nowrap;
+  border: 1px solid currentColor;
+}
+.rareza-badge.rar-poor { color: var(--rar-poor); background: rgba(156,163,175,.12); }
+.rareza-badge.rar-rare { color: var(--rar-rare); background: rgba(34,197,94,.12); }
+.rareza-badge.rar-super-rare { color: var(--rar-super-rare); background: rgba(59,130,246,.14); }
+.rareza-badge.rar-epic { color: var(--rar-epic); background: rgba(168,85,247,.15); }
+.rareza-badge.rar-legendary { color: var(--rar-legendary); background: rgba(245,184,46,.16); box-shadow: 0 0 10px rgba(245,184,46,.2); }
+.rareza-badge.rar-especial {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#120c1d, #120c1d) padding-box,
+    var(--rar-arcoiris) border-box;
+  background-size: 100% 100%, 200% 100%;
+  animation: rareza-arcoiris 4s linear infinite;
+  box-shadow: 0 0 12px rgba(255,76,168,.28), 0 0 18px rgba(56,214,255,.18);
+}
+
+/* Chips de filtro por rareza */
+.rarezas-lista { gap: 6px; }
+.rareza-chip.rar-poor, html:not([data-tema="og"]) .rareza-chip.rar-poor { border-color: rgba(156,163,175,.45); color: var(--rar-poor); }
+.rareza-chip.rar-rare, html:not([data-tema="og"]) .rareza-chip.rar-rare { border-color: rgba(34,197,94,.45); color: var(--rar-rare); }
+.rareza-chip.rar-super-rare, html:not([data-tema="og"]) .rareza-chip.rar-super-rare { border-color: rgba(59,130,246,.45); color: var(--rar-super-rare); }
+.rareza-chip.rar-epic, html:not([data-tema="og"]) .rareza-chip.rar-epic { border-color: rgba(168,85,247,.48); color: var(--rar-epic); }
+.rareza-chip.rar-legendary, html:not([data-tema="og"]) .rareza-chip.rar-legendary { border-color: rgba(245,184,46,.5); color: var(--rar-legendary); }
+.rareza-chip.rar-especial, html:not([data-tema="og"]) .rareza-chip.rar-especial {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--superficie, #181818), var(--superficie, #181818)) padding-box,
+    var(--rar-arcoiris) border-box;
+  background-size: 100% 100%, 200% 100%;
+  animation: rareza-arcoiris 4s linear infinite;
+}
+
+.rareza-chip.rar-poor.activo, html:not([data-tema="og"]) .rareza-chip.rar-poor.activo { background: var(--rar-poor); border-color: var(--rar-poor); color: #111318; }
+.rareza-chip.rar-rare.activo, html:not([data-tema="og"]) .rareza-chip.rar-rare.activo { background: var(--rar-rare); border-color: var(--rar-rare); color: #061b0e; }
+.rareza-chip.rar-super-rare.activo, html:not([data-tema="og"]) .rareza-chip.rar-super-rare.activo { background: var(--rar-super-rare); border-color: var(--rar-super-rare); color: #ffffff; }
+.rareza-chip.rar-epic.activo, html:not([data-tema="og"]) .rareza-chip.rar-epic.activo { background: var(--rar-epic); border-color: var(--rar-epic); color: #ffffff; }
+.rareza-chip.rar-legendary.activo, html:not([data-tema="og"]) .rareza-chip.rar-legendary.activo { background: var(--rar-legendary); border-color: var(--rar-legendary); color: #1a1204; }
+.rareza-chip.rar-especial.activo, html:not([data-tema="og"]) .rareza-chip.rar-especial.activo {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#120c1d, #120c1d) padding-box,
+    var(--rar-arcoiris) border-box;
+  background-size: 100% 100%, 200% 100%;
+  box-shadow: 0 0 14px rgba(255,76,168,.38), 0 0 22px rgba(56,214,255,.22);
+}
+
+/* Acento de contorno en tarjetas según rareza */
+.articulo.rar-poor .banner { border-color: rgba(156,163,175,.38); }
+.articulo.rar-rare .banner { border-color: rgba(34,197,94,.42); }
+.articulo.rar-super-rare .banner { border-color: rgba(59,130,246,.48); }
+.articulo.rar-epic .banner { border-color: rgba(168,85,247,.55); box-shadow: 0 6px 20px rgba(168,85,247,.16); }
+.articulo.rar-legendary .banner { border-color: rgba(245,184,46,.68); box-shadow: 0 6px 22px rgba(245,184,46,.22); }
+
+/* Tarjeta y botón exclusivo para rareza ESPECIAL (contorno arcoíris + brillo iridiscente) */
+.articulo.rar-especial {
+  position: relative; padding: 10px; border-radius: 18px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--superficie, #181818), var(--superficie, #181818)) padding-box,
+    var(--rar-arcoiris) border-box;
+  background-size: 100% 100%, 220% 100%;
+  animation: rareza-arcoiris 5s linear infinite;
+  box-shadow: 0 8px 26px rgba(255,76,168,.18), 0 0 22px rgba(56,214,255,.14);
+}
+.articulo.rar-especial .banner {
+  border: 1.5px solid rgba(255,255,255,.22);
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+html:not([data-tema="og"]) .articulo.rar-especial button.btn-especial,
+.articulo.rar-especial button.btn-especial {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#161024, #161024) padding-box,
+    var(--rar-arcoiris) border-box;
+  background-size: 100% 100%, 200% 100%;
+  color: #ffffff; font-weight: 700;
+  box-shadow: 0 4px 14px rgba(168,85,247,.28);
+  animation: rareza-arcoiris 4s linear infinite;
+}
+@media (hover: hover) {
+  html:not([data-tema="og"]) .articulo.rar-especial button.btn-especial:hover:not(:disabled),
+  .articulo.rar-especial button.btn-especial:hover:not(:disabled) {
+    filter: brightness(1.15);
+    box-shadow: 0 6px 18px rgba(255,76,168,.38), 0 0 14px rgba(56,214,255,.28);
+  }
+}
+
+/* Estado vacío para categorías listas (ej. Poor mientras llegan sus 6 diseños) */
+.rareza-vacio {
+  grid-column: 1 / -1; padding: 22px 16px; border-radius: 14px; text-align: center;
+  font-size: 13px; color: var(--suave, #aaa);
+  border: 1px dashed var(--rar-poor); background: rgba(156,163,175,.06);
+}
 /* ---- Dificultad / prioridad en Pendientes (cálidos → rojo → morado) ---- */
 .pendiente-dif-bloque { display: flex; flex-direction: column; gap: 6px; }
 .pendiente-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1997,6 +2155,14 @@ html[data-tema="pixel"] button.btn-borrar {
   border-radius: 0; background: #d92b3a; color: #ffffff; border: 2px solid #141418;
   box-shadow: inset 2px 2px 0 #ff7b86, inset -2px -2px 0 #8a1420, 2px 2px 0 #141418;
 }
+html[data-tema="pixel"] button.btn-editar {
+  border-radius: 0; background: #38bdf8; color: #141418; border: 2px solid #141418;
+  box-shadow: inset 2px 2px 0 #bae6fd, inset -2px -2px 0 #0284c7, 2px 2px 0 #141418;
+}
+html[data-tema="pixel"] button.btn-xp {
+  border-radius: 0; background: #a855f7; color: #ffffff; border: 2px solid #141418;
+  box-shadow: inset 2px 2px 0 #e9d5ff, inset -2px -2px 0 #6b21a8, 2px 2px 0 #141418;
+}
 html[data-tema="pixel"] button:active:not(:disabled),
 html[data-tema="pixel"] .chip:active,
 html[data-tema="pixel"] .paquete-chip:active {
@@ -2004,7 +2170,7 @@ html[data-tema="pixel"] .paquete-chip:active {
   box-shadow: inset 2px 2px 0 #8a8a86, inset -2px -2px 0 #ffffff;
 }
 @media (hover: hover) {
-  html[data-tema="pixel"] button:hover:not(:disabled):not(.btn-borrar):not(.btn-claude) { background: #1842b8; color: #ffffff; }
+  html[data-tema="pixel"] button:hover:not(:disabled):not(.btn-borrar):not(.btn-editar):not(.btn-xp):not(.btn-claude):not(.btn-especial):not(.rareza-chip) { background: #1842b8; color: #ffffff; }
   html[data-tema="pixel"] .rail-item:hover .rail-ico svg { animation: pixel-salto .35s steps(2); }
 }
 html[data-tema="pixel"] input, html[data-tema="pixel"] select, html[data-tema="pixel"] textarea {
@@ -2397,5 +2563,26 @@ html[data-tema="graduation"] .login-boton { border-radius: 12px; border: 2px sol
 
 @media (prefers-reduced-motion: reduce) {
   .banner .bn-pulso, .banner .bn-vela, .banner .bn-flota, .banner .bn-agua,
-  .banner .bn-rayo, .banner .bn-trazo, .banner .bn-petalo, .banner .bn-oscila { animation: none; }
+  .banner .bn-rayo, .banner .bn-trazo, .banner .bn-petalo, .banner .bn-oscila,
+  .rareza-arcoiris-txt, .rareza-badge.rar-especial, .rareza-chip.rar-especial,
+  .articulo.rar-especial, .articulo.rar-especial button.btn-especial { animation: none; }
+}
+
+/* Precedencia de colores de rareza sobre estilos genéricos de temas (Dune, Graduation, OG, PIXEL...) */
+html[data-tema] .rareza-chip.rar-poor.activo { background: var(--rar-poor); border-color: var(--rar-poor); color: #111318; }
+html[data-tema] .rareza-chip.rar-rare.activo { background: var(--rar-rare); border-color: var(--rar-rare); color: #061b0e; }
+html[data-tema] .rareza-chip.rar-super-rare.activo { background: var(--rar-super-rare); border-color: var(--rar-super-rare); color: #ffffff; }
+html[data-tema] .rareza-chip.rar-epic.activo { background: var(--rar-epic); border-color: var(--rar-epic); color: #ffffff; }
+html[data-tema] .rareza-chip.rar-legendary.activo { background: var(--rar-legendary); border-color: var(--rar-legendary); color: #1a1204; }
+html[data-tema] .rareza-chip.rar-especial.activo {
+  border: 1.5px solid transparent;
+  background: linear-gradient(#120c1d, #120c1d) padding-box, var(--rar-arcoiris) border-box;
+  background-size: 100% 100%, 200% 100%;
+  box-shadow: 0 0 14px rgba(255,76,168,.38), 0 0 22px rgba(56,214,255,.22);
+}
+html[data-tema] .articulo.rar-especial .articulo-fila button.btn-especial {
+  border: 1.5px solid transparent;
+  background: linear-gradient(#161024, #161024) padding-box, var(--rar-arcoiris) border-box;
+  background-size: 100% 100%, 200% 100%;
+  color: #ffffff;
 }

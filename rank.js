@@ -183,7 +183,6 @@ function dibujar() {
         await deleteDoc(doc(db, it.col, it.id));
         items = items.filter(function (x) { return x !== it; });
         guardarCache(); dibujar();
-        darXP("borrar");
       } catch (error) { li.classList.remove("sale-item"); alert("No se pudo borrar: " + (error.code || error.message)); }
     });
     li.appendChild(borrar);

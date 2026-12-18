@@ -1,11 +1,14 @@
 // ===== tienda.js: comprar y usar banners, mascotas y temas (con apartados) =====
 import { auth, onAuthStateChanged } from "./firebase.js";
 import { BANNERS, BANNER_DEFAULT, buscarBanner, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, comprarTema, usarTema, pintarBarraXP, iconoMoneda, aviso } from "./perfil.js";
+import { BANNERS_ESPECIALES } from "./banners.js";
+import { RAREZAS, buscarRareza, crearBadgeRareza, ordenarPorRareza } from "./rarezas.js";
 import { MASCOTAS, MASCOTAS_ESPECIALES, PAQUETES, mascotaDe } from "./mascotas.js";
 import { TEMAS_TIENDA, TEMAS_GRATIS_UI, claveCompraTema } from "./temas.js";
 
-let apartado = "banners";   // cuál apartado se ve: banners | mascotas | temas
+let apartado = "banners";     // cuál apartado se ve: banners | mascotas | temas
 let paquete = PAQUETES[0].id; // filtro de paquetes de mascotas: animales | especiales | todos
+let rarezaBanner = "todos";   // filtro de rareza en Banners: todos | poor | rare | super-rare | epic | legendary | especial
 
 function irAApartado(nuevo) {
   apartado = nuevo;
@@ -379,11 +382,151 @@ function dibujarTemas(perfil) {
   vitrina.appendChild(bloqueGratis);
 }
 
-// ----- Apartado: BANNERS -----
+// Barra reutilizable de filtros por rareza (escalable para cualquier apartado de la Tienda)
+function crearBarraRarezas(activa, alElegir, textoPista) {
+  const cont = document.createElement("div");
+  cont.classList.add("tienda-paquetes", "tienda-rarezas");
+
+  const lista = document.createElement("div");
+  lista.classList.add("tienda-paquetes-lista", "rarezas-lista");
+
+  const opciones = [{ id: "todos", nombre: "Todos", clase: "" }].concat(RAREZAS);
+  opciones.forEach(function (r) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.classList.add("paquete-chip", "rareza-chip");
+    if (r.clase) { chip.classList.add(r.clase); }
+    if (activa === r.id) { chip.classList.add("activo"); }
+    if (r.id === "especial") {
+      const txt = document.createElement("span");
+      txt.classList.add("rareza-arcoiris-txt");
+      txt.textContent = r.nombre;
+      chip.appendChild(txt);
+    } else {
+      chip.textContent = r.nombre;
+    }
+    chip.addEventListener("click", function () {
+      if (activa === r.id) { return; }
+      alElegir(r.id);
+    });
+    lista.appendChild(chip);
+  });
+  cont.appendChild(lista);
+
+  if (textoPista) {
+    const pista = document.createElement("p");
+    pista.classList.add("tienda-pista");
+    pista.textContent = textoPista;
+    cont.appendChild(pista);
+  }
+  return cont;
+}
+
+// Tarjeta exclusiva para banners de rareza Especial (vinculados a temas como Dune y Graduation)
+function dibujarTarjetaBannerEspecial(b, perfil, temaActual) {
+  const tarjeta = document.createElement("div");
+  tarjeta.classList.add("articulo", "articulo-especial", "rar-especial");
+
+  const vista = document.createElement("div");
+  vista.classList.add("banner", "banner-mini");
+  vista.innerHTML = b.svg;
+  tarjeta.appendChild(vista);
+
+  const fila = document.createElement("div");
+  fila.classList.add("articulo-fila");
+
+  const esTemaActivo = temaActual === b.temaId;
+  const tengoTema = b.precioTema === 0 || perfil.comprados.indexOf(claveCompraTema(b.temaId)) !== -1;
+  const enUso = esTemaActivo && (
+    !perfil.banner ||
+    (perfil.banner.tipo === "tema" && perfil.banner.id === b.temaId)
+  );
+  if (enUso) { tarjeta.classList.add("en-uso"); }
+
+  const info = document.createElement("div");
+  info.classList.add("articulo-info");
+  const tituloFila = document.createElement("div");
+  tituloFila.classList.add("tema-titulo-fila");
+  const nombre = document.createElement("strong");
+  nombre.classList.add("rareza-arcoiris-txt");
+  nombre.textContent = b.nombre;
+  tituloFila.appendChild(nombre);
+  tituloFila.appendChild(crearBadgeRareza("especial"));
+  info.appendChild(tituloFila);
+
+  const sub = document.createElement("small");
+  sub.classList.add("secundario-texto");
+  sub.textContent = b.etiqueta + (enUso ? " · En uso" : "");
+  info.appendChild(sub);
+  fila.appendChild(info);
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.classList.add("btn-especial");
+  let nota = "";
+
+  if (enUso) {
+    boton.textContent = "En uso ✓";
+    boton.disabled = true;
+  } else if (esTemaActivo) {
+    boton.textContent = "Usar";
+    boton.addEventListener("click", async function () {
+      boton.disabled = true;
+      try {
+        const bAct = perfil.banner;
+        const previoB = bAct && bAct.tipo === "tema" ? (bAct.previo || null) : (bAct || null);
+        await usarBanner({ tipo: "tema", id: b.temaId, previo: previoB });
+        await dibujar();
+      } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+    });
+  } else if (tengoTema) {
+    boton.textContent = "Activar " + b.temaNombre;
+    nota = "Requiere el tema " + b.temaNombre + " activo.";
+    boton.addEventListener("click", async function () {
+      boton.disabled = true;
+      try { await usarTema(b.temaId); await dibujar(); }
+      catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+    });
+  } else {
+    boton.textContent = "Ver tema";
+    nota = "Se desbloquea con el tema " + b.temaNombre + ".";
+    boton.addEventListener("click", function () { irAApartado("temas"); });
+  }
+
+  fila.appendChild(boton);
+  tarjeta.appendChild(fila);
+
+  if (nota !== "") {
+    const avisoTema = document.createElement("div");
+    avisoTema.classList.add("secundario-texto");
+    avisoTema.textContent = nota;
+    tarjeta.appendChild(avisoTema);
+  }
+  vitrina.appendChild(tarjeta);
+}
+
+// ----- Apartado: BANNERS (organizados por rareza) -----
 function dibujarBanners(perfil) {
-  BANNERS.forEach(function (b) {
+  const temaActual = window.LeconoTema ? window.LeconoTema.actual() : (document.documentElement.getAttribute("data-tema") || "negro");
+  const pista = rarezaBanner === "especial"
+    ? "Banners exclusivos vinculados a temas especiales de la tienda."
+    : (rarezaBanner === "poor"
+      ? "Banners gratuitos incluidos por defecto."
+      : "Ordenados por rareza: Poor · Rare · Super Rare · Epic · Legendary · Especial.");
+
+  vitrina.appendChild(crearBarraRarezas(rarezaBanner, function (nueva) {
+    rarezaBanner = nueva;
+    dibujar();
+  }, pista));
+
+  const ordenados = ordenarPorRareza(BANNERS).filter(function (b) {
+    return rarezaBanner === "todos" || b.rareza === rarezaBanner;
+  });
+
+  ordenados.forEach(function (b) {
+    const rar = buscarRareza(b.rareza);
     const tarjeta = document.createElement("div");
-    tarjeta.classList.add("articulo");
+    tarjeta.classList.add("articulo", rar.clase);
 
     const vista = document.createElement("div");   // vista previa del dibujo
     vista.classList.add("banner", "banner-mini");
@@ -392,19 +535,27 @@ function dibujarBanners(perfil) {
 
     const fila = document.createElement("div");
     fila.classList.add("articulo-fila");
+
+    const info = document.createElement("div");
+    info.classList.add("articulo-info");
+    const tituloFila = document.createElement("div");
+    tituloFila.classList.add("tema-titulo-fila");
     const nombre = document.createElement("strong");
     nombre.textContent = b.nombre;
-    fila.appendChild(nombre);
+    tituloFila.appendChild(nombre);
+    tituloFila.appendChild(crearBadgeRareza(b.rareza));
+    info.appendChild(tituloFila);
+    fila.appendChild(info);
 
     const tengo = b.precio === 0 || perfil.comprados.indexOf(b.id) !== -1; // precio 0 = gratis, ya es tuyo
     const bannerGuardadoValido = perfil.banner && perfil.banner.tipo === "tienda" && buscarBanner(perfil.banner.id);
     const enUso = bannerGuardadoValido
       ? perfil.banner.id === b.id
-      : (!perfil.banner || (perfil.banner.tipo !== "ninguno" && perfil.banner.tipo !== "tema")) && b.id === BANNER_DEFAULT;
+      : (!perfil.banner || (perfil.banner.tipo !== "ninguno" && perfil.banner.tipo !== "tema")) && b.id === BANNER_DEFAULT && tengo;
     if (enUso) { tarjeta.classList.add("en-uso"); }
     const boton = document.createElement("button");
     boton.type = "button";
-    let textoFaltan = ""; // NUEVO: aviso visible de cuántas monedas faltan (el "title" no se ve en el iPhone)
+    let textoFaltan = ""; // aviso visible de cuántas monedas faltan (el "title" no se ve en el iPhone)
 
     if (enUso) {
       boton.textContent = "En uso ✓";
@@ -444,4 +595,19 @@ function dibujarBanners(perfil) {
     }
     vitrina.appendChild(tarjeta);
   });
+
+  // Banners exclusivos de temas especiales (Dune, Graduation...) en "Especial" o "Todos"
+  if (rarezaBanner === "especial" || rarezaBanner === "todos") {
+    BANNERS_ESPECIALES.forEach(function (b) {
+      dibujarTarjetaBannerEspecial(b, perfil, temaActual);
+    });
+  }
+
+  // Categoría Poor lista para recibir sus 6 diseños gratuitos
+  if (rarezaBanner === "poor" && ordenados.length === 0) {
+    const vacio = document.createElement("div");
+    vacio.classList.add("rareza-vacio", "rar-poor");
+    vacio.textContent = "Categoría Poor lista · Próximamente llegarán 6 banners gratuitos aquí.";
+    vitrina.appendChild(vacio);
+  }
 }

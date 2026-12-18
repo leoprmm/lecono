@@ -182,7 +182,6 @@ function dibujar() {
     acciones.appendChild(marcarBorrar(boton("Borrar", async function () {
       if (!confirm("¿Borrar el hábito «" + h.nombre + "»?")) { return; }
       await deleteDoc(doc(db, "habitos", h.id));
-      darXP("borrar");
       await actualizar();
     }), "Borrar hábito"));
     li.appendChild(acciones);

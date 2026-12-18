@@ -12,7 +12,7 @@ import {
   collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
-import { marcarBorrar } from "./ui.js";
+import { marcarBorrar, marcarEditar } from "./ui.js";
 
 const cuentaId = new URLSearchParams(window.location.search).get("id"); // null = vista de lista
 
@@ -298,7 +298,7 @@ function dibujar() {
 
     const botones = document.createElement("div");
     botones.classList.add("acciones");
-    botones.appendChild(crearBoton("Editar", async function () { empezarEdicion(rg); }));
+    botones.appendChild(marcarEditar(crearBoton("Editar", async function () { empezarEdicion(rg); }), "Editar renglón"));
     botones.appendChild(marcarBorrar(crearBoton("Borrar", async function () {
       await deleteDoc(doc(db, "cuentas", cuentaId, "renglones", rg.id));
       await actualizarCuenta();

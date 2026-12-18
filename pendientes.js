@@ -10,7 +10,7 @@ import {
 } from "./firebase.js";
 import { fechaDeHoy, fechaEnDias, formatearFecha, diasHasta, textoPlazo } from "./fechas.js";
 import { darXP, XP } from "./perfil.js"; // NUEVO: experiencia y monedas
-import { marcarBorrar } from "./ui.js";
+import { marcarBorrar, marcarEditar, marcarXP } from "./ui.js";
 
 // ===== COLORES =====
 // Paleta de 12 colores que se ven bien sobre fondo gris oscuro. Al crear un filtro se elige uno al azar,
@@ -326,13 +326,28 @@ function dibujarLista() {
     detalle.appendChild(document.createTextNode(p.fecha ? formatearFecha(p.fecha) + " · " + textoPlazo(p.fecha) : "Sin fecha"));
     bloque.appendChild(detalle);
 
-    // Botones
+    // Botones redondos: XP (morado) · Editar (azul clarito) · Borrar (rojo, sin dar XP)
     const acciones = document.createElement("div");
     acciones.classList.add("acciones");
-    acciones.appendChild(crearBoton("Editar", async function () { empezarEdicion(p); }));
+    const btnXP = marcarXP(crearBoton("XP", async function () {
+      if (p.premiado) { return; }
+      btnXP.disabled = true;
+      const premio = !p.fecha ? "pendienteSinFecha" : (diasHasta(p.fecha) >= 0 ? "pendienteATiempo" : "pendienteTarde");
+      try {
+        await updateDoc(doc(db, "pendientes", p.id), { hecha: true, premiado: true });
+        p.hecha = true;
+        p.premiado = true;
+        darXP(premio, dif.mult); // XP según dificultad/prioridad solo al pulsar el botón XP
+        await actualizar();
+      } catch (error) {
+        btnXP.disabled = false;
+        throw error;
+      }
+    }), p.premiado ? "XP ya cobrado" : ("Completar y cobrar XP (" + dif.nombre + " · ×" + dif.mult + ")"), p.premiado);
+    acciones.appendChild(btnXP);
+    acciones.appendChild(marcarEditar(crearBoton("Editar", async function () { empezarEdicion(p); }), "Editar pendiente"));
     acciones.appendChild(marcarBorrar(crearBoton("Borrar", async function () {
       await deleteDoc(doc(db, "pendientes", p.id));
-      darXP("borrar"); // +1 XP: borrar también es cerrar una acción (máx. 10 al día)
       await actualizar();
     }), "Borrar pendiente"));
     // Si está vencido y no hecho: reprogramar rápido
@@ -347,19 +362,10 @@ function dibujarLista() {
     bloque.appendChild(acciones);
     li.appendChild(bloque);
 
-    // Clic en el pendiente = marcar/desmarcar hecho
+    // Clic en el pendiente = marcar/desmarcar hecho visualmente (el XP solo se cobra con el botón morado XP)
     li.addEventListener("click", async function () {
       try {
-        const marcando = !p.hecha;
-        const cambios = { hecha: marcando };
-        let premio = null;
-        // NUEVO: la primera vez que lo marcas como hecho gana XP (más si lo hiciste a tiempo)
-        if (marcando && !p.premiado) {
-          cambios.premiado = true;
-          premio = !p.fecha ? "pendienteSinFecha" : (diasHasta(p.fecha) >= 0 ? "pendienteATiempo" : "pendienteTarde");
-        }
-        await updateDoc(doc(db, "pendientes", p.id), cambios);
-        if (premio) { darXP(premio, dif.mult); } // más XP según la dificultad del pendiente
+        await updateDoc(doc(db, "pendientes", p.id), { hecha: !p.hecha });
         await actualizar();
       } catch (error) {
         alert("No se pudo actualizar: " + error.code);
