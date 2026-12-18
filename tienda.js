@@ -158,8 +158,10 @@ function dibujarMascotas(perfil) {
     dibujar();
   }, pista));
 
-  // Si un animal ya tiene rareza asignada se filtra y ordena por ella; si aún no está clasificado, se muestra en "Todos"
-  const visibles = MASCOTAS.filter(function (m) {
+  // Si un animal ya tiene rareza asignada se filtra y ordena por ella; si aún no está clasificado, se muestra primero en "Todos"
+  const sinClasificar = MASCOTAS.filter(function (m) { return !m.rareza; });
+  const clasificados = ordenarPorRareza(MASCOTAS.filter(function (m) { return !!m.rareza; }));
+  const visibles = (rarezaMascota === "todos" ? sinClasificar.concat(clasificados) : clasificados).filter(function (m) {
     if (rarezaMascota === "todos") { return true; }
     return m.rareza === rarezaMascota;
   });

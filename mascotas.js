@@ -610,37 +610,37 @@ const POSES_STD = { barra: "tumbado", titulo: "dormido", banner: "tumbado", pala
 
 export const MASCOTAS = [
   {
-    id: "perezoso", nombre: "Tumbadito", especie: "Perezoso", paquete: "animales", precio: 0,   // GRATIS: viene incluida
+    id: "perezoso", nombre: "Tumbadito", especie: "Perezoso", paquete: "animales", precio: 0,   // GRATIS: viene incluida (sin reclasificar por ahora)
     poses: { tumbado: tumbadito(false), dormido: tumbadito(true), asomado: tumbaditoAsomado() },
     usa: POSES_STD
   },
   {
-    id: "ajolote", nombre: "Xolo", especie: "Ajolote", paquete: "animales", precio: 120,
+    id: "ajolote", nombre: "Xolo", especie: "Ajolote", paquete: "animales", rareza: "epic", precio: 120,
     poses: { tumbado: xolo(false), dormido: xolo(true), asomado: xoloAsomado() },
     usa: POSES_STD
   },
   {
-    id: "beagle", nombre: "Duke", especie: "Beagle", paquete: "animales", precio: 140,
+    id: "beagle", nombre: "Duke", especie: "Beagle", paquete: "animales", rareza: "epic", precio: 140,
     poses: { tumbado: duke(false), dormido: duke(true), asomado: dukeAsomado() },
     usa: POSES_STD
   },
   {
-    id: "puercoarana", nombre: "Puercoaraña", especie: "Cerdito arácnido", paquete: "animales", precio: 160,
+    id: "puercoarana", nombre: "Puercoaraña", especie: "Cerdito arácnido", paquete: "animales", rareza: "super-rare", precio: 160,
     poses: { tumbado: puercoarana(false), dormido: puercoarana(true), asomado: puercoaranaAsomado() },
     usa: POSES_STD
   },
   {
-    id: "panda", nombre: "Po", especie: "Panda", paquete: "animales", precio: 180,
+    id: "panda", nombre: "Po", especie: "Panda", paquete: "animales", rareza: "rare", precio: 180,
     poses: { tumbado: po(false), dormido: po(true), asomado: poAsomado() },
     usa: POSES_STD
   },
   {
-    id: "pulpo", nombre: "Cthulhu", especie: "Pulpo", paquete: "animales", precio: 220,
+    id: "pulpo", nombre: "Cthulhu", especie: "Pulpo", paquete: "animales", rareza: "rare", precio: 220,
     poses: { tumbado: cthulhu(false), dormido: cthulhu(true), asomado: cthulhuAsomado() },
     usa: POSES_STD
   },
   {
-    id: "capibara", nombre: "Capi", especie: "Capibara", paquete: "animales", precio: 260,
+    id: "capibara", nombre: "Capi", especie: "Capibara", paquete: "animales", rareza: "poor", precio: 9999, // meme de colección
     poses: { tumbado: capi(false), dormido: capi(true), asomado: capiAsomado() },
     usa: POSES_STD
   }

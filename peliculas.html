@@ -58,10 +58,10 @@
         <div class="rank-form-fila">
           <div id="rank-portada-vista" class="rank-portada rank-portada-form" aria-hidden="true"></div>
           <div class="rank-form-campos">
-            <input type="text" id="rank-titulo" placeholder="¿Qué vas a calificar?" maxlength="80" required>
-            <input type="text" id="rank-creador" placeholder="Director (opcional)" maxlength="80">
+            <input type="text" id="rank-titulo" placeholder="Name" maxlength="80" required>
+            <input type="text" id="rank-creador" placeholder="Director (op)" maxlength="80">
             <div class="rank-form-mini">
-              <input type="text" id="rank-anio" placeholder="Año" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" title="Año de 4 dígitos (opcional)">
+              <input type="text" id="rank-anio" placeholder="Año" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" title="Año (op)">
               <input type="date" id="rank-fecha" aria-label="Fecha">
               <button type="button" id="rank-quitar-portada" class="secundario" hidden>Quitar portada</button>
             </div>
@@ -72,13 +72,13 @@
         <div id="rank-tiers" class="rank-tiers" role="group" aria-label="Rango"></div>
 
         <!-- Reseña opcional (se esconde si eliges "Por ver") -->
-        <textarea id="rank-resena" placeholder="Reseña (opcional)"></textarea>
+        <textarea id="rank-resena" placeholder="Reseña (op)"></textarea>
 
         <button type="submit" class="btn-add">ADD</button>
       </form>
 
       <!-- Buscar por texto (también funciona junto con los filtros de abajo) -->
-      <input type="search" id="rank-buscar" class="buscador" placeholder="Buscar... (ej. matrix)">
+      <input type="search" id="rank-buscar" class="buscador" placeholder="Buscar...">
 
       <!-- Filtros: por categoría (con botón + al final) y por rango. Se pueden combinar (ej. Películas + S) -->
       <div id="rank-filtro-tipo" class="filtros"></div>
@@ -92,7 +92,7 @@
           <h2 id="rank-dialogo-titulo">Nueva categoría</h2>
           <p class="rank-pista">En tus categorías personalizadas no hay búsqueda automática: llenas todo a mano.</p>
           <div class="rank-cat-fila">
-            <input type="text" id="rank-cat-nombre" placeholder="Ej. Anime, Videojuegos, Lugares..." maxlength="24" aria-label="Nombre de la categoría">
+            <input type="text" id="rank-cat-nombre" placeholder="Nombre de la categoría" maxlength="24" aria-label="Nombre de la categoría">
             <button type="button" id="rank-cat-crear" class="btn-add">Crear</button>
           </div>
           <span id="rank-cat-aviso" class="rank-api-estado" aria-live="polite"></span>
