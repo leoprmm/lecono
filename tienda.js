@@ -3,12 +3,13 @@ import { auth, onAuthStateChanged } from "./firebase.js";
 import { BANNERS, BANNER_DEFAULT, buscarBanner, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, comprarTema, usarTema, pintarBarraXP, iconoMoneda, aviso } from "./perfil.js";
 import { BANNERS_ESPECIALES } from "./banners.js";
 import { RAREZAS, buscarRareza, crearBadgeRareza, ordenarPorRareza } from "./rarezas.js";
-import { MASCOTAS, MASCOTAS_ESPECIALES, PAQUETES, mascotaDe } from "./mascotas.js";
-import { TEMAS_TIENDA, TEMAS_GRATIS_UI, claveCompraTema } from "./temas.js";
+import { MASCOTAS, MASCOTAS_ESPECIALES, mascotaDe } from "./mascotas.js";
+import { TEMAS_TIENDA, claveCompraTema } from "./temas.js";
 
-let apartado = "banners";     // cuál apartado se ve: banners | mascotas | temas
-let paquete = PAQUETES[0].id; // filtro de paquetes de mascotas: animales | especiales | todos
-let rarezaBanner = "todos";   // filtro de rareza en Banners: todos | poor | rare | super-rare | epic | legendary | especial
+let apartado = "banners";      // cuál apartado se ve: banners | mascotas | temas
+let rarezaBanner = "todos";    // filtro de rareza en Banners: todos | poor | rare | super-rare | epic | legendary | especial
+let rarezaMascota = "todos";   // filtro de rareza en Mascotas: todos | poor | rare | super-rare | epic | legendary | especial
+let rarezaTema = "todos";      // filtro de rareza en Temas: todos | poor | rare | super-rare | epic | legendary | especial
 
 function irAApartado(nuevo) {
   apartado = nuevo;
@@ -61,7 +62,7 @@ async function dibujar() {
 // Tarjeta de mascota especial vinculada a un tema exclusivo (ej. Shai-Hulud en Dune)
 function dibujarTarjetaEspecial(m, perfil, actual, temaActual) {
   const tarjeta = document.createElement("div");
-  tarjeta.classList.add("articulo", "articulo-especial");
+  tarjeta.classList.add("articulo", "articulo-especial", "rar-especial");
 
   const vista = document.createElement("div");
   vista.classList.add("banner", "banner-mini", "mascota-vista");
@@ -81,24 +82,21 @@ function dibujarTarjetaEspecial(m, perfil, actual, temaActual) {
   const tituloFila = document.createElement("div");
   tituloFila.classList.add("tema-titulo-fila");
   const nombre = document.createElement("strong");
+  nombre.classList.add("rareza-arcoiris-txt");
   nombre.textContent = m.nombre;
   tituloFila.appendChild(nombre);
-  if (m.etiqueta) {
-    const badge = document.createElement("span");
-    badge.classList.add("tema-badge");
-    badge.textContent = m.etiqueta;
-    tituloFila.appendChild(badge);
-  }
+  tituloFila.appendChild(crearBadgeRareza("especial"));
   info.appendChild(tituloFila);
 
   const sub = document.createElement("small");
   sub.classList.add("secundario-texto");
-  sub.textContent = m.especie + (enUso ? " · En uso" : " · Exclusiva del tema " + m.temaNombre);
+  sub.textContent = m.especie + " · " + (m.etiqueta || ("Exclusiva de " + m.temaNombre)) + (enUso ? " · En uso" : "");
   info.appendChild(sub);
   fila.appendChild(info);
 
   const boton = document.createElement("button");
   boton.type = "button";
+  boton.classList.add("btn-especial");
   let nota = "";
 
   if (enUso) {
@@ -146,51 +144,33 @@ function dibujarTarjetaEspecial(m, perfil, actual, temaActual) {
   vitrina.appendChild(tarjeta);
 }
 
-// ----- Apartado: MASCOTAS -----
+// ----- Apartado: MASCOTAS (estructura por rarezas lista + animales actuales visibles sin reclasificar aún) -----
 function dibujarMascotas(perfil) {
   const actual = mascotaDe(perfil);                    // { def, lugares } o null si la quitaste
   const temaActual = window.LeconoTema ? window.LeconoTema.actual() : (document.documentElement.getAttribute("data-tema") || "negro");
 
-  // Barra discreta de categorías (Animales / Especiales / Todos) + texto descriptivo limpio
-  const barraPaq = document.createElement("div");
-  barraPaq.classList.add("tienda-paquetes");
-
-  const listaPaq = document.createElement("div");
-  listaPaq.classList.add("tienda-paquetes-lista");
-  const opciones = PAQUETES.length > 1 ? PAQUETES.concat([{ id: "todos", nombre: "Todos" }]) : PAQUETES;
-  opciones.forEach(function (p) {
-    const pill = document.createElement("button");
-    pill.type = "button";
-    pill.classList.add("paquete-chip");
-    if (paquete === p.id) { pill.classList.add("activo"); }
-    pill.textContent = p.nombre;
-    pill.addEventListener("click", function () {
-      if (paquete === p.id) { return; }
-      paquete = p.id;
-      dibujar();
-    });
-    listaPaq.appendChild(pill);
-  });
-  barraPaq.appendChild(listaPaq);
-
-  const pista = document.createElement("p");
-  pista.classList.add("tienda-pista");
-  pista.textContent = paquete === "especiales"
+  const pista = rarezaMascota === "especial"
     ? "Mascotas exclusivas vinculadas a temas especiales de la tienda."
     : "Cada vez que abres el inicio, tu mascota aparece en un lugar al azar.";
-  barraPaq.appendChild(pista);
-  vitrina.appendChild(barraPaq);
 
-  // Mascotas normales filtradas por categoría (ej. Animales)
+  vitrina.appendChild(crearBarraRarezas(rarezaMascota, function (nueva) {
+    rarezaMascota = nueva;
+    dibujar();
+  }, pista));
+
+  // Si un animal ya tiene rareza asignada se filtra y ordena por ella; si aún no está clasificado, se muestra en "Todos"
   const visibles = MASCOTAS.filter(function (m) {
-    return paquete === "todos" || m.paquete === paquete;
+    if (rarezaMascota === "todos") { return true; }
+    return m.rareza === rarezaMascota;
   });
 
   visibles.forEach(function (m) {
+    const rar = m.rareza ? buscarRareza(m.rareza) : null;
     const tarjeta = document.createElement("div");
     tarjeta.classList.add("articulo");
+    if (rar) { tarjeta.classList.add(rar.clase); }
 
-    const vista = document.createElement("div");       // vista previa chibi de la mascota
+    const vista = document.createElement("div");       // vista previa de la mascota
     vista.classList.add("banner", "banner-mini", "mascota-vista");
     vista.innerHTML = m.poses.tumbado;
     tarjeta.appendChild(vista);
@@ -203,9 +183,14 @@ function dibujarMascotas(perfil) {
 
     const info = document.createElement("div");
     info.classList.add("articulo-info");
+    const tituloFila = document.createElement("div");
+    tituloFila.classList.add("tema-titulo-fila");
     const nombre = document.createElement("strong");
     nombre.textContent = m.nombre;
-    info.appendChild(nombre);
+    tituloFila.appendChild(nombre);
+    if (rar) { tituloFila.appendChild(crearBadgeRareza(m.rareza)); }
+    info.appendChild(tituloFila);
+
     const sub = document.createElement("small");
     sub.classList.add("secundario-texto");
     sub.textContent = m.especie + (enUso ? " · En uso" : "");
@@ -253,34 +238,50 @@ function dibujarMascotas(perfil) {
     vitrina.appendChild(tarjeta);
   });
 
-  // Mascotas especiales (ej. Shai-Hulud en Dune): solo en "Especiales" o "Todos"
-  if (paquete === "especiales" || paquete === "todos") {
+  // Mascotas especiales (ej. Shai-Hulud en Dune, Graduation Bear): solo en "Especial" o "Todos"
+  const mostrarEspeciales = rarezaMascota === "especial" || rarezaMascota === "todos";
+  if (mostrarEspeciales) {
     MASCOTAS_ESPECIALES.forEach(function (m) {
       dibujarTarjetaEspecial(m, perfil, actual, temaActual);
     });
   }
+
+  // Estado limpio para apartados de rareza listos para clasificar mascotas
+  if (visibles.length === 0 && (!mostrarEspeciales || MASCOTAS_ESPECIALES.length === 0)) {
+    const rar = buscarRareza(rarezaMascota);
+    const vacio = document.createElement("div");
+    vacio.classList.add("rareza-vacio", rar.clase);
+    vacio.textContent = "Apartado " + rar.nombre + " listo · Próximamente clasificaremos las mascotas de esta rareza aquí.";
+    vitrina.appendChild(vacio);
+  }
 }
 
-// ----- Apartado: TEMAS (temas especiales de la tienda + cambio rápido a gratuitos) -----
+// ----- Apartado: TEMAS (organizados por rareza: Poor · Super Rare · Legendary · Especial) -----
 function dibujarTemas(perfil) {
   const actual = window.LeconoTema ? window.LeconoTema.actual() : (document.documentElement.getAttribute("data-tema") || "negro");
   try { localStorage.setItem("lecono-temas-comprados", JSON.stringify(perfil.comprados)); } catch (e) { /* nada */ }
 
-  const cabecera = document.createElement("div");
-  cabecera.classList.add("tienda-paquetes");
-  const badge = document.createElement("span");
-  badge.classList.add("paquete-chip", "activo");
-  badge.textContent = "Temas especiales";
-  cabecera.appendChild(badge);
-  const pista = document.createElement("p");
-  pista.classList.add("tienda-pista");
-  pista.textContent = "Transforman colores, geometría y micro-animaciones en toda la app.";
-  cabecera.appendChild(pista);
-  vitrina.appendChild(cabecera);
+  const pista = rarezaTema === "especial"
+    ? "Paquetes completos: transforman la UI e incluyen banner y mascota exclusiva."
+    : (rarezaTema === "poor"
+      ? "Temas gratuitos incluidos por defecto."
+      : "Ordenados por rareza: Poor · Rare · Super Rare · Epic · Legendary · Especial.");
 
-  TEMAS_TIENDA.forEach(function (t) {
+  vitrina.appendChild(crearBarraRarezas(rarezaTema, function (nueva) {
+    rarezaTema = nueva;
+    dibujar();
+  }, pista));
+
+  const ordenados = ordenarPorRareza(TEMAS_TIENDA).filter(function (t) {
+    return rarezaTema === "todos" || t.rareza === rarezaTema;
+  });
+
+  ordenados.forEach(function (t) {
+    const rar = buscarRareza(t.rareza);
+    const esEspecial = t.rareza === "especial";
     const tarjeta = document.createElement("div");
-    tarjeta.classList.add("articulo", "articulo-tema");
+    tarjeta.classList.add("articulo", "articulo-tema", rar.clase);
+    if (esEspecial) { tarjeta.classList.add("articulo-especial"); }
 
     const vista = document.createElement("div");
     vista.classList.add("banner", "banner-mini", "tema-vista");
@@ -298,8 +299,10 @@ function dibujarTemas(perfil) {
     const tituloFila = document.createElement("div");
     tituloFila.classList.add("tema-titulo-fila");
     const nombre = document.createElement("strong");
+    if (esEspecial) { nombre.classList.add("rareza-arcoiris-txt"); }
     nombre.textContent = t.nombre;
     tituloFila.appendChild(nombre);
+    tituloFila.appendChild(crearBadgeRareza(t.rareza));
     if (t.etiqueta) {
       const et = document.createElement("span");
       et.classList.add("tema-badge");
@@ -315,6 +318,7 @@ function dibujarTemas(perfil) {
 
     const boton = document.createElement("button");
     boton.type = "button";
+    if (esEspecial) { boton.classList.add("btn-especial"); }
     let textoFaltan = "";
     if (enUso) {
       tarjeta.classList.add("en-uso");
@@ -356,30 +360,13 @@ function dibujarTemas(perfil) {
     vitrina.appendChild(tarjeta);
   });
 
-  // Cambio rápido a los temas gratuitos / base (Negro, OG, Dracula...)
-  const bloqueGratis = document.createElement("div");
-  bloqueGratis.classList.add("temas-gratis");
-  const sub = document.createElement("small");
-  sub.classList.add("secundario-texto");
-  sub.textContent = "Temas gratuitos (base)";
-  bloqueGratis.appendChild(sub);
-
-  const filaGratis = document.createElement("div");
-  filaGratis.classList.add("temas-gratis-lista");
-  TEMAS_GRATIS_UI.forEach(function (g) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.classList.add("paquete-chip");
-    if (actual === g.id) { b.classList.add("activo"); }
-    b.textContent = g.nombre;
-    b.addEventListener("click", async function () {
-      await usarTema(g.id);
-      await dibujar();
-    });
-    filaGratis.appendChild(b);
-  });
-  bloqueGratis.appendChild(filaGratis);
-  vitrina.appendChild(bloqueGratis);
+  if (ordenados.length === 0) {
+    const rar = buscarRareza(rarezaTema);
+    const vacio = document.createElement("div");
+    vacio.classList.add("rareza-vacio", rar.clase);
+    vacio.textContent = "Apartado " + rar.nombre + " listo · Próximamente llegarán temas de esta rareza aquí.";
+    vitrina.appendChild(vacio);
+  }
 }
 
 // Barra reutilizable de filtros por rareza (escalable para cualquier apartado de la Tienda)

@@ -1290,6 +1290,118 @@ main > h1, #titulo-app { position: relative; }
 @media (min-width: 900px) { .mascota-vista { --alto-banner: 124px; } }
 .mascota-vista svg { width: auto; height: 100%; max-width: 82%; filter: drop-shadow(0 0 1px rgba(255,255,255,.16)) drop-shadow(0 6px 12px rgba(0,0,0,.35)); }
 
+/* ---- Animaciones propias por mascota (SVG + CSS, activas en Store y Home) ---- */
+.pet-svg .pet-xolo-body,
+.pet-svg .pet-xolo-gills,
+.pet-svg .pet-xolo-tail,
+.pet-svg .pet-duke-body,
+.pet-svg .pet-duke-ears,
+.pet-svg .pet-duke-tail,
+.pet-svg .pet-puerco-body,
+.pet-svg .pet-puerco-fx,
+.pet-svg .pet-po-body,
+.pet-svg .pet-po-sash,
+.pet-svg .pet-po-chi,
+.pet-svg .pet-cthulhu-body,
+.pet-svg .pet-cthulhu-aura,
+.pet-svg .pet-cthulhu-tentacles,
+.pet-svg .pet-cthulhu-beard,
+.pet-svg .pet-cthulhu-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 1) Xolo (Minecraft): salto retro en bloques discretos (steps) */
+.pet-xolo .pet-xolo-body { animation: pet-xolo-step 1.2s steps(2, end) infinite; }
+.pet-xolo .pet-xolo-gills { animation: pet-xolo-gills 1.2s steps(2, end) infinite; }
+.pet-xolo .pet-xolo-tail { transform-origin: left center; animation: pet-xolo-tail 0.8s steps(2, end) infinite; }
+@keyframes pet-xolo-step {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes pet-xolo-gills {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(1.06); }
+}
+@keyframes pet-xolo-tail {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* 2) El Duke (Mickey 1928 / Cuphead): rebote rubber-hose squash-and-stretch vintage */
+.pet-duke .pet-duke-body { transform-origin: center bottom; animation: pet-duke-bounce 0.88s cubic-bezier(.45,.05,.55,.95) infinite; }
+.pet-duke .pet-duke-ears { transform-origin: center top; animation: pet-duke-ears 0.88s ease-in-out infinite; }
+.pet-duke .pet-duke-tail { transform-origin: left bottom; animation: pet-duke-tail 0.44s ease-in-out infinite alternate; }
+@keyframes pet-duke-bounce {
+  0%, 100% { transform: translateY(0) scaleX(1.03) scaleY(0.95); }
+  45% { transform: translateY(-5px) scaleX(0.96) scaleY(1.05); }
+  75% { transform: translateY(1px) scaleX(1.04) scaleY(0.94); }
+}
+@keyframes pet-duke-ears {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2.5px) scaleY(0.94); }
+}
+@keyframes pet-duke-tail {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(9deg); }
+}
+
+/* 3) Puerco Araña (Cómic Marvel): resorte heroico + pulso gráfico */
+.pet-puerco .pet-puerco-body { transform-origin: center bottom; animation: pet-puerco-spring 1.6s cubic-bezier(.22,1.18,.36,1) infinite; }
+.pet-puerco .pet-puerco-fx { animation: pet-puerco-fx 1.6s ease-in-out infinite; }
+@keyframes pet-puerco-spring {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  35% { transform: translateY(-4.5px) rotate(-2deg) scale(1.03); }
+  65% { transform: translateY(1px) rotate(1.2deg) scale(0.98); }
+}
+@keyframes pet-puerco-fx {
+  0%, 100% { transform: scale(0.96); opacity: .88; }
+  35% { transform: scale(1.04); opacity: 1; }
+}
+
+/* 4) Po (Kung Fu Panda): guardia marcial con actitud + faja ondeante */
+.pet-po .pet-po-body { transform-origin: center bottom; animation: pet-po-stance 1.9s ease-in-out infinite; }
+.pet-po .pet-po-sash { transform-origin: left center; animation: pet-po-sash 1.1s ease-in-out infinite alternate; }
+.pet-po .pet-po-chi { animation: pet-po-chi 1.9s ease-in-out infinite; }
+@keyframes pet-po-stance {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg) scaleY(0.98); }
+  50% { transform: translateY(-3.5px) rotate(2deg) scaleY(1.02); }
+}
+@keyframes pet-po-sash {
+  0% { transform: rotate(-6deg) scaleX(0.96); }
+  100% { transform: rotate(8deg) scaleX(1.06); }
+}
+@keyframes pet-po-chi {
+  0%, 100% { opacity: .28; transform: scale(0.96); }
+  50% { opacity: .72; transform: scale(1.05); }
+}
+
+/* 5) Cthulhu (Horror cósmico): levitación siniestra + aura abisal + tentáculos */
+.pet-cthulhu .pet-cthulhu-body { animation: pet-cthulhu-float 3.4s ease-in-out infinite; }
+.pet-cthulhu .pet-cthulhu-aura { animation: pet-cthulhu-aura 3.4s ease-in-out infinite; }
+.pet-cthulhu .pet-cthulhu-tentacles { transform-origin: center top; animation: pet-cthulhu-writh 2.6s ease-in-out infinite alternate; }
+.pet-cthulhu .pet-cthulhu-beard { transform-origin: center top; animation: pet-cthulhu-writh 2.2s ease-in-out infinite alternate-reverse; }
+.pet-cthulhu .pet-cthulhu-eyes { animation: pet-cthulhu-eyes 2.8s ease-in-out infinite; }
+@keyframes pet-cthulhu-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes pet-cthulhu-aura {
+  0%, 100% { opacity: .68; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes pet-cthulhu-writh {
+  0% { transform: skewX(-3deg) scaleY(0.98); }
+  100% { transform: skewX(3deg) scaleY(1.04); }
+}
+@keyframes pet-cthulhu-eyes {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(52,245,197,.45)); }
+  50% { filter: drop-shadow(0 0 6px rgba(52,245,197,.9)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-svg * { animation: none !important; }
+}
+
 /* ---- Filtro discreto de paquetes de mascotas en Tienda ---- */
 .tienda-paquetes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: -2px; }
 .tienda-paquetes-lista { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -1386,7 +1498,7 @@ main > h1, #titulo-app { position: relative; }
 .articulo.rar-poor .banner {
   border-color: rgba(156,163,175,.38);
   background:
-    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--acento, #fff) 11%, transparent), transparent 68%),
+    radial-gradient(circle at 74% 50%, color-mix(in srgb, var(--acento, #fff) 11%, transparent), transparent 68%),
     linear-gradient(160deg, var(--tile-a, #1c1c1c), var(--tile-b, #0d0d0d));
 }
 .banner svg.bn-poor {
@@ -1395,7 +1507,20 @@ main > h1, #titulo-app { position: relative; }
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--acento, #fff) 48%, transparent));
 }
 #banner:has(svg.bn-poor)::after {
-  opacity: .35;
+  opacity: .28;
+}
+/* En Home: arte Poor recargado a la derecha con desvanecido suave a la izquierda para dejar limpio el saludo/XP */
+#banner svg.bn-poor {
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.14) 0%, rgba(0,0,0,.55) 36%, #000 58%);
+  mask-image: linear-gradient(to right, rgba(0,0,0,.14) 0%, rgba(0,0,0,.55) 36%, #000 58%);
+}
+@media (max-width: 899px) {
+  #banner svg.bn-poor {
+    position: absolute; right: 0; top: 32px;
+    width: 100%; height: 162px;
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.08) 0%, rgba(0,0,0,.48) 32%, #000 58%);
+    mask-image: linear-gradient(to right, rgba(0,0,0,.08) 0%, rgba(0,0,0,.48) 32%, #000 58%);
+  }
 }
 html[data-tema="blanco"] .banner svg.bn-poor,
 html[data-tema="mena"] .banner svg.bn-poor,
@@ -1441,12 +1566,17 @@ html:not([data-tema="og"]) .articulo.rar-especial button.btn-especial,
   }
 }
 
-/* Estado vacío para categorías listas (ej. Poor mientras llegan sus 6 diseños) */
+/* Estado vacío para categorías listas (Banners, Mascotas o Temas sin elementos asignados aún) */
 .rareza-vacio {
   grid-column: 1 / -1; padding: 22px 16px; border-radius: 14px; text-align: center;
   font-size: 13px; color: var(--suave, #aaa);
   border: 1px dashed var(--rar-poor); background: rgba(156,163,175,.06);
 }
+.rareza-vacio.rar-rare { border-color: var(--rar-rare); background: rgba(34,197,94,.06); }
+.rareza-vacio.rar-super-rare { border-color: var(--rar-super-rare); background: rgba(59,130,246,.07); }
+.rareza-vacio.rar-epic { border-color: var(--rar-epic); background: rgba(168,85,247,.07); }
+.rareza-vacio.rar-legendary { border-color: var(--rar-legendary); background: rgba(245,184,46,.08); }
+.rareza-vacio.rar-especial { border-color: #ff4ca8; background: rgba(255,76,168,.07); }
 /* ---- Dificultad / prioridad en Pendientes (cálidos → rojo → morado) ---- */
 .pendiente-dif-bloque { display: flex; flex-direction: column; gap: 6px; }
 .pendiente-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -2247,121 +2377,175 @@ html[data-tema="pixel"] .rail-item.activo {
 
 .rail { display: none; }
 
-/* ---- MÓVIL (< 900px): barra inferior fija con scroll horizontal y círculo elevado ---- */
+/* ---- MÓVIL (< 900px): píldora flotante translúcida Liquid Glass estilo WhatsApp ---- */
 @media (max-width: 899px) {
   html.con-rail .rail {
     position: fixed; z-index: 45;
-    left: 0; right: 0; bottom: 0; top: auto; width: 100%;
-    display: block; pointer-events: none;
-    background: transparent !important; border: 0 !important; box-shadow: none !important;
-    backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 0 !important;
+    left: 14px; right: 14px; top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto; max-width: 520px; margin: 0 auto;
+    display: block; pointer-events: auto;
+    border-radius: 9999px !important;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--superficie, #1c1c1e) 66%, transparent) !important;
+    backdrop-filter: blur(22px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+    border: 1px solid color-mix(in srgb, var(--texto, #fff) 16%, transparent) !important;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #000000 18%, transparent),
+      0 14px 36px var(--sombra, rgba(0,0,0,.48)) !important;
     view-transition-name: rail;
   }
-  /* Fondo visual de la barra: empieza 22px abajo del borde superior para dejar sitio al círculo elevado */
-  html.con-rail .rail::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 22px; bottom: 0;
-    background: color-mix(in srgb, var(--superficie, #181818) 92%, transparent);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid color-mix(in srgb, var(--linea, #333) 85%, rgba(255,255,255,.1));
-    box-shadow: 0 -8px 26px var(--sombra, rgba(0,0,0,.4));
-    pointer-events: auto;
-  }
-  /* Carrusel deslizable hacia la derecha (sin scrollbar visible, con snap suave) */
+  html.con-rail .rail::before { content: none; display: none; }
+
+  /* Carrusel horizontal fluido dentro de la píldora (sin scrollbar visible) */
   html.con-rail .rail-pista {
-    position: relative; z-index: 1; pointer-events: auto;
-    display: flex; flex-direction: row; align-items: flex-end; gap: 4px;
+    position: relative; z-index: 1;
+    display: flex; flex-direction: row; align-items: center; gap: 4px;
     overflow-x: auto; overflow-y: hidden;
     scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 24px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px;
   }
   html.con-rail .rail-pista::-webkit-scrollbar { display: none; }
   html.con-rail .rail-grupo, html.con-rail .rail-pie {
     display: contents; border: 0; margin: 0; padding: 0;
   }
 
+  /* Ítem inactivo: icono outline + etiqueta corta legible */
   html.con-rail .rail-item {
-    flex: 0 0 auto; min-width: 74px; padding: 4px 6px 2px;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px;
-    text-decoration: none; color: var(--suave, #9a9a9a);
+    flex: 0 0 auto; min-width: 72px; padding: 7px 12px 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    text-decoration: none; color: color-mix(in srgb, var(--texto, #fff) 78%, transparent);
     scroll-snap-align: center; -webkit-tap-highlight-color: transparent;
-    background: transparent !important; border: 0 !important; box-shadow: none !important;
-    width: auto; height: auto; border-radius: 0;
+    background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important;
+    width: auto; height: auto; border-radius: 9999px !important;
+    transition: background .22s ease, color .22s ease, transform .18s cubic-bezier(.2,.8,.2,1), border-color .22s ease, box-shadow .22s ease;
   }
   html.con-rail .rail-ico {
-    width: 34px; height: 34px; border-radius: 50%;
+    width: 24px; height: 24px; border-radius: 0;
     display: flex; align-items: center; justify-content: center;
-    transition: transform .22s cubic-bezier(.2,.8,.2,1), background .22s ease, color .22s ease, box-shadow .22s ease;
+    background: transparent !important; box-shadow: none !important; margin: 0 !important; transform: none !important;
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), color .2s ease;
   }
-  html.con-rail .rail-ico svg { width: 21px; height: 21px; display: block; }
+  html.con-rail .rail-ico svg { width: 22px; height: 22px; display: block; }
   html.con-rail .rail-etiqueta {
     display: block; font-size: 11px; font-weight: 600; letter-spacing: .01em; line-height: 1.15;
     white-space: nowrap; transition: color .2s ease;
   }
-  html.con-rail .rail-item:active .rail-ico { transform: scale(.9); }
+  html.con-rail .rail-item:active { transform: scale(.94); }
 
-  /* Icono activo: círculo elevado con aro curvo del color del fondo (estilo referencia 1) */
-  html.con-rail .rail-item.activo { color: var(--texto, #fff); }
-  html.con-rail .rail-item.activo .rail-ico {
-    width: 46px; height: 46px; margin-top: -12px;
-    transform: translateY(-10px);
-    background: var(--acento, #fff); color: var(--on-acento, #000);
-    box-shadow: 0 0 0 6px var(--fondo, #0a0a0a), 0 8px 18px var(--sombra, rgba(0,0,0,.45));
+  /* Ítem activo: cápsula interna redondeada con mayor contraste e icono relleno (estilo Chats en WhatsApp) */
+  html.con-rail .rail-item.activo {
+    background: color-mix(in srgb, var(--fondo, #000) 56%, color-mix(in srgb, var(--texto, #fff) 14%, transparent)) !important;
+    border-color: color-mix(in srgb, var(--texto, #fff) 14%, transparent) !important;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent), 0 4px 12px rgba(0,0,0,.22) !important;
+    color: var(--texto, #fff) !important;
   }
-  html.con-rail .rail-item.activo .rail-ico svg { width: 22px; height: 22px; }
-  html.con-rail .rail-item.activo .rail-etiqueta { color: var(--acento, #fff); font-weight: 700; }
+  html.con-rail .rail-item.activo .rail-ico { color: inherit !important; }
+  html.con-rail .rail-item.activo .rail-ico svg { width: 23px; height: 23px; }
+  html.con-rail .rail-item.activo .rail-etiqueta { color: inherit; font-weight: 700; }
 
-  /* Adaptación de la barra inferior a cada tema */
-  html[data-tema="negro"].con-rail .rail::before { background: rgba(11,11,11,.94); border-top-color: #2c2c2c; }
-  html[data-tema="og"].con-rail .rail::before { background: rgba(20,25,38,.78); border-top-color: rgba(255,255,255,.16); }
-  html[data-tema="og"].con-rail .rail-item.activo .rail-ico { background: linear-gradient(135deg, #ffffff, #cfe0ff); color: #0f1522; }
-  html[data-tema="dracula"].con-rail .rail::before { background: rgba(14,6,16,.94); border-top-color: rgba(239,59,82,.35); }
-  html[data-tema="dracula"].con-rail .rail-item.activo .rail-ico { background: linear-gradient(135deg, #ef3b52, #9333ea); color: #fff; }
-  html[data-tema="dune"].con-rail .rail::before { background: rgba(24,14,8,.95); border-top: 2px solid var(--linea); }
-  html[data-tema="dune"].con-rail .rail-item.activo .rail-ico {
-    background: var(--acento); color: var(--on-acento);
-    box-shadow: 0 0 0 6px var(--fondo), 0 0 14px rgba(47,228,238,.45);
+  /* Adaptación Liquid Glass a cada tema (manteniendo translucidez y contraste limpio) */
+  html[data-tema="negro"].con-rail .rail {
+    background: rgba(24, 24, 27, .58) !important;
+    border-color: rgba(255, 255, 255, .16) !important;
   }
-  html[data-tema="graduation"].con-rail .rail::before {
-    background: rgba(22, 10, 38, .95); border-top: 2px solid var(--grad-tinta);
-    box-shadow: 0 -2px 0 rgba(255,76,168,.55), 0 -10px 24px rgba(9,4,16,.65);
+  html[data-tema="negro"].con-rail .rail-item.activo {
+    background: rgba(5, 5, 7, .76) !important;
+    border-color: rgba(255, 255, 255, .14) !important;
+    color: #ffffff !important;
   }
-  html[data-tema="graduation"].con-rail .rail-item.activo .rail-ico {
-    background: linear-gradient(135deg, var(--grad-rosa), var(--grad-oro)); color: #12061d;
-    border: 2px solid var(--grad-tinta);
-    box-shadow: 0 0 0 5px var(--fondo), 0 0 16px rgba(255,76,168,.48);
-  }
-  html[data-tema="graduation"].con-rail .rail-item.activo .rail-etiqueta { color: var(--grad-oro); }
-  html[data-tema="mena"].con-rail .rail::before {
-    background: rgba(255,248,252,.94); border-top: 1.5px solid #f2c4d9;
-    box-shadow: 0 -8px 24px rgba(180,62,110,.12);
-  }
-  html[data-tema="mena"].con-rail .rail-item.activo .rail-ico {
-    background: linear-gradient(135deg, #e0568a, #c73c71); color: #ffffff;
-    box-shadow: 0 0 0 6px #fff6fa, 0 8px 18px rgba(217,79,130,.32);
-  }
-  html[data-tema="pixel"].con-rail .rail::before {
-    background: #d6d5d0; backdrop-filter: none; -webkit-backdrop-filter: none;
-    border-top: 2px solid #141418;
-    box-shadow: inset 0 2px 0 #ffffff;
-  }
-  html[data-tema="pixel"].con-rail .rail-item.activo .rail-ico {
-    border-radius: 0; background: #1842b8; color: #ffffff;
-    border: 2px solid #141418;
-    box-shadow: 0 0 0 5px #e5e4de, 3px 3px 0 #141418;
-  }
-  html[data-tema="pixel"].con-rail .rail-item { color: #141418; }
-  html[data-tema="pixel"].con-rail .rail-item.activo .rail-etiqueta { color: #1842b8; }
 
-  /* Contenido a todo lo ancho en móvil + espacio seguro inferior para no tapar nada */
+  html[data-tema="og"].con-rail .rail {
+    background: rgba(22, 28, 44, .56) !important;
+    border-color: rgba(186, 212, 255, .24) !important;
+  }
+  html[data-tema="og"].con-rail .rail-item.activo {
+    background: rgba(10, 16, 30, .74) !important;
+    border-color: rgba(138, 180, 255, .36) !important;
+    color: #ffffff !important;
+  }
+  html[data-tema="og"].con-rail .rail-item.activo .rail-etiqueta { color: #cfe0ff; }
+
+  html[data-tema="dracula"].con-rail .rail {
+    background: rgba(26, 11, 28, .62) !important;
+    border-color: rgba(239, 59, 82, .32) !important;
+  }
+  html[data-tema="dracula"].con-rail .rail-item.activo {
+    background: rgba(10, 4, 12, .78) !important;
+    border-color: rgba(239, 59, 82, .45) !important;
+    color: #ff6b7f !important;
+  }
+
+  html[data-tema="dune"].con-rail .rail {
+    background: rgba(34, 20, 11, .64) !important;
+    border-color: rgba(240, 154, 62, .34) !important;
+  }
+  html[data-tema="dune"].con-rail .rail-item.activo {
+    background: rgba(14, 8, 4, .78) !important;
+    border-color: rgba(47, 228, 238, .42) !important;
+    color: var(--acento, #f09a3e) !important;
+  }
+
+  html[data-tema="graduation"].con-rail .rail {
+    background: rgba(34, 15, 56, .62) !important;
+    border-color: rgba(255, 76, 168, .38) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 14px 36px rgba(10, 4, 18, .58) !important;
+  }
+  html[data-tema="graduation"].con-rail .rail-item.activo {
+    background: rgba(15, 6, 26, .8) !important;
+    border-color: rgba(255, 211, 77, .48) !important;
+    color: var(--grad-oro, #ffd34d) !important;
+  }
+
+  html[data-tema="mena"].con-rail .rail {
+    background: rgba(255, 244, 250, .68) !important;
+    border-color: rgba(217, 79, 130, .28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .82), 0 12px 30px rgba(180, 62, 110, .18) !important;
+  }
+  html[data-tema="mena"].con-rail .rail-item { color: rgba(76, 33, 56, .74); }
+  html[data-tema="mena"].con-rail .rail-item.activo {
+    background: rgba(217, 79, 130, .18) !important;
+    border-color: rgba(217, 79, 130, .35) !important;
+    color: #c73c71 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65) !important;
+  }
+
+  html[data-tema="blanco"].con-rail .rail {
+    background: rgba(246, 246, 248, .7) !important;
+    border-color: rgba(17, 17, 17, .12) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 12px 30px rgba(0, 0, 0, .14) !important;
+  }
+  html[data-tema="blanco"].con-rail .rail-item { color: rgba(17, 17, 17, .65); }
+  html[data-tema="blanco"].con-rail .rail-item.activo {
+    background: rgba(17, 17, 17, .11) !important;
+    border-color: rgba(17, 17, 17, .14) !important;
+    color: #111111 !important;
+  }
+
+  html[data-tema="pixel"].con-rail .rail {
+    background: rgba(226, 225, 219, .76) !important;
+    border-color: rgba(20, 20, 24, .32) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 10px 26px rgba(20, 20, 24, .24) !important;
+  }
+  html[data-tema="pixel"].con-rail .rail-item { color: rgba(20, 20, 24, .78); }
+  html[data-tema="pixel"].con-rail .rail-item.activo {
+    background: rgba(24, 66, 184, .18) !important;
+    border-color: rgba(24, 66, 184, .42) !important;
+    color: #1842b8 !important;
+  }
+
+  /* Contenido a todo lo ancho en móvil + espacio seguro inferior para que la píldora no tape nada */
   html.con-rail body {
-    padding: 16px 16px calc(98px + env(safe-area-inset-bottom, 0px)) 16px;
+    padding: 16px 16px calc(106px + env(safe-area-inset-bottom, 0px)) 16px;
     box-sizing: border-box;
     min-height: 100dvh;
   }
   html.con-rail #banner { top: -16px; left: -16px; width: 100vw; }
-  html.con-rail .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-  html.con-rail .toast-grande { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+  html.con-rail .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  html.con-rail .toast-grande { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Ocultar "← Volver al menú" cuando la navegación está activa (se conservan "← Mis blogs" y "← Mis cuentas") */

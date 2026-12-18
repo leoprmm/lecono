@@ -4,7 +4,7 @@
 //                  portada (url), creador (director/creador/autor/cantante), anio, extra (álbum, cadena...) }
 // También lee lo VIEJO (colecciones "peliculas" y "porver") para que no se pierda nada:
 //   peliculas: calificacion 5,4,3,2,1  ->  S,A,B,C,D        porver: título  ->  "Película", por ver
-// Categorías: 4 base (Películas, Series, Libros, Canciones) con búsqueda automática por API pública,
+// Categorías: 3 base (Películas, Series, Canciones) con búsqueda automática por API pública,
 // más las PERSONALIZADAS que creas con el botón + (se guardan en tu perfil: perfil.rankCategorias).
 // En las personalizadas la búsqueda automática se oculta: todo es manual.
 import {
@@ -17,7 +17,7 @@ import { fechaDeHoy, formatearFecha } from "./fechas.js";
 import { fuenteDe } from "./rank-apis.js";
 
 // ===== AJUSTES =====
-const TIPOS_BASE = ["Películas", "Series", "Libros", "Canciones"];          // categorías fijas (con búsqueda por API)
+const TIPOS_BASE = ["Películas", "Series", "Canciones"];                   // categorías fijas (con búsqueda por API)
 const TIERS = ["S", "A", "B", "C", "D", "E", "F"];                         // de mejor a peor
 const CLAVE_CACHE = "lecono-rank";
 const CLAVE_CATS = "lecono-rank-categorias";
@@ -84,7 +84,6 @@ function portadaSegura(url) { return /^https:\/\//i.test(texto(url)) ? texto(url
 const ICONOS = {
   "Películas": '<path d="M4 6h16v12H4z"/><path d="M8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4"/>',
   "Series": '<rect x="3.5" y="6" width="17" height="11.5" rx="2"/><path d="M9 20.5h6M8.5 3l3.5 3 3.5-3"/>',
-  "Libros": '<path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9.5"/>',
   "Canciones": '<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
   otro: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'
 };
