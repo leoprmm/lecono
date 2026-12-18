@@ -33,11 +33,11 @@
         <p>Listas que suman solas: el mandado, gastos, calificaciones...</p>
 
         <form id="formulario-cuenta" class="formulario-vertical">
-          <input type="text" id="titulo-cuenta" placeholder="Nombre (ej. Mandado del sábado)" maxlength="60" required>
+          <input type="text" id="titulo-cuenta" placeholder="Nombre" maxlength="60" required>
           <!-- Tipo de cuenta: define cómo se calcula -->
           <select id="tipo-cuenta">
-            <option value="dinero">💲 Dinero (suma y resta: mandado, gastos)</option>
-            <option value="promedio">🎓 Promedio ponderado (calificaciones)</option>
+            <option value="dinero">💲 Dinero</option>
+            <option value="promedio">🎓 Promedio</option>
           </select>
           <button type="submit" class="btn-add">ADD</button>
         </form>
@@ -58,10 +58,10 @@
         <form id="formulario-renglon" class="formulario-vertical">
           <input type="text" id="concepto" placeholder="Concepto" maxlength="60" required>
 
-          <!-- Solo en tipo "dinero": + (ingreso) o − (gasto) -->
+          <!-- Solo en tipo "dinero": + ingreso o − gasto -->
           <select id="signo">
-            <option value="-1">− Gasto (resta)</option>
-            <option value="1">+ Ingreso (suma)</option>
+            <option value="-1">− Gasto</option>
+            <option value="1">+ Ingreso</option>
           </select>
 
           <!-- Monto (dinero) o calificación (promedio); inputmode="decimal" saca el teclado con punto en el celular -->

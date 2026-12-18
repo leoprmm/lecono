@@ -10,7 +10,8 @@ import {
 import { fechaDeHoy } from "./fechas.js";
 import { BANNERS, buscarBanner } from "./banners.js";
 import { fuegosArtificiales } from "./fuegos.js";      // fuegos artificiales al subir de nivel
-import { pintarMascotas, buscarMascota } from "./mascotas.js";        // mascotas (Lulu...) en el inicio
+import { pintarMascotas, buscarMascota } from "./mascotas.js";        // mascotas en el inicio
+import { buscarTema, claveCompraTema } from "./temas.js";             // temas especiales de la tienda
 
 // ===== TABLA DE PREMIOS (puntos de experiencia por cada cosa que haces) =====
 // Cámbialos a tu gusto. Lo difícil/constante vale más; lo fácil de repetir vale poco.
@@ -177,10 +178,35 @@ export async function comprarMascota(id) {
   return perfil;
 }
 
-// Elige tu mascota y dónde aparece. mascota = { id, lugares:["barra","titulo",...] } | { id:"ninguna" }
+// Elige tu mascota y dónde aparece. mascota = { id, lugares:[...] } | { id:"ninguna" }
 export async function usarMascota(mascota) {
   const perfil = await leerPerfil();
   await updateDoc(doc(db, "perfil", perfil.id), { mascota: mascota });
+}
+
+// Comprar un tema especial de la tienda (se guarda como "tema-<id>" en perfil.comprados)
+export async function comprarTema(id) {
+  const t = buscarTema(id);
+  if (!t) { throw new Error("Ese tema no existe"); }
+  const perfil = await leerPerfil();
+  const clave = claveCompraTema(id);
+  if (t.precio === 0 || perfil.comprados.indexOf(clave) !== -1) { return perfil; }
+  if (perfil.monedas < t.precio) { throw new Error("Te faltan " + (t.precio - perfil.monedas) + " monedas"); }
+  perfil.comprados.push(clave);
+  perfil.monedas -= t.precio;
+  await updateDoc(doc(db, "perfil", perfil.id), { comprados: perfil.comprados, monedas: perfil.monedas });
+  try { localStorage.setItem("lecono-temas-comprados", JSON.stringify(perfil.comprados)); } catch (e) { /* nada */ }
+  return perfil;
+}
+
+// Aplica un tema (gratuito o especial) al instante y lo deja guardado en el dispositivo
+export function usarTema(id) {
+  if (window.LeconoTema) {
+    return window.LeconoTema.aplicar(id, true);
+  }
+  document.documentElement.setAttribute("data-tema", id);
+  try { localStorage.setItem("lecono-tema", id); } catch (e) { /* nada */ }
+  return id;
 }
 
 // ===== PINTAR EL BANNER en un <div class="banner"> =====

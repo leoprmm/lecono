@@ -515,194 +515,7 @@ details.porver[open] summary { margin-bottom: 8px; }
 
 
 /* =====================================================================
-   TEMAS de Lecono  ·  pega este archivo COMPLETO al FINAL de style.css
-/* ---- BASE ---- */
-html:not([data-tema="og"]) { background: var(--fondo); color-scheme: dark; }
-html:not([data-tema="og"]) body {
-  background: radial-gradient(900px 420px at 50% -80px, var(--brillo) 0%, var(--fondo) 70%) no-repeat, var(--fondo);
-  color: var(--texto);
-  font-family: var(--fuente);
-  -webkit-font-smoothing: antialiased;
-}
-html:not([data-tema="og"]) ::selection { background: var(--acento); color: var(--on-acento); }
-html:not([data-tema="og"]) main { position: relative; background: transparent; border-radius: 0; padding: 12px 0; animation: entra .35s ease-out both; }
-@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { html:not([data-tema="og"]) main { animation: none; } }
-
-/* ---- TÍTULOS ---- */
-html:not([data-tema="og"]) h1 { font-weight: 300; font-size: 34px; letter-spacing: .02em; margin-bottom: 18px; color: var(--texto); }
-html:not([data-tema="og"]) h1::after { content: ""; display: block; width: 34px; height: 2px; background: var(--acento); margin-top: 10px; border-radius: 2px; }
-html:not([data-tema="og"]) h2 { font-weight: 500; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--suave); }
-html:not([data-tema="og"]) p, html:not([data-tema="og"]) .secundario-texto, html:not([data-tema="og"]) .blog-resumen, html:not([data-tema="og"]) .nota-fecha { color: var(--suave); }
-html:not([data-tema="og"]) .nota-texto, html:not([data-tema="og"]) .blogs li a, html:not([data-tema="og"]) #resultados-busqueda li a { color: var(--texto); }
-html:not([data-tema="og"]) .volver { color: var(--suave); text-decoration: none; letter-spacing: .04em; font-size: 14px; }
-@media (hover: hover) { html:not([data-tema="og"]) .volver:hover { color: var(--acento); } }
-
-/* ---- MENÚ: lo ÚNICO en cuadros ---- */
-html:not([data-tema="og"]) .menu { gap: 14px; }
-html:not([data-tema="og"]) .modulo {
-  background: linear-gradient(160deg, var(--tile-a) 0%, var(--tile-b) 100%);
-  border: 1px solid var(--linea);
-  border-radius: 22px;
-  color: var(--texto);
-  transition: border-color .2s, transform .2s, box-shadow .2s;
-}
-html:not([data-tema="og"]) .modulo .nombre { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--suave); }
-@media (hover: hover) {
-  html:not([data-tema="og"]) .modulo:hover { border-color: var(--acento); transform: translateY(-2px); box-shadow: 0 8px 24px var(--sombra); }
-  html:not([data-tema="og"]) .modulo:hover .nombre { color: var(--acento); }
-}
-html:not([data-tema="og"]) .modulo:active { transform: scale(.97); }
-html:not([data-tema="og"]) .aviso { color: var(--acento); letter-spacing: .06em; }
-
-/* ---- LISTAS: renglones planos ---- */
-html:not([data-tema="og"]) li { background: transparent; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; padding: 14px 2px; color: var(--texto); }
-html:not([data-tema="og"]) li:last-child { border-bottom: 0; }
-html:not([data-tema="og"]) .blogs li, html:not([data-tema="og"]) .blogs li a { background: transparent; }
-html:not([data-tema="og"]) .blogs li a { padding: 14px 2px; }
-html:not([data-tema="og"]) li.dia-titulo { border-bottom: 0; padding: 18px 0 2px; color: var(--acento); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
-html:not([data-tema="og"]) li.vacio { color: var(--suave); text-align: center; }
-html:not([data-tema="og"]) li.hecha { opacity: .45; }
-html:not([data-tema="og"]) li.con-barra { overflow: visible; }
-html:not([data-tema="og"]) .barra-categoria { width: 3px; border-radius: 3px; top: 12px; bottom: 12px; }
-html:not([data-tema="og"]) .renglones li.renglon { border-left: 2px solid var(--linea); padding-left: 12px; }
-html:not([data-tema="og"]) .renglones li.suma { border-left-color: #6fbf8b; }
-html:not([data-tema="og"]) .renglones li.resta { border-left-color: #d46a6a; }
-
-/* ---- CAMPOS Y BOTONES ---- */
-html:not([data-tema="og"]) input, html:not([data-tema="og"]) select, html:not([data-tema="og"]) textarea {
-  background: var(--superficie); color: var(--texto); border: 1px solid var(--linea); border-radius: 12px;
-  transition: border-color .2s, box-shadow .2s;
-}
-html:not([data-tema="og"]) input:focus, html:not([data-tema="og"]) select:focus, html:not([data-tema="og"]) textarea:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px var(--anillo); }
-html:not([data-tema="og"]) ::placeholder { color: var(--suave); opacity: .6; }
-html:not([data-tema="og"]) button { background: var(--boton); color: var(--on-boton); border: 0; border-radius: 12px; font-weight: 600; letter-spacing: .02em; transition: transform .15s, background .2s; }
-@media (hover: hover) { html:not([data-tema="og"]) button:hover { background: var(--acento); color: var(--on-acento); } }
-html:not([data-tema="og"]) button:active { transform: scale(.97); }
-html:not([data-tema="og"]) .secundario, html:not([data-tema="og"]) li button, html:not([data-tema="og"]) .acciones button, html:not([data-tema="og"]) .nota-botones button { background: transparent; color: var(--suave); border: 1px solid var(--linea); font-weight: 500; }
-@media (hover: hover) { html:not([data-tema="og"]) .secundario:hover, html:not([data-tema="og"]) li button:hover { background: transparent; color: var(--acento); border-color: var(--acento); } }
-html:not([data-tema="og"]) .chip { background: transparent; color: var(--suave); border: 1px solid var(--linea); font-weight: 500; }
-html:not([data-tema="og"]) .chip.activo { background: var(--acento); color: var(--on-acento); border-color: var(--acento); }
-@media (hover: hover) { html:not([data-tema="og"]) .chip:hover { background: transparent; color: var(--acento); border-color: var(--acento); } html:not([data-tema="og"]) .chip.activo:hover { background: var(--acento); color: var(--on-acento); } }
-html:not([data-tema="og"]) input[type="checkbox"] { accent-color: var(--acento); }
-html:not([data-tema="og"]) .resumen { background: transparent; border: 0; border-left: 2px solid var(--acento); border-radius: 0; padding: 4px 0 4px 14px; }
-html:not([data-tema="og"]) .resumen-grande { font-weight: 300; letter-spacing: .01em; color: var(--texto); }
-html:not([data-tema="og"]) details.porver summary { background: transparent; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; color: var(--suave); letter-spacing: .06em; }
-
-
-
-/* ---- PALABRA DEL DÍA (cuadrito arriba a la derecha; vale en todos los temas) ---- */
-.palabra-caja { position: absolute; top: 6px; right: 0; z-index: 5; }
-.palabra-caja summary {
-  list-style: none; cursor: pointer; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(160deg, var(--tile-a), var(--tile-b)); border: 1px solid var(--linea); border-radius: 14px;
-  color: var(--acento); font-size: 16px; font-weight: 600; padding: 0; margin: 0; transition: border-color .2s;
-}
-.palabra-caja summary::-webkit-details-marker { display: none; }
-.palabra-caja[open] summary { border-color: var(--acento); }
-.palabra-caja .palabra-popover {
-  position: absolute; top: 54px; right: 0; width: min(300px, calc(100vw - 32px));
-  background: var(--superficie); border: 1px solid var(--linea); border-radius: 16px; padding: 16px;
-  box-shadow: 0 16px 40px var(--sombra); animation: entra .2s ease-out both;
-}
-.palabra-popover .palabra { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
-.palabra-popover .palabra p { margin: 0 0 6px; }
-.palabra-popover .palabra p:first-child { color: var(--texto); font-size: 24px; font-weight: 300; }
-
-/* ---- SALIR y selector de tema (valen en TODOS los temas, incluido og) ---- */
-.fila-botones { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
-.fila-botones .secundario { margin-top: 0; width: auto; }
-.selector-tema { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: #999; font-size: 14px; }
-.selector-tema select { width: auto; flex: 1; }
-
-/* ================== COLORES DE CADA TEMA ================== */
-/* Cada línea es un color con un trabajo:
-   fondo = fondo de la página · brillo = resplandor de arriba · superficie = campos y popovers
-   tile-a / tile-b = degradado de los cuadros del menú · linea = bordes · texto / suave = letras
-   acento = detalle de color · on-acento = letra sobre el acento · boton / on-boton = botón principal
-   anillo = halo al escribir en un campo · sombra = sombras · fuente = tipo de letra */
-
-/* NEGRO ELEGANTE (el default: es el que vale si no escoges nada) */
-:root {
-  --fondo: #0a0a0a; --brillo: #1b1b1b; --superficie: #131313; --tile-a: #161616; --tile-b: #0e0e0e;
-  --linea: #242424; --texto: #ededed; --suave: #8c8c8c;
-  --acento: #d4b483; --on-acento: #0a0a0a; --boton: #ededed; --on-boton: #0a0a0a;
-  --anillo: rgba(212,180,131,.15); --sombra: rgba(0,0,0,.6);
-  --fuente: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-}
-
-/* BLANCO: todo claro y limpio */
-html[data-tema="blanco"] {
-  --fondo: #ffffff; --brillo: #f3f3f3; --superficie: #f6f6f6; --tile-a: #ffffff; --tile-b: #f4f4f4;
-  --linea: #e4e4e4; --texto: #111111; --suave: #6b6b6b;
-  --acento: #111111; --on-acento: #ffffff; --boton: #111111; --on-boton: #ffffff;
-  --anillo: rgba(0,0,0,.08); --sombra: rgba(0,0,0,.12);
-  color-scheme: light;
-}
-
-/* OBSIDIANA: gris carbón con morado, como la app Obsidian */
-html[data-tema="obsidiana"] {
-  --fondo: #161616; --brillo: #241f3a; --superficie: #202020; --tile-a: #232323; --tile-b: #1b1b1b;
-  --linea: #363636; --texto: #dadada; --suave: #9a9a9a;
-  --acento: #8b7cf6; --on-acento: #ffffff; --boton: #7f6df2; --on-boton: #ffffff;
-  --anillo: rgba(139,124,246,.25); --sombra: rgba(0,0,0,.55);
-}
-
-/* MATRIX: negro y verde fósforo, letra de terminal */
-html[data-tema="matrix"] {
-  --fondo: #000000; --brillo: #04210b; --superficie: #020a04; --tile-a: #031208; --tile-b: #000000;
-  --linea: #0c4a1a; --texto: #00ff41; --suave: #00a82d;
-  --acento: #00ff41; --on-acento: #000000; --boton: #00ff41; --on-boton: #000000;
-  --anillo: rgba(0,255,65,.25); --sombra: rgba(0,255,65,.18);
-  --fuente: "Courier New", Consolas, Menlo, monospace;
-}
-html[data-tema="matrix"] h1 { text-shadow: 0 0 10px rgba(0,255,65,.6); }
-
-/* DRACULA (el clásico de los editores) */
-html[data-tema="dracula"] {
-  --fondo: #282a36; --brillo: #353849; --superficie: #303341; --tile-a: #343746; --tile-b: #2b2d3a;
-  --linea: #44475a; --texto: #f8f8f2; --suave: #8f9bc7;
-  --acento: #bd93f9; --on-acento: #282a36; --boton: #bd93f9; --on-boton: #282a36;
-  --anillo: rgba(189,147,249,.25); --sombra: rgba(0,0,0,.5);
-}
-
-/* MONOKAI */
-html[data-tema="monokai"] {
-  --fondo: #272822; --brillo: #34352c; --superficie: #2f3029; --tile-a: #33342c; --tile-b: #2a2b25;
-  --linea: #49483e; --texto: #f8f8f2; --suave: #a59f85;
-  --acento: #a6e22e; --on-acento: #272822; --boton: #a6e22e; --on-boton: #272822;
-  --anillo: rgba(166,226,46,.22); --sombra: rgba(0,0,0,.5);
-}
-
-/* SOLARIZED DARK */
-html[data-tema="solarized"] {
-  --fondo: #002b36; --brillo: #07414f; --superficie: #073642; --tile-a: #08404e; --tile-b: #00323d;
-  --linea: #15515f; --texto: #eee8d5; --suave: #839496;
-  --acento: #2aa198; --on-acento: #002b36; --boton: #2aa198; --on-boton: #002b36;
-  --anillo: rgba(42,161,152,.25); --sombra: rgba(0,0,0,.45);
-}
-
-/* CORZ: negro con rojos en distintas tonalidades (guinda, carmesí, coral) */
-html[data-tema="corz"] {
-  --fondo: #050505; --brillo: #2b0a0d; --superficie: #0f0808; --tile-a: #1a0a0c; --tile-b: #0a0405;
-  --linea: #3d1216; --texto: #f4e7e7; --suave: #a97c80;
-  --acento: #e53935; --on-acento: #ffffff; --boton: #c62828; --on-boton: #ffffff;
-  --anillo: rgba(229,57,53,.28); --sombra: rgba(120,0,10,.45);
-}
-
-/* Detalles en otras tonalidades de rojo */
-html[data-tema="corz"] h1::after { background: linear-gradient(90deg, #ff6e6e, #b71c1c); width: 44px; }
-html[data-tema="corz"] li.dia-titulo { color: #ff7b7b; }
-html[data-tema="corz"] .saludo span, html[data-tema="corz"] .aviso { color: #ff8a80; }
-html[data-tema="corz"] .modulo:hover { border-color: #ff5252; }
-html[data-tema="corz"] .modulo .nombre { color: #c96a6e; }
-html[data-tema="corz"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
-html[data-tema="corz"] .resumen { border-left-color: #ff5252; }
-
-/* =====================================================================
-   TEMAS de Lecono  ·  pega este archivo COMPLETO al FINAL de style.css
-   (si ya habías pegado la versión anterior de tema.css, BÓRRALA y deja solo esta)
-
+   TEMAS de Lecono
    Cómo funciona:
    - Cada tema es un grupito de colores (variables) con nombre. Todo el diseño usa esas variables.
    - tema.js pone el atributo data-tema="..." en <html> y aquí abajo cada tema define sus colores.
@@ -816,7 +629,7 @@ html:not([data-tema="og"]) details.porver summary { background: transparent; bor
    acento = detalle de color · on-acento = letra sobre el acento · boton / on-boton = botón principal
    anillo = halo al escribir en un campo · sombra = sombras · fuente = tipo de letra */
 
-/* NEGRO ELEGANTE (el default: es el que vale si no escoges nada) */
+/* NEGRO (default gratuito: es el que vale si no escoges nada) */
 :root {
   --fondo: #0a0a0a; --brillo: #1b1b1b; --superficie: #131313; --tile-a: #161616; --tile-b: #0e0e0e;
   --linea: #242424; --texto: #ededed; --suave: #8c8c8c;
@@ -852,45 +665,21 @@ html[data-tema="matrix"] {
 }
 html[data-tema="matrix"] h1 { text-shadow: 0 0 10px rgba(0,255,65,.6); }
 
-/* DRACULA (el clásico de los editores) */
+/* DRACULA (antes Corz): negro con rojos en distintas tonalidades (guinda, carmesí, coral) */
 html[data-tema="dracula"] {
-  --fondo: #282a36; --brillo: #353849; --superficie: #303341; --tile-a: #343746; --tile-b: #2b2d3a;
-  --linea: #44475a; --texto: #f8f8f2; --suave: #8f9bc7;
-  --acento: #bd93f9; --on-acento: #282a36; --boton: #bd93f9; --on-boton: #282a36;
-  --anillo: rgba(189,147,249,.25); --sombra: rgba(0,0,0,.5);
-}
-
-/* MONOKAI */
-html[data-tema="monokai"] {
-  --fondo: #272822; --brillo: #34352c; --superficie: #2f3029; --tile-a: #33342c; --tile-b: #2a2b25;
-  --linea: #49483e; --texto: #f8f8f2; --suave: #a59f85;
-  --acento: #a6e22e; --on-acento: #272822; --boton: #a6e22e; --on-boton: #272822;
-  --anillo: rgba(166,226,46,.22); --sombra: rgba(0,0,0,.5);
-}
-
-/* SOLARIZED DARK */
-html[data-tema="solarized"] {
-  --fondo: #002b36; --brillo: #07414f; --superficie: #073642; --tile-a: #08404e; --tile-b: #00323d;
-  --linea: #15515f; --texto: #eee8d5; --suave: #839496;
-  --acento: #2aa198; --on-acento: #002b36; --boton: #2aa198; --on-boton: #002b36;
-  --anillo: rgba(42,161,152,.25); --sombra: rgba(0,0,0,.45);
-}
-
-/* CORZ: negro con rojos en distintas tonalidades (guinda, carmesí, coral) */
-html[data-tema="corz"] {
   --fondo: #050505; --brillo: #2b0a0d; --superficie: #0f0808; --tile-a: #1a0a0c; --tile-b: #0a0405;
   --linea: #3d1216; --texto: #f4e7e7; --suave: #a97c80;
   --acento: #e53935; --on-acento: #ffffff; --boton: #c62828; --on-boton: #ffffff;
   --anillo: rgba(229,57,53,.28); --sombra: rgba(120,0,10,.45);
 }
 /* Detalles en otras tonalidades de rojo */
-html[data-tema="corz"] h1::after { background: linear-gradient(90deg, #ff6e6e, #b71c1c); width: 44px; }
-html[data-tema="corz"] li.dia-titulo { color: #ff7b7b; }
-html[data-tema="corz"] .saludo span, html[data-tema="corz"] .aviso { color: #ff8a80; }
-html[data-tema="corz"] .modulo:hover { border-color: #ff5252; }
-html[data-tema="corz"] .modulo .nombre { color: #c96a6e; }
-html[data-tema="corz"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
-html[data-tema="corz"] .resumen { border-left-color: #ff5252; }
+html[data-tema="dracula"] h1::after { background: linear-gradient(90deg, #ff6e6e, #b71c1c); width: 44px; }
+html[data-tema="dracula"] li.dia-titulo { color: #ff7b7b; }
+html[data-tema="dracula"] .saludo span, html[data-tema="dracula"] .aviso { color: #ff8a80; }
+html[data-tema="dracula"] .modulo:hover { border-color: #ff5252; }
+html[data-tema="dracula"] .modulo .nombre { color: #c96a6e; }
+html[data-tema="dracula"] .chip.activo { background: linear-gradient(90deg, #e53935, #8e0000); border-color: #e53935; }
+html[data-tema="dracula"] .resumen { border-left-color: #ff5252; }
 
 /* MENA: rosa kawaii, claro y suavecito */
 html[data-tema="mena"] {
@@ -1210,9 +999,7 @@ html.entrada .saludo { animation-delay: .05s; } html.entrada .barra-xp { animati
 }
 .menu .modulo:active, ul li:active { transform: scale(.97); }
 .icono { transition: transform .3s cubic-bezier(.2,.8,.2,1), filter .3s ease; }
-.icono svg { }                 /* los iconos del menú "respiran" suave */
 @keyframes vida-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-html.entrada 
 
 /* --- Botones: brillo que cruza + rebote al tocar --- */
 button, .btn-banner, .chip, .volver, .engrane { transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease; }
@@ -1257,8 +1044,7 @@ input[type="checkbox"]:checked { transform: scale(1.12); }
 /* --- Enlaces-botón de configuración y "Quitar banner" --- */
 a.btn-banner { text-decoration: none; }
 
-/* --- Cargando: las zonas vacías respiran en vez de quedarse mudas --- */
-.vacio { }
+/* --- Cargando: animación disponible para zonas vacías --- */
 @keyframes vida-respira { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 
 /* --- Respeta a quien no quiere movimiento --- */
@@ -1414,7 +1200,164 @@ main > h1 { position: relative; }
   color: var(--acento, #fff); border-color: var(--acento, #fff);
 }
 .tienda-pista { margin: 0; font-size: 12px; color: var(--suave, #aaa); line-height: 1.35; }
-.apartados { gap: 8px; margin: 6px 0 14px; }
-.apartados button { width: auto; flex: 1; margin: 0; padding: 10px 12px; border-radius: 12px; background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444); }
+.apartados { gap: 6px; margin: 6px 0 14px; }
+.apartados button { width: auto; flex: 1; min-width: 0; margin: 0; padding: 10px 6px; font-size: 13px; white-space: nowrap; border-radius: 12px; background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444); }
 .apartados button.activo { background: var(--acento); color: var(--on-acento, #000); border-color: var(--acento); }
-.articulo.pronto { opacity: .6; border-style: dashed; }
+/* ---- Dificultad / prioridad en Pendientes ---- */
+.pendiente-dif-bloque { display: flex; flex-direction: column; gap: 6px; }
+.pendiente-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pendiente-dif {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; line-height: 1.3;
+}
+.pendiente-dif.dif-relax { color: #7bd88f; }
+.pendiente-dif.dif-normal { color: #64b5f6; }
+.pendiente-dif.dif-pesado { color: #ffb74d; }
+.pendiente-dif.dif-jefe { color: #ef5350; }
+.pendiente-dif.dif-pesadilla { color: #c084fc; }
+.dif-chip.dif-relax.activo { background: #7bd88f !important; border-color: #7bd88f !important; color: #111 !important; }
+.dif-chip.dif-normal.activo { background: #64b5f6 !important; border-color: #64b5f6 !important; color: #111 !important; }
+.dif-chip.dif-pesado.activo { background: #ffb74d !important; border-color: #ffb74d !important; color: #111 !important; }
+.dif-chip.dif-jefe.activo { background: #ef5350 !important; border-color: #ef5350 !important; color: #fff !important; }
+.dif-chip.dif-pesadilla.activo { background: #c084fc !important; border-color: #c084fc !important; color: #111 !important; }
+html[data-tema="dune"] .pendiente-dif { border-radius: 3px; transform: skewX(-7deg); }
+
+/* ---- Sección Temas en Tienda ---- */
+.tema-vista { --alto-banner: 118px; padding: 0; overflow: hidden; }
+.tema-vista svg { width: 100%; height: 100%; display: block; }
+.tema-titulo-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tema-badge { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--acento, #fff); color: var(--acento, #fff); }
+.temas-gratis { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--linea, #333); }
+.temas-gratis-lista { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* =====================================================================
+   TEMA ESPECIAL DE TIENDA: DUNE
+   Estructura dinámica (inclinaciones, barras de contraste, sombras desplazadas)
+   + atmósfera desértica monumental (arena quemada, lunas gemelas y especia cian).
+   Todo encapsulado en html[data-tema="dune"] para no dejar residuos al cambiar.
+   ===================================================================== */
+html[data-tema="dune"] {
+  --fondo: #0f0906; --brillo: #4a210a; --superficie: #1b110b; --tile-a: #24150c; --tile-b: #130b06;
+  --linea: #663a1b; --texto: #f7ead4; --suave: #cfa16e;
+  --acento: #f09a3e; --on-acento: #120a05; --boton: #f09a3e; --on-boton: #120a05;
+  --especia: #2fe4ee; --arena: #d95f1e;
+  --anillo: rgba(47, 228, 238, .28); --sombra: rgba(0, 0, 0, .68);
+  --fuente: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Fondo monumental: lunas gemelas de Arrakis, franja diagonal ocre, grano sutil y horizonte cálido */
+html[data-tema="dune"] body {
+  background:
+    radial-gradient(circle at 86% 10%, rgba(240,179,90,.24) 0, rgba(240,179,90,.16) 42px, rgba(47,228,238,.08) 70px, transparent 120px) no-repeat,
+    radial-gradient(circle at 75% 6%, rgba(240,154,62,.20) 0, rgba(240,154,62,.12) 12px, transparent 28px) no-repeat,
+    linear-gradient(116deg, transparent 58%, rgba(217,95,30,.09) 58%, rgba(217,95,30,.09) 70%, transparent 70%) no-repeat,
+    radial-gradient(120% 240px at 50% 104%, rgba(217,95,30,.22), transparent 65%) no-repeat,
+    radial-gradient(rgba(240,154,62,.075) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--fondo);
+}
+
+/* Micro-animaciones ligeras (solo propiedades compuestas en GPU) */
+@keyframes dune-entra {
+  from { opacity: 0; transform: translateX(-10px) skewX(-3deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dune-toast {
+  from { opacity: 0; transform: translate(-50%, 10px) skewX(-6deg); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes dune-capa {
+  0%, 100% { transform: translateY(-2px) skewX(0deg); }
+  35% { transform: translateY(-3px) skewX(-2deg) rotate(-.4deg); }
+  70% { transform: translateY(-1.5px) skewX(1.2deg) rotate(.3deg); }
+}
+@keyframes dune-especia {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 8px rgba(47,228,238,.28); }
+  50% { filter: brightness(1.18); box-shadow: 0 0 16px rgba(47,228,238,.55); }
+}
+
+/* Entrada inclinada en vistas y popovers */
+html[data-tema="dune"] main { animation: dune-entra .38s cubic-bezier(.2,.8,.2,1) both; }
+html[data-tema="dune"] .palabra-popover { animation: dune-entra .22s cubic-bezier(.2,.8,.2,1) both; border: 1.5px solid var(--acento); box-shadow: 4px 4px 0 rgba(217,95,30,.4); border-radius: 6px; }
+
+/* Tipografía cinematográfica y cintillo inclinado con destello de especia */
+html[data-tema="dune"] h1 { font-weight: 800; text-transform: uppercase; letter-spacing: .14em; text-shadow: 2px 2px 0 rgba(217,95,30,.35); }
+html[data-tema="dune"] h1::after {
+  width: 72px; height: 4px; border-radius: 1px; transform: skewX(-18deg);
+  background: linear-gradient(90deg, var(--acento) 0%, var(--arena) 68%, var(--especia) 100%);
+  animation: dune-especia 3.6s ease-in-out infinite;
+}
+html[data-tema="dune"] h2 { letter-spacing: .22em; color: var(--acento); }
+html[data-tema="dune"] .saludo span, html[data-tema="dune"] .aviso, html[data-tema="dune"] li.dia-titulo { color: var(--especia); text-shadow: 0 0 10px rgba(47,228,238,.3); }
+
+/* Módulos del menú: geometría recortada, barra lateral fuerte, sombra desplazada y ondeo de capa */
+html[data-tema="dune"] .modulo {
+  border-radius: 4px 18px 4px 18px;
+  border: 1.5px solid var(--linea);
+  border-left: 5px solid var(--acento);
+  box-shadow: 4px 4px 0 rgba(217,95,30,.32);
+}
+html[data-tema="dune"] .modulo .icono { color: var(--acento); filter: drop-shadow(0 0 6px rgba(240,154,62,.35)); }
+html[data-tema="dune"] .modulo .nombre { color: var(--texto); font-weight: 700; letter-spacing: .2em; }
+@media (hover: hover) {
+  html[data-tema="dune"] .modulo:hover {
+    border-color: var(--especia); border-left-color: var(--especia);
+    box-shadow: 5px 5px 0 rgba(47,228,238,.38);
+    animation: dune-capa .75s ease-in-out;
+  }
+  html[data-tema="dune"] .modulo:hover .icono { color: var(--especia); filter: drop-shadow(0 0 8px rgba(47,228,238,.55)); }
+  html[data-tema="dune"] .modulo:hover .nombre { color: var(--especia); }
+}
+html[data-tema="dune"] .modulo:active { transform: translateY(1px) skewX(-2deg) scale(.97); }
+
+/* Etiquetas, pestañas, chips y botón principal con inclinación dinámica (sin sacrificar legibilidad) */
+html[data-tema="dune"] .chip,
+html[data-tema="dune"] .paquete-chip,
+html[data-tema="dune"] .apartados button,
+html[data-tema="dune"] button.btn-add {
+  border-radius: 4px; transform: skewX(-7deg);
+}
+html[data-tema="dune"] .chip.activo,
+html[data-tema="dune"] .paquete-chip.activo,
+html[data-tema="dune"] .apartados button.activo {
+  background: var(--acento); color: var(--on-acento); border-color: var(--acento);
+  box-shadow: 3px 3px 0 var(--especia); font-weight: 700;
+}
+html[data-tema="dune"] button.btn-add { box-shadow: 3px 3px 0 var(--especia); }
+html[data-tema="dune"] button.btn-add:active,
+html[data-tema="dune"] .chip:active,
+html[data-tema="dune"] .paquete-chip:active { transform: skewX(-7deg) scale(.94); }
+@media (hover: hover) {
+  html[data-tema="dune"] button.btn-add:hover { transform: skewX(-7deg) translateY(-1px); }
+}
+
+/* Tarjetas, resúmenes, barra XP y avisos con contraste alto y acentos de especia */
+html[data-tema="dune"] .palabra-tarjeta {
+  border-radius: 4px 16px 4px 16px; border: 1.5px solid var(--linea); border-left: 4px solid var(--especia);
+  box-shadow: 4px 4px 0 rgba(217,95,30,.3);
+}
+@media (hover: hover) { html[data-tema="dune"] .palabra-tarjeta:hover { animation: dune-capa .8s ease-in-out; border-color: var(--acento); } }
+html[data-tema="dune"] .articulo .banner {
+  border-radius: 6px 16px 6px 16px; border: 1.5px solid var(--linea);
+  box-shadow: 4px 4px 0 rgba(217,95,30,.26);
+}
+html[data-tema="dune"] .articulo.en-uso .banner { border-color: var(--especia); box-shadow: 4px 4px 0 rgba(47,228,238,.38); }
+@media (hover: hover) { html[data-tema="dune"] .articulo:hover { animation: dune-capa .8s ease-in-out; } }
+html[data-tema="dune"] .tema-badge { border-color: var(--especia); color: var(--especia); }
+html[data-tema="dune"] .resumen { border-left: 4px solid var(--especia); }
+html[data-tema="dune"] .ajuste { border-left: 3px solid var(--acento); }
+html[data-tema="dune"] .xp-nivel { color: var(--especia); }
+html[data-tema="dune"] .xp-relleno {
+  background: linear-gradient(90deg, var(--arena), var(--acento) 72%, var(--especia));
+  animation: dune-especia 3.6s ease-in-out infinite;
+}
+html[data-tema="dune"] .toast {
+  border-radius: 4px; border: 1.5px solid var(--acento); border-left: 5px solid var(--especia);
+  box-shadow: 4px 4px 0 rgba(217,95,30,.45);
+  animation: dune-toast .32s cubic-bezier(.2,.8,.2,1) both;
+}
+html[data-tema="dune"] input, html[data-tema="dune"] select, html[data-tema="dune"] textarea {
+  border-radius: 6px; border: 1.5px solid var(--linea);
+}
+html[data-tema="dune"] input:focus, html[data-tema="dune"] select:focus, html[data-tema="dune"] textarea:focus {
+  border-color: var(--especia); box-shadow: 0 0 0 3px rgba(47,228,238,.24);
+}

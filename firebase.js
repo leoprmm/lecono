@@ -115,7 +115,8 @@ async function deleteDoc(ref) { await deleteDocNube(ref); olvidarDeDoc(ref); }
 
 const CLAVES_DATOS = [
   "lecono-pendientes", "lecono-weekl", "lecono-rank",
-  "lecono-perfil-ui", "lecono-sesion", "lecono-cuentas-lista"
+  "lecono-perfil-ui", "lecono-sesion", "lecono-cuentas-lista",
+  "lecono-temas-comprados"
 ];
 const PREFIJOS_DATOS = [PREF, "lecono-moi-", "lecono-cuenta-"];
 

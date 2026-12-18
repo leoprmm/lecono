@@ -224,11 +224,11 @@ function prepararFormulario() {
   const esDinero = cuenta.tipo === "dinero";
   tituloAbierto.textContent = cuenta.titulo;
   document.title = "Lecono - " + cuenta.titulo;
-  subtituloAbierto.textContent = esDinero ? "Dinero: cada renglón = precio × cantidad" : "Promedio ponderado: calificación × peso (%)";
+  subtituloAbierto.textContent = esDinero ? "Dinero · precio × cantidad" : "Promedio · calificación × peso";
   campoSigno.hidden = !esDinero;
-  campoMonto.placeholder = esDinero ? "Precio" : "Calificación (ej. 8.5)";
-  campoExtra.placeholder = esDinero ? "Cantidad (vacío = 1)" : "Peso en % (ej. 30)";
-  botonMeta.textContent = esDinero ? "Presupuesto" : "Calificación meta";
+  campoMonto.placeholder = esDinero ? "Precio" : "Calificación";
+  campoExtra.placeholder = esDinero ? "Cantidad" : "Peso %";
+  botonMeta.textContent = esDinero ? "Presupuesto" : "Meta";
 }
 
 function dibujar() {
@@ -257,9 +257,9 @@ function dibujar() {
     if (cuenta.meta !== null) {
       if (r.faltaPeso > 0 && renglones.length) {
         linea("Para llegar a " + numero(cuenta.meta) + " necesitas sacar " + numero(r.necesitas) +
-              " en el " + numero(r.faltaPeso) + "% que falta" + (r.necesitas > 10 ? " (ya no alcanza con 10 😬)" : ""));
+              " en el " + numero(r.faltaPeso) + "% que falta" + (r.necesitas > 10 ? " · ya no alcanza con 10 😬" : ""));
       } else {
-        linea("Ya no falta peso por calificar (o no hay renglones).");
+        linea("Ya no falta peso por calificar.");
       }
     }
   }
@@ -370,7 +370,7 @@ formRenglon.addEventListener("submit", async function (evento) {
 // ===== META, RENOMBRAR, BORRAR =====
 botonMeta.addEventListener("click", async function () {
   const esDinero = cuenta.tipo === "dinero";
-  const pregunta = esDinero ? "¿Cuánto dinero traes (presupuesto)? Vacío = quitarlo" : "¿Qué calificación quieres sacar? Vacío = quitarla";
+  const pregunta = esDinero ? "Presupuesto:" : "Calificación meta:";
   const respuesta = prompt(pregunta, cuenta.meta === null ? "" : String(cuenta.meta));
   if (respuesta === null) { return; }
   const n = respuesta.trim() === "" ? null : Number(respuesta);

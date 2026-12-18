@@ -11,10 +11,11 @@ onAuthStateChanged(auth, function (usuario) {
   if (usuario) { refrescar(); }
 });
 
-// Lee tu perfil y dibuja la vista previa
+// Lee tu perfil y dibuja la vista previa (y sincroniza temas desbloqueados en el selector)
 async function refrescar() {
   try {
     const perfil = await leerPerfil();
+    if (window.LeconoTema) { window.LeconoTema.llenarSelector(perfil.comprados); }
     await pintarBanner(vista, perfil);
     // si no hay banner, la vista previa queda oculta; el botón cambia de texto
     botonQuitar.querySelector("span").textContent = (perfil.banner && perfil.banner.tipo === "ninguno") ? "Poner banner" : "Quitar banner";

@@ -1,12 +1,13 @@
 // ===== mascotas.js: catálogo de MASCOTAS (dibujos originales en SVG) y cómo se colocan en el inicio =====
-// Estética afilada / con actitud: trazos angulares, contornos definidos y expresiones intensas.
+// Punto medio retro-moderno tipo Tamagotchi: cuerpos compactos y amigables con contorno oscuro definido,
+// pero con mirada y expresión con personalidad/actitud (sin picos agresivos ni demasiado infantiles).
 // Cada mascota tiene poses ("tumbado", "dormido", "asomado") y pertenece a un PAQUETE (ej. "animales").
 // Para agregar un paquete o mascota nueva: añádelos a PAQUETES / MASCOTAS.
 
-// ---- Trazo y detalles compartidos (mismo estilo angular y grosor en toda la colección) ----
-const TINTA = "#14111a";
-const S = 'stroke="' + TINTA + '" stroke-width="3.8" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="3"';
-const SD = 'stroke="' + TINTA + '" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="3"';
+// ---- Trazo y detalles compartidos (mismo grosor y proporciones en toda la colección) ----
+const TINTA = "#181620";
+const S = 'stroke="' + TINTA + '" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"';
+const SD = 'stroke="' + TINTA + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
 
 // Envoltura SVG común: normal (140×124) y asomado sobre un cuadro (120×76)
 function svgNormal(c) {
@@ -16,347 +17,320 @@ function svgAsomado(c) {
   return '<svg viewBox="0 0 120 76" aria-hidden="true">' + c + '</svg>';
 }
 
-// Sombra geométrica en el suelo y Zs afiladas cuando duermen
 function sombra(cx, cy, rx) {
-  return '<polygon points="' + (cx - rx) + ',' + cy + ' ' + (cx - rx * 0.65) + ',' + (cy - 4) + ' ' + (cx + rx * 0.65) + ',' + (cy - 4) + ' ' + (cx + rx) + ',' + cy + ' ' + (cx + rx * 0.65) + ',' + (cy + 4) + ' ' + (cx - rx * 0.65) + ',' + (cy + 4) + '" fill="#000" opacity=".28"/>';
+  return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="5.5" fill="#000" opacity=".26"/>';
+}
+// Manchas de luz retro-Tamagotchi en la parte alta de la cabeza (como el pulpito de referencia)
+function manchitas(cx, cy, color) {
+  return '<circle cx="' + (cx - 12) + '" cy="' + (cy - 16) + '" r="4.5" fill="' + color + '" opacity=".55"/>' +
+    '<circle cx="' + (cx - 2) + '" cy="' + (cy - 20) + '" r="2.8" fill="' + color + '" opacity=".45"/>' +
+    '<circle cx="' + (cx + 12) + '" cy="' + (cy - 15) + '" r="3.2" fill="' + color + '" opacity=".4"/>';
+}
+// Ojos cerrados relajados (estilo Tamagotchi descansando) + zZ limpias
+function ojosDormidos(x1, x2, y, col) {
+  const c = col || TINTA;
+  return '<path d="M' + (x1 - 5) + ' ' + y + 'Q' + x1 + ' ' + (y + 4.5) + ' ' + (x1 + 5) + ' ' + y +
+    'M' + (x2 - 5) + ' ' + y + 'Q' + x2 + ' ' + (y + 4.5) + ' ' + (x2 + 5) + ' ' + y +
+    '" fill="none" stroke="' + c + '" stroke-width="2.8" stroke-linecap="round"/>';
 }
 function zzz(x, y) {
-  return '<path d="M' + x + ' ' + (y + 10) + 'L' + (x + 9) + ' ' + (y + 10) + 'L' + x + ' ' + (y + 19) + 'L' + (x + 9) + ' ' + (y + 19) +
-    'M' + (x + 12) + ' ' + y + 'L' + (x + 19) + ' ' + y + 'L' + (x + 12) + ' ' + (y + 7) + 'L' + (x + 19) + ' ' + (y + 7) +
-    '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" opacity=".85"/>';
+  return '<path d="M' + x + ' ' + (y + 10) + 'h8l-8 8.5h8M' + (x + 11) + ' ' + y + 'h6l-6 6.5h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
 }
 
 // =========================================================================
-// 1) TUMBADITO — Perezoso callejero con actitud y garras afiladas
+// 1) TUMBADITO — Perezoso compacto y relajado con mirada cool
 // =========================================================================
 function caraTumbadito(cx, cy, dormido) {
-  // Máscara facial en crema con corte geométrico
-  const mascara = '<polygon points="' +
-    (cx - 26) + ',' + (cy - 6) + ' ' + (cx - 12) + ',' + (cy - 14) + ' ' + cx + ',' + (cy - 8) + ' ' +
-    (cx + 12) + ',' + (cy - 14) + ' ' + (cx + 26) + ',' + (cy - 6) + ' ' +
-    (cx + 23) + ',' + (cy + 14) + ' ' + cx + ',' + (cy + 21) + ' ' + (cx - 23) + ',' + (cy + 14) +
-    '" fill="#f2e4ce"/>';
-  // Parches inclinados hacia el centro (mirada desafiante)
-  const parches = '<polygon points="' + (cx - 24) + ',' + (cy - 4) + ' ' + (cx - 6) + ',' + (cy - 1) + ' ' + (cx - 9) + ',' + (cy + 8) + ' ' + (cx - 22) + ',' + (cy + 6) + '" fill="#42281f"/>' +
-    '<polygon points="' + (cx + 24) + ',' + (cy - 4) + ' ' + (cx + 6) + ',' + (cy - 1) + ' ' + (cx + 9) + ',' + (cy + 8) + ' ' + (cx + 22) + ',' + (cy + 6) + '" fill="#42281f"/>';
-  // Ojos ámbar medio cerrados o líneas afiladas si duerme
+  const mascara = '<path d="M' + (cx - 25) + ' ' + (cy + 1) + 'C' + (cx - 25) + ' ' + (cy - 12) + ' ' + (cx - 12) + ' ' + (cy - 15) + ' ' + cx + ' ' + (cy - 10) +
+    'C' + (cx + 12) + ' ' + (cy - 15) + ' ' + (cx + 25) + ' ' + (cy - 12) + ' ' + (cx + 25) + ' ' + (cy + 1) +
+    'C' + (cx + 25) + ' ' + (cy + 14) + ' ' + (cx + 14) + ' ' + (cy + 21) + ' ' + cx + ' ' + (cy + 21) +
+    'C' + (cx - 14) + ' ' + (cy + 21) + ' ' + (cx - 25) + ' ' + (cy + 14) + ' ' + (cx - 25) + ' ' + (cy + 1) + 'Z" fill="#f5e8d4"/>';
+  const parches = '<ellipse cx="' + (cx - 14) + '" cy="' + (cy + 1) + '" rx="9.5" ry="6.2" transform="rotate(-10 ' + (cx - 14) + ' ' + (cy + 1) + ')" fill="#4d3227"/>' +
+    '<ellipse cx="' + (cx + 14) + '" cy="' + (cy + 1) + '" rx="9.5" ry="6.2" transform="rotate(10 ' + (cx + 14) + ' ' + (cy + 1) + ')" fill="#4d3227"/>';
+  // Ojos medio cerrados relajados (actitud cool, sin ser agresivos)
   const ojos = dormido
-    ? '<path d="M' + (cx - 20) + ' ' + (cy + 2) + 'L' + (cx - 10) + ' ' + (cy + 4) + 'M' + (cx + 20) + ' ' + (cy + 2) + 'L' + (cx + 10) + ' ' + (cy + 4) + '" stroke="#f2e4ce" stroke-width="2.6" stroke-linecap="square"/>'
-    : '<polygon points="' + (cx - 19) + ',' + cy + ' ' + (cx - 9) + ',' + (cy + 2) + ' ' + (cx - 11) + ',' + (cy + 6) + ' ' + (cx - 19) + ',' + (cy + 4) + '" fill="#ffb703"/>' +
-      '<polygon points="' + (cx + 19) + ',' + cy + ' ' + (cx + 9) + ',' + (cy + 2) + ' ' + (cx + 11) + ',' + (cy + 6) + ' ' + (cx + 19) + ',' + (cy + 4) + '" fill="#ffb703"/>' +
-      '<rect x="' + (cx - 15) + '" y="' + (cy + 1.5) + '" width="2.6" height="3.2" fill="' + TINTA + '"/>' +
-      '<rect x="' + (cx + 12.4) + '" y="' + (cy + 1.5) + '" width="2.6" height="3.2" fill="' + TINTA + '"/>';
-  // Nariz triangular + sonrisa ladina de lado
-  const boca = '<polygon points="' + (cx - 4.5) + ',' + (cy + 7) + ' ' + (cx + 4.5) + ',' + (cy + 7) + ' ' + cx + ',' + (cy + 11) + '" fill="#2d1a14"/>' +
-    '<path d="M' + (cx - 6) + ' ' + (cy + 14.5) + 'L' + (cx + 2) + ' ' + (cy + 14.5) + 'L' + (cx + 8) + ' ' + (cy + 11.5) + '" fill="none" ' + SD + '/>';
+    ? ojosDormidos(cx - 14, cx + 14, cy + 1, "#f5e8d4")
+    : '<path d="M' + (cx - 19) + ' ' + (cy - 0.5) + 'H' + (cx - 9) + 'M' + (cx + 9) + ' ' + (cy - 0.5) + 'H' + (cx + 19) + '" stroke="#f5e8d4" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="2.6" fill="#ffb703"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="2.6" fill="#ffb703"/>' +
+      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/>';
+  const boca = '<ellipse cx="' + cx + '" cy="' + (cy + 6.5) + '" rx="4" ry="2.7" fill="#3a231c"/>' +
+    '<path d="M' + (cx - 5) + ' ' + (cy + 12.5) + 'Q' + (cx + 1) + ' ' + (cy + 14.5) + ' ' + (cx + 7) + ' ' + (cy + 10.5) + '" fill="none" ' + SD + '/>';
   return mascara + parches + ojos + boca;
 }
 function tumbadito(dormido) {
   return svgNormal(
-    sombra(70, 115, 36) +
-    // Cuerpo angular robusto
-    '<polygon points="43,72 97,72 104,96 92,113 48,113 36,96" fill="#a87454" ' + S + '/>' +
-    '<polygon points="54,82 86,82 82,107 58,107" fill="#e5cfb3"/>' +
-    // Patas firmes
-    '<polygon points="41,104 60,104 58,114 38,114" fill="#784c35" ' + S + '/>' +
-    '<polygon points="80,104 99,104 102,114 82,114" fill="#784c35" ' + S + '/>' +
-    // Brazos angulares + 3 garras puntiagudas bien marcadas
-    '<polygon points="42,75 29,88 37,98 51,95 52,83" fill="#8c5c42" ' + S + '/>' +
-    '<polygon points="98,75 111,88 103,98 89,95 88,83" fill="#8c5c42" ' + S + '/>' +
-    '<polygon points="44,93 52,102 48,91" fill="#fff6e8" stroke="' + TINTA + '" stroke-width="1.6"/>' +
-    '<polygon points="49,89 57,97 52,86" fill="#fff6e8" stroke="' + TINTA + '" stroke-width="1.6"/>' +
-    '<polygon points="96,93 88,102 92,91" fill="#fff6e8" stroke="' + TINTA + '" stroke-width="1.6"/>' +
-    '<polygon points="91,89 83,97 88,86" fill="#fff6e8" stroke="' + TINTA + '" stroke-width="1.6"/>' +
-    // Cabeza facetada + mechón en picos
-    '<polygon points="57,26 65,12 71,22 80,13 83,26" fill="#a87454" ' + S + '/>' +
-    '<polygon points="36,48 47,26 93,26 104,48 97,74 70,81 43,74" fill="#a87454" ' + S + '/>' +
-    '<polygon points="49,30 66,30 57,37 44,37" fill="#c99674" opacity=".6"/>' +
+    sombra(70, 114, 34) +
+    '<path d="M41 78C38 98 48 111 70 111C92 111 102 98 99 78C95 66 45 66 41 78Z" fill="#ad7c5b" ' + S + '/>' +
+    '<ellipse cx="70" cy="96" rx="17" ry="11.5" fill="#e8d4bc"/>' +
+    '<ellipse cx="51" cy="108" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
+    '<ellipse cx="89" cy="108" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
+    '<path d="M43 79C33 83 34 95 46 96C52 96 55 91 52 84" fill="#926348" ' + S + '/>' +
+    '<path d="M97 79C107 83 106 95 94 96C88 96 85 91 88 84" fill="#926348" ' + S + '/>' +
+    '<path d="M46 92l2 4M50 91l1 4M94 92l-2 4M90 91l-1 4" stroke="#fff4e6" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M62 25Q67 16 72 24Q77 18 79 26" fill="#ad7c5b" ' + S + '/>' +
+    '<ellipse cx="70" cy="53" rx="33" ry="28" fill="#ad7c5b" ' + S + '/>' +
+    manchitas(70, 50, "#cfa282") +
     caraTumbadito(70, 54, dormido) +
-    (dormido ? zzz(105, 16) : "")
+    (dormido ? zzz(105, 18) : "")
   );
 }
 function tumbaditoAsomado() {
   return svgAsomado(
-    '<polygon points="49,21 56,9 61,17 69,10 72,21" fill="#a87454" ' + S + '/>' +
-    '<polygon points="29,43 39,21 81,21 91,43 85,68 60,72 35,68" fill="#a87454" ' + S + '/>' +
+    '<path d="M53 20Q58 12 62 19Q66 14 68 21" fill="#ad7c5b" ' + S + '/>' +
+    '<ellipse cx="60" cy="45" rx="31" ry="25" fill="#ad7c5b" ' + S + '/>' +
+    manchitas(60, 42, "#cfa282") +
     caraTumbadito(60, 46, false) +
-    '<polygon points="16,59 35,59 37,69 14,69" fill="#784c35" ' + S + '/>' +
-    '<polygon points="85,59 104,59 106,69 83,69" fill="#784c35" ' + S + '/>' +
-    '<path d="M20 67l-2 6M26 67v6M32 67l2 6M88 67l-2 6M94 67v6M100 67l2 6" stroke="#fff6e8" stroke-width="2.4" stroke-linecap="square"/>'
+    '<ellipse cx="26" cy="65" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
+    '<ellipse cx="94" cy="65" rx="10.5" ry="6.5" fill="#82563d" ' + S + '/>' +
+    '<path d="M21 67v4.5M26 67v4.5M31 67v4.5M89 67v4.5M94 67v4.5M99 67v4.5" stroke="#fff4e6" stroke-width="2.2" stroke-linecap="round"/>'
   );
 }
 
 // =========================================================================
-// 2) XOLO — Ajolote afilado con branquias tipo flama y colmillo
+// 2) XOLO — Ajolote retro-moderno con branquias redondeadas y sonrisa pícara
 // =========================================================================
 function branquiasXolo(cx, cy) {
-  return '<g fill="#ff3b82" ' + S + '>' +
-    '<polygon points="' + (cx - 28) + ',' + (cy - 10) + ' ' + (cx - 48) + ',' + (cy - 22) + ' ' + (cx - 39) + ',' + (cy - 4) + '"/>' +
-    '<polygon points="' + (cx - 31) + ',' + (cy - 4) + ' ' + (cx - 52) + ',' + (cy - 1) + ' ' + (cx - 34) + ',' + (cy + 7) + '"/>' +
-    '<polygon points="' + (cx - 28) + ',' + (cy + 6) + ' ' + (cx - 46) + ',' + (cy + 18) + ' ' + (cx - 26) + ',' + (cy + 15) + '"/>' +
-    '<polygon points="' + (cx + 28) + ',' + (cy - 10) + ' ' + (cx + 48) + ',' + (cy - 22) + ' ' + (cx + 39) + ',' + (cy - 4) + '"/>' +
-    '<polygon points="' + (cx + 31) + ',' + (cy - 4) + ' ' + (cx + 52) + ',' + (cy - 1) + ' ' + (cx + 34) + ',' + (cy + 7) + '"/>' +
-    '<polygon points="' + (cx + 28) + ',' + (cy + 6) + ' ' + (cx + 46) + ',' + (cy + 18) + ' ' + (cx + 26) + ',' + (cy + 15) + '"/>' +
+  return '<g fill="#ff4f8e" ' + S + '>' +
+    '<path d="M' + (cx - 28) + ' ' + (cy - 10) + 'C' + (cx - 42) + ' ' + (cy - 20) + ' ' + (cx - 48) + ' ' + (cy - 11) + ' ' + (cx - 35) + ' ' + (cy - 4) + 'Z"/>' +
+    '<path d="M' + (cx - 30) + ' ' + (cy - 2) + 'C' + (cx - 48) + ' ' + (cy - 4) + ' ' + (cx - 48) + ' ' + (cy + 6) + ' ' + (cx - 31) + ' ' + (cy + 5) + 'Z"/>' +
+    '<path d="M' + (cx - 28) + ' ' + (cy + 8) + 'C' + (cx - 44) + ' ' + (cy + 12) + ' ' + (cx - 40) + ' ' + (cy + 20) + ' ' + (cx - 25) + ' ' + (cy + 13) + 'Z"/>' +
+    '<path d="M' + (cx + 28) + ' ' + (cy - 10) + 'C' + (cx + 42) + ' ' + (cy - 20) + ' ' + (cx + 48) + ' ' + (cy - 11) + ' ' + (cx + 35) + ' ' + (cy - 4) + 'Z"/>' +
+    '<path d="M' + (cx + 30) + ' ' + (cy - 2) + 'C' + (cx + 48) + ' ' + (cy - 4) + ' ' + (cx + 48) + ' ' + (cy + 6) + ' ' + (cx + 31) + ' ' + (cy + 5) + 'Z"/>' +
+    '<path d="M' + (cx + 28) + ' ' + (cy + 8) + 'C' + (cx + 44) + ' ' + (cy + 12) + ' ' + (cx + 40) + ' ' + (cy + 20) + ' ' + (cx + 25) + ' ' + (cy + 13) + 'Z"/>' +
     '</g>';
 }
 function caraXolo(cx, cy, dormido) {
-  // Ojos rasgados con cejas marcadas y sonrisa confiada con colmillito
+  // Mirada confiada con ceja inclinada suave y sonrisita con mini colmillo
   const ojos = dormido
-    ? '<path d="M' + (cx - 22) + ' ' + (cy - 2) + 'L' + (cx - 10) + ' ' + (cy + 2) + 'M' + (cx + 22) + ' ' + (cy - 2) + 'L' + (cx + 10) + ' ' + (cy + 2) + '" ' + SD + '/>'
-    : '<polygon points="' + (cx - 22) + ',' + (cy - 5) + ' ' + (cx - 9) + ',' + (cy - 1) + ' ' + (cx - 11) + ',' + (cy + 5) + ' ' + (cx - 21) + ',' + (cy + 3) + '" fill="' + TINTA + '"/>' +
-      '<polygon points="' + (cx + 22) + ',' + (cy - 5) + ' ' + (cx + 9) + ',' + (cy - 1) + ' ' + (cx + 11) + ',' + (cy + 5) + ' ' + (cx + 21) + ',' + (cy + 3) + '" fill="' + TINTA + '"/>' +
-      '<polygon points="' + (cx - 18) + ',' + (cy - 2) + ' ' + (cx - 14) + ',' + (cy - 1) + ' ' + (cx - 16) + ',' + (cy + 2) + '" fill="#fff"/>' +
-      '<polygon points="' + (cx + 18) + ',' + (cy - 2) + ' ' + (cx + 14) + ',' + (cy - 1) + ' ' + (cx + 16) + ',' + (cy + 2) + '" fill="#fff"/>';
-  const boca = '<path d="M' + (cx - 12) + ' ' + (cy + 10) + 'L' + (cx + 4) + ' ' + (cy + 12) + 'L' + (cx + 13) + ' ' + (cy + 7) + '" fill="none" ' + SD + '/>' +
-    '<polygon points="' + (cx + 5) + ',' + (cy + 11.5) + ' ' + (cx + 9) + ',' + (cy + 9.5) + ' ' + (cx + 8) + ',' + (cy + 15.5) + '" fill="#fff" stroke="' + TINTA + '" stroke-width="1.6" stroke-linejoin="miter"/>';
+    ? ojosDormidos(cx - 15, cx + 15, cy, TINTA)
+    : '<path d="M' + (cx - 20) + ' ' + (cy - 4.5) + 'L' + (cx - 10) + ' ' + (cy - 2) + 'M' + (cx + 20) + ' ' + (cy - 4.5) + 'L' + (cx + 10) + ' ' + (cy - 2) + '" ' + SD + '/>' +
+      '<ellipse cx="' + (cx - 15) + '" cy="' + (cy + 1) + '" rx="3.8" ry="3.4" fill="' + TINTA + '"/><circle cx="' + (cx - 16.2) + '" cy="' + (cy - 0.2) + '" r="1.3" fill="#fff"/>' +
+      '<ellipse cx="' + (cx + 15) + '" cy="' + (cy + 1) + '" rx="3.8" ry="3.4" fill="' + TINTA + '"/><circle cx="' + (cx + 13.8) + '" cy="' + (cy - 0.2) + '" r="1.3" fill="#fff"/>';
+  const boca = '<path d="M' + (cx - 10) + ' ' + (cy + 8.5) + 'Q' + cx + ' ' + (cy + 13) + ' ' + (cx + 11) + ' ' + (cy + 7) + '" fill="none" ' + SD + '/>' +
+    '<path d="M' + (cx + 4.5) + ' ' + (cy + 9.5) + 'L' + (cx + 7.5) + ' ' + (cy + 13.2) + 'L' + (cx + 9) + ' ' + (cy + 8.2) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="1.5" stroke-linejoin="round"/>';
   return ojos + boca;
 }
 function xolo(dormido) {
   return svgNormal(
-    sombra(70, 115, 35) +
-    // Cola con cresta puntiaguda
-    '<polygon points="88,92 125,80 116,94 126,101 106,110 86,106" fill="#ff3b82" ' + S + '/>' +
-    // Cuerpo angular ágil
-    '<polygon points="46,74 94,74 99,98 88,113 52,113 41,98" fill="#ff8ac0" ' + S + '/>' +
-    '<polygon points="56,82 84,82 80,108 60,108" fill="#ffd2e7"/>' +
-    // Patitas y bracitos angulares
-    '<polygon points="45,104 61,104 59,114 42,114" fill="#ff66aa" ' + S + '/>' +
-    '<polygon points="79,104 95,104 98,114 81,114" fill="#ff66aa" ' + S + '/>' +
-    '<polygon points="44,79 31,87 37,96 48,91" fill="#ff8ac0" ' + S + '/>' +
-    '<polygon points="96,79 109,87 103,96 92,91" fill="#ff8ac0" ' + S + '/>' +
-    branquiasXolo(70, 52) +
-    // Cabeza diamante-hexagonal con brillo en ángulo
-    '<polygon points="36,52 46,28 94,28 104,52 94,76 70,81 46,76" fill="#ff8ac0" ' + S + '/>' +
-    '<polygon points="49,32 69,32 58,39 45,39" fill="#ffc4e0" opacity=".7"/>' +
+    sombra(70, 114, 33) +
+    '<path d="M90 92C110 84 121 92 116 102C111 110 96 109 86 106Z" fill="#ff73ad" ' + S + '/>' +
+    '<path d="M44 78C41 98 49 111 70 111C91 111 99 98 96 78C92 66 48 66 44 78Z" fill="#ffa8ce" ' + S + '/>' +
+    '<ellipse cx="70" cy="96" rx="16.5" ry="11.5" fill="#ffd9ea"/>' +
+    '<ellipse cx="53" cy="109" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>' +
+    '<ellipse cx="87" cy="109" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>' +
+    '<ellipse cx="42" cy="88" rx="8" ry="5.5" transform="rotate(22 42 88)" fill="#ffa8ce" ' + S + '/>' +
+    '<ellipse cx="98" cy="88" rx="8" ry="5.5" transform="rotate(-22 98 88)" fill="#ffa8ce" ' + S + '/>' +
+    branquiasXolo(70, 53) +
+    '<ellipse cx="70" cy="54" rx="33" ry="27" fill="#ffa8ce" ' + S + '/>' +
+    manchitas(70, 51, "#ffd9ea") +
     caraXolo(70, 55, dormido) +
-    (dormido ? zzz(105, 16) : "")
+    (dormido ? zzz(105, 18) : "")
   );
 }
 function xoloAsomado() {
   return svgAsomado(
     branquiasXolo(60, 44) +
-    '<polygon points="29,45 38,23 82,23 91,45 83,68 60,72 37,68" fill="#ff8ac0" ' + S + '/>' +
-    '<polygon points="41,27 59,27 50,33 38,33" fill="#ffc4e0" opacity=".7"/>' +
+    '<ellipse cx="60" cy="45" rx="30" ry="24.5" fill="#ffa8ce" ' + S + '/>' +
+    manchitas(60, 42, "#ffd9ea") +
     caraXolo(60, 46, false) +
-    '<polygon points="18,60 35,60 37,70 16,70" fill="#ff66aa" ' + S + '/>' +
-    '<polygon points="85,60 102,60 104,70 83,70" fill="#ff66aa" ' + S + '/>'
+    '<ellipse cx="28" cy="66" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>' +
+    '<ellipse cx="92" cy="66" rx="9.5" ry="6" fill="#ff8ec0" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 3) PUERCOARAÑA — Anti-héroe arácnido con lentes afilados y actitud
+// 3) PUERCOARAÑA — Cerdito compacto con antifaz arácnido y lentes con actitud
 // =========================================================================
 function caraPuercoarana(cx, cy, dormido) {
-  // Antifaz rojo con puntas angulares y telaraña geométrica
-  const antifaz = '<polygon points="' +
-    (cx - 32) + ',' + (cy - 8) + ' ' + (cx - 18) + ',' + (cy - 17) + ' ' + cx + ',' + (cy - 10) + ' ' +
-    (cx + 18) + ',' + (cy - 17) + ' ' + (cx + 32) + ',' + (cy - 8) + ' ' +
-    (cx + 28) + ',' + (cy + 7) + ' ' + (cx + 11) + ',' + (cy + 8) + ' ' + cx + ',' + (cy + 3) + ' ' +
-    (cx - 11) + ',' + (cy + 8) + ' ' + (cx - 28) + ',' + (cy + 7) +
-    '" fill="#e6293b" ' + S + '/>';
-  const red = '<path d="M' + cx + ' ' + (cy - 10) + 'V' + (cy + 3) +
-    'M' + cx + ' ' + (cy - 4) + 'L' + (cx - 29) + ' ' + (cy - 8) +
-    'M' + cx + ' ' + (cy - 4) + 'L' + (cx + 29) + ' ' + (cy - 8) +
-    'M' + cx + ' ' + (cy - 2) + 'L' + (cx - 26) + ' ' + (cy + 5) +
-    'M' + cx + ' ' + (cy - 2) + 'L' + (cx + 26) + ' ' + (cy + 5) + '" stroke="' + TINTA + '" stroke-width="1.5" opacity=".5"/>';
-  // Lentes blancos triangulares agresivos (entrecerrados con actitud)
+  const antifaz = '<path d="M' + (cx - 30) + ' ' + (cy - 4) +
+    'C' + (cx - 27) + ' ' + (cy - 16) + ' ' + (cx - 10) + ' ' + (cy - 14) + ' ' + cx + ' ' + (cy - 9) +
+    'C' + (cx + 10) + ' ' + (cy - 14) + ' ' + (cx + 27) + ' ' + (cy - 16) + ' ' + (cx + 30) + ' ' + (cy - 4) +
+    'C' + (cx + 29) + ' ' + (cy + 7) + ' ' + (cx + 13) + ' ' + (cy + 9) + ' ' + cx + ' ' + (cy + 3.5) +
+    'C' + (cx - 13) + ' ' + (cy + 9) + ' ' + (cx - 29) + ' ' + (cy + 7) + ' ' + (cx - 30) + ' ' + (cy - 4) + 'Z" fill="#e03140" ' + S + '/>';
+  const red = '<path d="M' + cx + ' ' + (cy - 9) + 'V' + (cy + 3.5) +
+    'M' + cx + ' ' + (cy - 3) + 'L' + (cx - 26) + ' ' + (cy - 8) +
+    'M' + cx + ' ' + (cy - 3) + 'L' + (cx + 26) + ' ' + (cy - 8) + '" stroke="' + TINTA + '" stroke-width="1.5" opacity=".45"/>';
+  // Lentes blancos entrecerrados (cool y limpios)
   const lentes = dormido
-    ? '<path d="M' + (cx - 22) + ' ' + (cy - 3) + 'L' + (cx - 8) + ' ' + (cy + 1) + 'M' + (cx + 22) + ' ' + (cy - 3) + 'L' + (cx + 8) + ' ' + (cy + 1) + '" stroke="#fff" stroke-width="3" stroke-linecap="square"/>'
-    : '<polygon points="' + (cx - 24) + ',' + (cy - 8) + ' ' + (cx - 7) + ',' + (cy - 1) + ' ' + (cx - 10) + ',' + (cy + 4) + ' ' + (cx - 23) + ',' + (cy + 2) + '" fill="#fff" stroke="' + TINTA + '" stroke-width="2.6" stroke-linejoin="miter"/>' +
-      '<polygon points="' + (cx + 24) + ',' + (cy - 8) + ' ' + (cx + 7) + ',' + (cy - 1) + ' ' + (cx + 10) + ',' + (cy + 4) + ' ' + (cx + 23) + ',' + (cy + 2) + '" fill="#fff" stroke="' + TINTA + '" stroke-width="2.6" stroke-linejoin="miter"/>';
-  // Trompa hexagonal de cerdito + sonrisa segura
-  const trompa = '<polygon points="' + (cx - 12) + ',' + (cy + 8) + ' ' + (cx - 7) + ',' + (cy + 4) + ' ' + (cx + 7) + ',' + (cy + 4) + ' ' + (cx + 12) + ',' + (cy + 8) + ' ' + (cx + 10) + ',' + (cy + 18) + ' ' + (cx - 10) + ',' + (cy + 18) + '" fill="#ec6893" stroke="' + TINTA + '" stroke-width="3" stroke-linejoin="miter"/>' +
-    '<polygon points="' + (cx - 6) + ',' + (cy + 9) + ' ' + (cx - 3) + ',' + (cy + 9) + ' ' + (cx - 3.5) + ',' + (cy + 14) + ' ' + (cx - 5.5) + ',' + (cy + 14) + '" fill="' + TINTA + '"/>' +
-    '<polygon points="' + (cx + 3) + ',' + (cy + 9) + ' ' + (cx + 6) + ',' + (cy + 9) + ' ' + (cx + 5.5) + ',' + (cy + 14) + ' ' + (cx + 3.5) + ',' + (cy + 14) + '" fill="' + TINTA + '"/>';
+    ? ojosDormidos(cx - 15, cx + 15, cy - 2, "#fff")
+    : '<path d="M' + (cx - 22) + ' ' + (cy - 6.5) + 'C' + (cx - 15) + ' ' + (cy - 7.5) + ' ' + (cx - 9) + ' ' + (cy - 3.5) + ' ' + (cx - 8) + ' ' + (cy + 1.5) +
+      'C' + (cx - 14) + ' ' + (cy + 3.5) + ' ' + (cx - 21) + ' ' + (cy + 1.5) + ' ' + (cx - 22) + ' ' + (cy - 6.5) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M' + (cx + 22) + ' ' + (cy - 6.5) + 'C' + (cx + 15) + ' ' + (cy - 7.5) + ' ' + (cx + 9) + ' ' + (cy - 3.5) + ' ' + (cx + 8) + ' ' + (cy + 1.5) +
+      'C' + (cx + 14) + ' ' + (cy + 3.5) + ' ' + (cx + 21) + ' ' + (cy + 1.5) + ' ' + (cx + 22) + ' ' + (cy - 6.5) + 'Z" fill="#fff" stroke="' + TINTA + '" stroke-width="2.5" stroke-linejoin="round"/>';
+  const trompa = '<ellipse cx="' + cx + '" cy="' + (cy + 11.5) + '" rx="11.5" ry="7.8" fill="#f5789f" stroke="' + TINTA + '" stroke-width="3"/>' +
+    '<ellipse cx="' + (cx - 4) + '" cy="' + (cy + 11.5) + '" rx="1.9" ry="2.7" fill="' + TINTA + '"/>' +
+    '<ellipse cx="' + (cx + 4) + '" cy="' + (cy + 11.5) + '" rx="1.9" ry="2.7" fill="' + TINTA + '"/>';
   return antifaz + red + lentes + trompa;
 }
 function orejasCerdo(cx, cy) {
-  return '<polygon points="' + (cx - 28) + ',' + (cy - 14) + ' ' + (cx - 36) + ',' + (cy - 34) + ' ' + (cx - 12) + ',' + (cy - 24) + '" fill="#f58fb0" ' + S + '/>' +
-    '<polygon points="' + (cx + 28) + ',' + (cy - 14) + ' ' + (cx + 36) + ',' + (cy - 34) + ' ' + (cx + 12) + ',' + (cy - 24) + '" fill="#f58fb0" ' + S + '/>';
+  return '<path d="M' + (cx - 26) + ' ' + (cy - 17) + 'C' + (cx - 33) + ' ' + (cy - 32) + ' ' + (cx - 17) + ' ' + (cy - 32) + ' ' + (cx - 12) + ' ' + (cy - 22) + 'Z" fill="#f7a1ba" ' + S + '/>' +
+    '<path d="M' + (cx + 26) + ' ' + (cy - 17) + 'C' + (cx + 33) + ' ' + (cy - 32) + ' ' + (cx + 17) + ' ' + (cy - 32) + ' ' + (cx + 12) + ' ' + (cy - 22) + 'Z" fill="#f7a1ba" ' + S + '/>';
 }
 function puercoarana(dormido) {
   return svgNormal(
-    sombra(70, 115, 36) +
-    // Colita en zigzag tipo rayo
-    '<path d="M97 96L109 89L103 83L116 78" fill="none" stroke="' + TINTA + '" stroke-width="7.5" stroke-linecap="square" stroke-linejoin="miter"/>' +
-    '<path d="M97 96L109 89L103 83L116 78" fill="none" stroke="#f58fb0" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/>' +
-    // Cuerpo con armadura arácnida
-    '<polygon points="41,74 99,74 104,96 92,113 48,113 36,96" fill="#f58fb0" ' + S + '/>' +
-    '<polygon points="48,74 92,74 86,102 70,108 54,102" fill="#e6293b" stroke="' + TINTA + '" stroke-width="3" stroke-linejoin="miter"/>' +
-    '<polygon points="70,84 74,90 70,96 66,90" fill="' + TINTA + '"/><path d="M61 85l5 3M60 91h6M62 96l4-3M79 85l-5 3M80 91h-6M78 96l-4-3" stroke="' + TINTA + '" stroke-width="2" stroke-linecap="square"/>' +
-    // Botas y guantes rojos angulares
-    '<polygon points="42,104 61,104 59,114 39,114" fill="#e6293b" ' + S + '/>' +
-    '<polygon points="79,104 98,104 101,114 81,114" fill="#e6293b" ' + S + '/>' +
-    '<polygon points="42,78 29,88 36,97 49,92" fill="#e6293b" ' + S + '/>' +
-    '<polygon points="98,78 111,88 104,97 91,92" fill="#e6293b" ' + S + '/>' +
+    sombra(70, 114, 34) +
+    '<path d="M98 96C109 94 113 83 105 84C99 85 102 92 109 91" fill="none" stroke="' + TINTA + '" stroke-width="7.5" stroke-linecap="round"/>' +
+    '<path d="M98 96C109 94 113 83 105 84C99 85 102 92 109 91" fill="none" stroke="#f7a1ba" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M41 78C38 99 48 111 70 111C92 111 102 99 99 78C95 66 45 66 41 78Z" fill="#f7a1ba" ' + S + '/>' +
+    '<path d="M51 77C51 94 59 102 70 102C81 102 89 94 89 77Z" fill="#e03140" stroke="' + TINTA + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="70" cy="90" r="3.2" fill="' + TINTA + '"/><path d="M63 87l4 2M63 93l4-2M77 87l-4 2M77 93l-4-2" stroke="' + TINTA + '" stroke-width="2" stroke-linecap="round"/>' +
+    '<ellipse cx="52" cy="109" rx="10" ry="6.2" fill="#e03140" ' + S + '/>' +
+    '<ellipse cx="88" cy="109" rx="10" ry="6.2" fill="#e03140" ' + S + '/>' +
+    '<ellipse cx="41" cy="88" rx="8.5" ry="5.8" transform="rotate(24 41 88)" fill="#e03140" ' + S + '/>' +
+    '<ellipse cx="99" cy="88" rx="8.5" ry="5.8" transform="rotate(-24 99 88)" fill="#e03140" ' + S + '/>' +
     orejasCerdo(70, 52) +
-    '<polygon points="36,48 47,26 93,26 104,48 97,75 70,81 43,75" fill="#f58fb0" ' + S + '/>' +
+    '<ellipse cx="70" cy="53" rx="33" ry="28" fill="#f7a1ba" ' + S + '/>' +
+    manchitas(70, 49, "#ffd0de") +
     caraPuercoarana(70, 54, dormido) +
-    (dormido ? zzz(105, 16) : "")
+    (dormido ? zzz(105, 18) : "")
   );
 }
 function puercoaranaAsomado() {
   return svgAsomado(
     orejasCerdo(60, 44) +
-    '<polygon points="28,43 38,22 82,22 92,43 85,68 60,72 35,68" fill="#f58fb0" ' + S + '/>' +
-    caraPuercoarana(60, 46, false) +
-    '<polygon points="17,59 35,59 37,70 15,70" fill="#e6293b" ' + S + '/>' +
-    '<polygon points="85,59 103,59 105,70 83,70" fill="#e6293b" ' + S + '/>'
+    '<ellipse cx="60" cy="45" rx="31" ry="25" fill="#f7a1ba" ' + S + '/>' +
+    manchitas(60, 41, "#ffd0de") +
+    caraPuercoarana(60, 45, false) +
+    '<ellipse cx="27" cy="66" rx="10" ry="6.2" fill="#e03140" ' + S + '/>' +
+    '<ellipse cx="93" cy="66" rx="10" ry="6.2" fill="#e03140" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 4) PO — Panda guerrero con mirada decidida y postura firme
+// 4) PO — Panda compacto estilo Tamagotchi con mirada decidida
 // =========================================================================
 function caraPo(cx, cy, dormido) {
-  // Parches angulares agresivos estilo máscara marcial
-  const parches = '<polygon points="' + (cx - 26) + ',' + (cy - 5) + ' ' + (cx - 6) + ',' + (cy - 1) + ' ' + (cx - 9) + ',' + (cy + 10) + ' ' + (cx - 23) + ',' + (cy + 7) + '" fill="#322f3d"/>' +
-    '<polygon points="' + (cx + 26) + ',' + (cy - 5) + ' ' + (cx + 6) + ',' + (cy - 1) + ' ' + (cx + 9) + ',' + (cy + 10) + ' ' + (cx + 23) + ',' + (cy + 7) + '" fill="#322f3d"/>';
-  // Ojos verde jade intensos con ceño fruncido
+  const parches = '<ellipse cx="' + (cx - 14.5) + '" cy="' + (cy + 1) + '" rx="9.5" ry="7" transform="rotate(-14 ' + (cx - 14.5) + ' ' + (cy + 1) + ')" fill="#353140"/>' +
+    '<ellipse cx="' + (cx + 14.5) + '" cy="' + (cy + 1) + '" rx="9.5" ry="7" transform="rotate(14 ' + (cx + 14.5) + ' ' + (cy + 1) + ')" fill="#353140"/>';
+  // Ojos verde jade con ceño suave pero decidido
   const ojos = dormido
-    ? '<path d="M' + (cx - 21) + ' ' + (cy + 2) + 'L' + (cx - 10) + ' ' + (cy + 4) + 'M' + (cx + 21) + ' ' + (cy + 2) + 'L' + (cx + 10) + ' ' + (cy + 4) + '" stroke="#f5f3ef" stroke-width="2.6" stroke-linecap="square"/>'
-    : '<polygon points="' + (cx - 20) + ',' + (cy - 1) + ' ' + (cx - 9) + ',' + (cy + 2) + ' ' + (cx - 11) + ',' + (cy + 6) + ' ' + (cx - 20) + ',' + (cy + 4) + '" fill="#4ee38b"/>' +
-      '<polygon points="' + (cx + 20) + ',' + (cy - 1) + ' ' + (cx + 9) + ',' + (cy + 2) + ' ' + (cx + 11) + ',' + (cy + 6) + ' ' + (cx + 20) + ',' + (cy + 4) + '" fill="#4ee38b"/>' +
-      '<rect x="' + (cx - 15.5) + '" y="' + (cy + 1.5) + '" width="2.8" height="3.4" fill="' + TINTA + '"/>' +
-      '<rect x="' + (cx + 12.7) + '" y="' + (cy + 1.5) + '" width="2.8" height="3.4" fill="' + TINTA + '"/>';
-  // Nariz angular + sonrisa confiada de peleador
-  const boca = '<polygon points="' + (cx - 5) + ',' + (cy + 7) + ' ' + (cx + 5) + ',' + (cy + 7) + ' ' + cx + ',' + (cy + 12) + '" fill="' + TINTA + '"/>' +
-    '<path d="M' + (cx - 7) + ' ' + (cy + 15) + 'L' + (cx + 1) + ' ' + (cy + 15) + 'L' + (cx + 9) + ' ' + (cy + 11.5) + '" fill="none" ' + SD + '/>';
+    ? ojosDormidos(cx - 14.5, cx + 14.5, cy + 1, "#f7f4ef")
+    : '<path d="M' + (cx - 20) + ' ' + (cy - 2.5) + 'L' + (cx - 9) + ' ' + (cy + 0.2) + 'M' + (cx + 20) + ' ' + (cy - 2.5) + 'L' + (cx + 9) + ' ' + (cy + 0.2) + '" stroke="#f7f4ef" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="2.8" fill="#4ee38b"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="2.8" fill="#4ee38b"/>' +
+      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 2.2) + '" r="1.2" fill="' + TINTA + '"/>';
+  const boca = '<ellipse cx="' + cx + '" cy="' + (cy + 6.5) + '" rx="3.8" ry="2.6" fill="' + TINTA + '"/>' +
+    '<path d="M' + (cx - 6) + ' ' + (cy + 12.5) + 'Q' + cx + ' ' + (cy + 14.5) + ' ' + (cx + 7) + ' ' + (cy + 10.5) + '" fill="none" ' + SD + '/>';
   return parches + ojos + boca;
 }
 function po(dormido) {
   return svgNormal(
-    sombra(70, 115, 38) +
-    // Cuerpo macizo y postura abierta
-    '<polygon points="39,72 101,72 107,97 94,113 46,113 33,97" fill="#f5f3ef" ' + S + '/>' +
-    // Banda oscura en hombros + puños firmes
-    '<polygon points="39,72 101,72 105,86 35,86" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="39,103 60,103 58,114 37,114" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="80,103 101,103 103,114 82,114" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="39,79 26,89 33,100 48,96" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="101,79 114,89 107,100 92,96" fill="#322f3d" ' + S + '/>' +
-    // Orejas poligonales + cabeza esculpida
-    '<polygon points="34,36 37,19 52,21 53,34" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="106,36 103,19 88,21 87,34" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="34,49 45,26 95,26 106,49 97,75 70,81 43,75" fill="#f5f3ef" ' + S + '/>' +
-    '<polygon points="48,30 68,30 57,36 44,36" fill="#d8d4dc" opacity=".65"/>' +
+    sombra(70, 114, 36) +
+    '<path d="M38 77C35 99 45 112 70 112C95 112 105 99 102 77C98 65 42 65 38 77Z" fill="#f7f4ef" ' + S + '/>' +
+    '<path d="M40 76C48 70 92 70 100 76L98 86C86 82 54 82 42 86Z" fill="#353140" ' + S + '/>' +
+    '<ellipse cx="50" cy="108" rx="11" ry="6.8" fill="#353140" ' + S + '/>' +
+    '<ellipse cx="90" cy="108" rx="11" ry="6.8" fill="#353140" ' + S + '/>' +
+    '<ellipse cx="41" cy="88" rx="9.5" ry="6.5" transform="rotate(26 41 88)" fill="#353140" ' + S + '/>' +
+    '<ellipse cx="99" cy="88" rx="9.5" ry="6.5" transform="rotate(-26 99 88)" fill="#353140" ' + S + '/>' +
+    '<circle cx="43" cy="31" r="10.5" fill="#353140" ' + S + '/>' +
+    '<circle cx="97" cy="31" r="10.5" fill="#353140" ' + S + '/>' +
+    '<ellipse cx="70" cy="53" rx="34" ry="28" fill="#f7f4ef" ' + S + '/>' +
+    manchitas(70, 50, "#dcd8d0") +
     caraPo(70, 54, dormido) +
-    (dormido ? zzz(106, 16) : "")
+    (dormido ? zzz(106, 17) : "")
   );
 }
 function poAsomado() {
   return svgAsomado(
-    '<polygon points="27,31 30,15 44,17 45,29" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="93,31 90,15 76,17 75,29" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="27,44 37,22 83,22 93,44 85,68 60,72 35,68" fill="#f5f3ef" ' + S + '/>' +
+    '<circle cx="35" cy="24" r="9.5" fill="#353140" ' + S + '/>' +
+    '<circle cx="85" cy="24" r="9.5" fill="#353140" ' + S + '/>' +
+    '<ellipse cx="60" cy="45" rx="31.5" ry="25" fill="#f7f4ef" ' + S + '/>' +
+    manchitas(60, 42, "#dcd8d0") +
     caraPo(60, 46, false) +
-    '<polygon points="16,59 35,59 37,70 14,70" fill="#322f3d" ' + S + '/>' +
-    '<polygon points="85,59 104,59 106,70 83,70" fill="#322f3d" ' + S + '/>'
+    '<ellipse cx="26" cy="65" rx="10.5" ry="6.5" fill="#353140" ' + S + '/>' +
+    '<ellipse cx="94" cy="65" rx="10.5" ry="6.5" fill="#353140" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 5) CTHULHU — Pulpo abisal con alas, mirada roja intensa y tentáculos afilados
+// 5) CTHULHU — Pulpo estilo Tamagotchi (ref. imagen 1) con vibra abisal cool
 // =========================================================================
 function caraCthulhu(cx, cy, dormido) {
-  // Ojos carmesí brillantes con ceño feroz
+  // Ojos carmesí medio cerrados con personalidad (dormido = arcos clásicos de la ref. 1)
   const ojos = dormido
-    ? '<path d="M' + (cx - 21) + ' ' + (cy - 2) + 'L' + (cx - 9) + ' ' + (cy + 3) + 'M' + (cx + 21) + ' ' + (cy - 2) + 'L' + (cx + 9) + ' ' + (cy + 3) + '" ' + SD + '/>'
-    : '<polygon points="' + (cx - 23) + ',' + (cy - 6) + ' ' + (cx - 7) + ',' + (cy + 1) + ' ' + (cx - 10) + ',' + (cy + 7) + ' ' + (cx - 22) + ',' + (cy + 3) + '" fill="#ff3b4e" stroke="' + TINTA + '" stroke-width="2.4" stroke-linejoin="miter"/>' +
-      '<polygon points="' + (cx + 23) + ',' + (cy - 6) + ' ' + (cx + 7) + ',' + (cy + 1) + ' ' + (cx + 10) + ',' + (cy + 7) + ' ' + (cx + 22) + ',' + (cy + 3) + '" fill="#ff3b4e" stroke="' + TINTA + '" stroke-width="2.4" stroke-linejoin="miter"/>' +
-      '<rect x="' + (cx - 16) + '" y="' + (cy - 1) + '" width="2.4" height="5.5" fill="#fff"/>' +
-      '<rect x="' + (cx + 13.6) + '" y="' + (cy - 1) + '" width="2.4" height="5.5" fill="#fff"/>';
-  // Barba icónica de tentáculos afilados bajo la boca
-  const barba = '<g fill="#26a98c" stroke="' + TINTA + '" stroke-width="2.8" stroke-linejoin="miter">' +
-    '<polygon points="' + (cx - 15) + ',' + (cy + 10) + ' ' + (cx - 8) + ',' + (cy + 10) + ' ' + (cx - 16) + ',' + (cy + 25) + '"/>' +
-    '<polygon points="' + (cx - 7) + ',' + (cy + 10) + ' ' + cx + ',' + (cy + 10) + ' ' + (cx - 5) + ',' + (cy + 27) + '"/>' +
-    '<polygon points="' + cx + ',' + (cy + 10) + ' ' + (cx + 7) + ',' + (cy + 10) + ' ' + (cx + 5) + ',' + (cy + 27) + '"/>' +
-    '<polygon points="' + (cx + 8) + ',' + (cy + 10) + ' ' + (cx + 15) + ',' + (cy + 10) + ' ' + (cx + 16) + ',' + (cy + 25) + '"/>' +
+    ? ojosDormidos(cx - 14, cx + 14, cy, TINTA)
+    : '<path d="M' + (cx - 20) + ' ' + (cy - 3.5) + 'L' + (cx - 8) + ' ' + (cy - 0.5) + 'M' + (cx + 20) + ' ' + (cy - 3.5) + 'L' + (cx + 8) + ' ' + (cy - 0.5) + '" ' + SD + '/>' +
+      '<ellipse cx="' + (cx - 14) + '" cy="' + (cy + 1.5) + '" rx="4.2" ry="3.2" fill="#ff4757" stroke="' + TINTA + '" stroke-width="1.8"/>' +
+      '<ellipse cx="' + (cx + 14) + '" cy="' + (cy + 1.5) + '" rx="4.2" ry="3.2" fill="#ff4757" stroke="' + TINTA + '" stroke-width="1.8"/>' +
+      '<circle cx="' + (cx - 14) + '" cy="' + (cy + 1.5) + '" r="1.4" fill="#fff"/><circle cx="' + (cx + 14) + '" cy="' + (cy + 1.5) + '" r="1.4" fill="#fff"/>';
+  // Barba compacta de tentaculitos curvos (guiño claro a Cthulhu sin volverse afilado)
+  const barba = '<g fill="#2da88e" stroke="' + TINTA + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M' + (cx - 11) + ' ' + (cy + 9) + 'Q' + (cx - 13) + ' ' + (cy + 18) + ' ' + (cx - 9) + ' ' + (cy + 21) + 'Q' + (cx - 5) + ' ' + (cy + 17) + ' ' + (cx - 5) + ' ' + (cy + 9) + '"/>' +
+    '<path d="M' + (cx - 4) + ' ' + (cy + 9) + 'Q' + cx + ' ' + (cy + 22) + ' ' + (cx + 4) + ' ' + (cy + 9) + '"/>' +
+    '<path d="M' + (cx + 5) + ' ' + (cy + 9) + 'Q' + (cx + 5) + ' ' + (cy + 17) + ' ' + (cx + 9) + ' ' + (cy + 21) + 'Q' + (cx + 13) + ' ' + (cy + 18) + ' ' + (cx + 11) + ' ' + (cy + 9) + '"/>' +
     '</g>';
   return ojos + barba;
 }
 function cthulhu(dormido) {
   return svgNormal(
-    sombra(70, 115, 40) +
-    // Alas membranosas afiladas a los lados
-    '<polygon points="44,68 15,52 21,73 16,86 41,86" fill="#1e8a75" ' + S + '/>' +
-    '<polygon points="96,68 125,52 119,73 124,86 99,86" fill="#1e8a75" ' + S + '/>' +
-    // Tentáculos inferiores puntiagudos con actitud
-    '<g fill="#39c9a8" ' + S + '>' +
-    '<polygon points="45,84 22,102 36,112 52,96"/>' +
-    '<polygon points="95,84 118,102 104,112 88,96"/>' +
-    '<polygon points="52,90 42,114 57,114 63,94"/>' +
-    '<polygon points="88,90 98,114 83,114 77,94"/>' +
-    '<polygon points="62,92 70,115 78,92"/>' +
+    sombra(70, 114, 40) +
+    // Alitas compactas redondeadas a los lados
+    '<path d="M40 66C24 58 18 68 24 78C20 82 28 88 40 82Z" fill="#238874" ' + S + '/>' +
+    '<path d="M100 66C116 58 122 68 116 78C120 82 112 88 100 82Z" fill="#238874" ' + S + '/>' +
+    // Tentáculos rizados hacia afuera (silueta fiel a la referencia 1)
+    '<g fill="#4cc7aa" ' + S + '>' +
+    '<path d="M44 82C30 88 22 97 27 105C32 111 45 106 50 96"/>' +
+    '<path d="M96 82C110 88 118 97 113 105C108 111 95 106 90 96"/>' +
+    '<path d="M52 88C44 98 42 112 52 113C59 113 62 103 62 94"/>' +
+    '<path d="M88 88C96 98 98 112 88 113C81 113 78 103 78 94"/>' +
+    '<path d="M62 91C60 103 63 113 70 113C77 113 80 103 78 91"/>' +
     '</g>' +
-    // Cráneo esculpido angular con crestas sutiles
-    '<polygon points="36,58 40,31 58,18 82,18 100,31 104,58 92,84 70,89 48,84" fill="#39c9a8" ' + S + '/>' +
-    '<polygon points="48,29 64,23 59,34 45,39" fill="#82f5da" opacity=".7"/>' +
-    '<polygon points="84,28 95,36 86,40 78,33" fill="#82f5da" opacity=".45"/>' +
-    caraCthulhu(70, 60, dormido) +
-    (dormido ? zzz(105, 16) : "")
+    // Cabeza redonda tipo cúpula con manchas claras en la coronilla
+    '<path d="M36 65C34 34 50 22 70 22C90 22 106 34 104 65C104 82 91 92 70 92C49 92 36 82 36 65Z" fill="#4cc7aa" ' + S + '/>' +
+    manchitas(70, 52, "#9bf0db") +
+    caraCthulhu(70, 62, dormido) +
+    (dormido ? zzz(105, 18) : "")
   );
 }
 function cthulhuAsomado() {
   return svgAsomado(
-    '<polygon points="31,49 34,24 50,14 70,14 86,24 89,49 79,68 60,72 41,68" fill="#39c9a8" ' + S + '/>' +
-    '<polygon points="42,23 56,18 52,27 39,31" fill="#82f5da" opacity=".7"/>' +
-    caraCthulhu(60, 44, false) +
-    '<polygon points="15,69 27,54 37,68 25,72" fill="#39c9a8" ' + S + '/>' +
-    '<polygon points="105,69 93,54 83,68 95,72" fill="#39c9a8" ' + S + '/>'
+    '<path d="M29 55C27 27 42 17 60 17C78 17 93 27 91 55C91 66 79 71 60 71C41 71 29 66 29 55Z" fill="#4cc7aa" ' + S + '/>' +
+    manchitas(60, 44, "#9bf0db") +
+    caraCthulhu(60, 45, false) +
+    '<path d="M26 57C17 60 18 71 28 70C34 69 36 64 34 60" fill="#4cc7aa" ' + S + '/>' +
+    '<path d="M94 57C103 60 102 71 92 70C86 69 84 64 86 60" fill="#4cc7aa" ' + S + '/>'
   );
 }
 
 // =========================================================================
-// 6) CAPI — Capibara estoico / jefe (limpio, sin accesorios en la cabeza)
+// 6) CAPI — Capibara compacto y chill con mirada imperturbable (sin accesorios)
 // =========================================================================
 function caraCapi(cx, cy, dormido) {
-  // Hocico cuadrado-biselado bien definido
-  const hocico = '<polygon points="' +
-    (cx - 17) + ',' + (cy + 2) + ' ' + (cx + 17) + ',' + (cy + 2) + ' ' +
-    (cx + 14) + ',' + (cy + 22) + ' ' + (cx - 14) + ',' + (cy + 22) +
-    '" fill="#8c5a37"/>';
-  // Mirada fría / imperturbable con párpados rectos e inclinados
+  const hocico = '<ellipse cx="' + cx + '" cy="' + (cy + 10) + '" rx="17" ry="11" fill="#9a6842"/>';
+  // Párpados rectos con mirada zen/boss (suave pero con toda la actitud)
   const ojos = dormido
-    ? '<path d="M' + (cx - 24) + ' ' + (cy - 2) + 'L' + (cx - 11) + ' ' + (cy - 2) + 'M' + (cx + 11) + ' ' + (cy - 2) + 'L' + (cx + 24) + ' ' + (cy - 2) + '" ' + SD + '/>'
-    : '<polygon points="' + (cx - 25) + ',' + (cy - 6) + ' ' + (cx - 10) + ',' + (cy - 3) + ' ' + (cx - 11) + ',' + (cy + 2) + ' ' + (cx - 24) + ',' + (cy + 1) + '" fill="#f5e6cc" stroke="' + TINTA + '" stroke-width="2.4" stroke-linejoin="miter"/>' +
-      '<polygon points="' + (cx + 25) + ',' + (cy - 6) + ' ' + (cx + 10) + ',' + (cy - 3) + ' ' + (cx + 11) + ',' + (cy + 2) + ' ' + (cx + 24) + ',' + (cy + 1) + '" fill="#f5e6cc" stroke="' + TINTA + '" stroke-width="2.4" stroke-linejoin="miter"/>' +
-      '<rect x="' + (cx - 19) + '" y="' + (cy - 3.5) + '" width="4.2" height="4.5" fill="' + TINTA + '"/>' +
-      '<rect x="' + (cx + 14.8) + '" y="' + (cy - 3.5) + '" width="4.2" height="4.5" fill="' + TINTA + '"/>' +
-      '<path d="M' + (cx - 26) + ' ' + (cy - 6) + 'L' + (cx - 9) + ' ' + (cy - 3) + 'M' + (cx + 26) + ' ' + (cy - 6) + 'L' + (cx + 9) + ' ' + (cy - 3) + '" stroke="' + TINTA + '" stroke-width="3.2" stroke-linecap="square"/>';
-  // Fosas nasales angulares y boca impasible
-  const boca = '<path d="M' + (cx - 6) + ' ' + (cy + 8) + 'l2.5 2M' + (cx + 6) + ' ' + (cy + 8) + 'l-2.5 2M' + cx + ' ' + (cy + 11) + 'v5M' + (cx - 7) + ' ' + (cy + 16) + 'H' + (cx + 7) + '" fill="none" ' + SD + '/>';
+    ? ojosDormidos(cx - 15, cx + 15, cy - 1, TINTA)
+    : '<path d="M' + (cx - 21) + ' ' + (cy - 2.5) + 'H' + (cx - 9) + 'M' + (cx + 9) + ' ' + (cy - 2.5) + 'H' + (cx + 21) + '" stroke="' + TINTA + '" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<ellipse cx="' + (cx - 15) + '" cy="' + (cy + 0.5) + '" rx="3.2" ry="2.2" fill="' + TINTA + '"/><circle cx="' + (cx - 16) + '" cy="' + cy + '" r="1" fill="#fff"/>' +
+      '<ellipse cx="' + (cx + 15) + '" cy="' + (cy + 0.5) + '" rx="3.2" ry="2.2" fill="' + TINTA + '"/><circle cx="' + (cx + 14) + '" cy="' + cy + '" r="1" fill="#fff"/>';
+  const boca = '<path d="M' + (cx - 4.5) + ' ' + (cy + 7) + 'l1.6 1.6M' + (cx + 4.5) + ' ' + (cy + 7) + 'l-1.6 1.6M' + cx + ' ' + (cy + 9) + 'v5M' + (cx - 5.5) + ' ' + (cy + 14.5) + 'H' + (cx + 5.5) + '" fill="none" ' + SD + '/>';
   return hocico + ojos + boca;
 }
 function capi(dormido) {
   return svgNormal(
-    sombra(70, 115, 36) +
-    // Cuerpo sólido y geométrico
-    '<polygon points="40,74 100,74 105,98 94,113 46,113 35,98" fill="#c48c5a" ' + S + '/>' +
-    '<polygon points="54,84 86,84 82,108 58,108" fill="#e0b88f"/>' +
-    // Patas firmes
-    '<polygon points="42,104 61,104 59,114 40,114" fill="#875633" ' + S + '/>' +
-    '<polygon points="79,104 98,104 100,114 81,114" fill="#875633" ' + S + '/>' +
-    '<polygon points="41,79 30,89 36,98 48,93" fill="#875633" ' + S + '/>' +
-    '<polygon points="99,79 110,89 104,98 92,93" fill="#875633" ' + S + '/>' +
-    // Orejas barridas hacia atrás + cabeza plana y limpia (sin accesorios)
-    '<polygon points="39,34 36,22 50,25 51,36" fill="#875633" ' + S + '/>' +
-    '<polygon points="101,34 104,22 90,25 89,36" fill="#875633" ' + S + '/>' +
-    '<polygon points="36,49 45,27 95,27 104,49 97,76 70,82 43,76" fill="#c48c5a" ' + S + '/>' +
-    '<polygon points="49,31 74,31 63,37 45,37" fill="#e6bc93" opacity=".6"/>' +
-    caraCapi(70, 56, dormido) +
-    (dormido ? zzz(105, 16) : "")
+    sombra(70, 114, 35) +
+    '<path d="M40 78C36 99 46 111 70 111C94 111 104 99 100 78C96 66 44 66 40 78Z" fill="#c69160" ' + S + '/>' +
+    '<ellipse cx="70" cy="96" rx="17.5" ry="11.5" fill="#e2bc95"/>' +
+    '<ellipse cx="52" cy="109" rx="10" ry="6.2" fill="#8f5d38" ' + S + '/>' +
+    '<ellipse cx="88" cy="109" rx="10" ry="6.2" fill="#8f5d38" ' + S + '/>' +
+    '<ellipse cx="42" cy="88" rx="8.5" ry="5.8" transform="rotate(20 42 88)" fill="#8f5d38" ' + S + '/>' +
+    '<ellipse cx="98" cy="88" rx="8.5" ry="5.8" transform="rotate(-20 98 88)" fill="#8f5d38" ' + S + '/>' +
+    '<circle cx="44" cy="34" r="7.5" fill="#8f5d38" ' + S + '/>' +
+    '<circle cx="96" cy="34" r="7.5" fill="#8f5d38" ' + S + '/>' +
+    '<path d="M37 55C37 35 51 27 70 27C89 27 103 35 103 55C103 73 90 81 70 81C50 81 37 73 37 55Z" fill="#c69160" ' + S + '/>' +
+    manchitas(70, 52, "#e5be96") +
+    caraCapi(70, 55, dormido) +
+    (dormido ? zzz(105, 18) : "")
   );
 }
 function capiAsomado() {
   return svgAsomado(
-    '<polygon points="32,30 29,18 42,21 43,31" fill="#875633" ' + S + '/>' +
-    '<polygon points="88,30 91,18 78,21 77,31" fill="#875633" ' + S + '/>' +
-    '<polygon points="29,45 37,23 83,23 91,45 84,68 60,72 36,68" fill="#c48c5a" ' + S + '/>' +
-    '<polygon points="41,27 63,27 54,33 38,33" fill="#e6bc93" opacity=".6"/>' +
-    caraCapi(60, 48, false) +
-    '<polygon points="18,60 35,60 37,70 16,70" fill="#875633" ' + S + '/>' +
-    '<polygon points="85,60 102,60 104,70 83,70" fill="#875633" ' + S + '/>'
+    '<circle cx="36" cy="29" r="7" fill="#8f5d38" ' + S + '/>' +
+    '<circle cx="84" cy="29" r="7" fill="#8f5d38" ' + S + '/>' +
+    '<path d="M30 47C30 29 43 22 60 22C77 22 90 29 90 47C90 63 78 70 60 70C42 70 30 63 30 47Z" fill="#c69160" ' + S + '/>' +
+    manchitas(60, 44, "#e5be96") +
+    caraCapi(60, 47, false) +
+    '<ellipse cx="27" cy="66" rx="9.5" ry="6.2" fill="#8f5d38" ' + S + '/>' +
+    '<ellipse cx="93" cy="66" rx="9.5" ry="6.2" fill="#8f5d38" ' + S + '/>'
   );
 }
 

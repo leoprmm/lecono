@@ -1,6 +1,6 @@
-// ===== pendientes.js: pendientes con fecha OPCIONAL y FILTROS de colores (Firestore) =====
+// ===== pendientes.js: pendientes con fecha OPCIONAL, dificultad/prioridad y FILTROS de colores (Firestore) =====
 // Colecciones en la nube:
-//   pendientes/{id} -> { texto, fecha ("AAAA-MM-DD" o ""), hecha (true/false), categoria (nombre o ""), creada }
+//   pendientes/{id} -> { texto, fecha ("AAAA-MM-DD" o ""), hecha (true/false), categoria (nombre o ""), dificultad, creada }
 //   categorias/{id} -> { nombre, color ("#rrggbb"), creada }
 // Un filtro (categoría) se crea solo al usarlo por primera vez y se borra solo cuando ningún pendiente lo usa.
 
@@ -20,10 +20,25 @@ const PALETA = ["#ef5350", "#ff9800", "#fbc02d", "#9ccc65", "#26a69a", "#26c6da"
 
 const NUEVO = "__nuevo__"; // valor especial de la opción "Añadir filtro nuevo..."
 
+// ===== DIFICULTAD / PRIORIDAD (sin números: más dificultad = más prioridad y más XP) =====
+const DIFICULTADES = [
+  { id: "relax",     nombre: "Relax",     mult: 0.75, peso: 1 },
+  { id: "normal",    nombre: "Normal",    mult: 1,    peso: 2 },
+  { id: "pesado",    nombre: "Pesado",    mult: 1.5,  peso: 3 },
+  { id: "jefe",      nombre: "Jefe",      mult: 2.2,  peso: 4 },
+  { id: "pesadilla", nombre: "Pesadilla", mult: 3,    peso: 5 }
+];
+const DIF_DEFAULT = "normal";
+
+function buscarDificultad(id) {
+  return DIFICULTADES.find(function (d) { return d.id === id; }) || DIFICULTADES[1];
+}
+
 // ===== DATOS =====
-let pendientes = [];        // { id, texto, fecha, hecha, categoria }
+let pendientes = [];        // { id, texto, fecha, hecha, categoria, dificultad }
 let categorias = [];        // { id, nombre, color }
 let filtroActivo = "";      // nombre del filtro seleccionado ("" = Todos)
+let dificultadForm = DIF_DEFAULT;
 let editandoId = null;      // id del pendiente que se edita (null = ninguno)
 let cargaOk = false;        // true solo si la última carga salió bien (protege contra borrados por error)
 
@@ -31,6 +46,8 @@ let cargaOk = false;        // true solo si la última carga salió bien (proteg
 const formulario = document.getElementById("formulario-pendiente");
 const campoTexto = document.getElementById("texto-pendiente");
 const campoFecha = document.getElementById("fecha-pendiente");
+const selectorDif = document.getElementById("selector-dificultad");
+const infoDif = document.getElementById("info-dificultad");
 const selectCategoria = document.getElementById("categoria");
 const campoCategoriaNueva = document.getElementById("categoria-nueva");
 const botonGuardar = document.getElementById("boton-guardar");
@@ -69,25 +86,22 @@ async function cargar() {
         fecha: x.fecha || "",
         hecha: x.hecha === true,
         premiado: x.premiado === true, // NUEVO: ¿ya te dio XP? (para no repetirlo al marcar/desmarcar)
-        categoria: x.categoria || ""
+        categoria: x.categoria || "",
+        dificultad: buscarDificultad(x.dificultad).id
       };
     });
 
-    // Orden: no hechos primero; por fecha (la más próxima arriba); sin fecha al final; hechos hasta abajo
+    // Orden: no hechos primero; por fecha (la más próxima arriba); a igual fecha, mayor dificultad primero; hechos hasta abajo
     pendientes.sort(function (a, b) {
       if (a.hecha !== b.hecha) {
         return a.hecha ? 1 : -1;
       }
-      if (a.fecha === b.fecha) {
-        return 0;
+      if (a.fecha !== b.fecha) {
+        if (a.fecha === "") { return 1; }
+        if (b.fecha === "") { return -1; }
+        return a.fecha < b.fecha ? -1 : 1; // "AAAA-MM-DD" se puede comparar como texto
       }
-      if (a.fecha === "") {
-        return 1;
-      }
-      if (b.fecha === "") {
-        return -1;
-      }
-      return a.fecha < b.fecha ? -1 : 1; // "AAAA-MM-DD" se puede comparar como texto
+      return buscarDificultad(b.dificultad).peso - buscarDificultad(a.dificultad).peso;
     });
 
     cargaOk = true;
@@ -284,9 +298,17 @@ function dibujarLista() {
 
     const bloque = document.createElement("div");
 
+    const dif = buscarDificultad(p.dificultad);
+    const cabecera = document.createElement("div");
+    cabecera.classList.add("pendiente-cabecera");
     const titulo = document.createElement("strong");
     titulo.textContent = p.texto;
-    bloque.appendChild(titulo);
+    cabecera.appendChild(titulo);
+    const badgeDif = document.createElement("span");
+    badgeDif.classList.add("pendiente-dif", "dif-" + dif.id);
+    badgeDif.textContent = dif.nombre;
+    cabecera.appendChild(badgeDif);
+    bloque.appendChild(cabecera);
 
     // Línea de abajo: "Anatomía · Vence en 3 días"
     const detalle = document.createElement("div");
@@ -335,7 +357,7 @@ function dibujarLista() {
           premio = !p.fecha ? "pendienteSinFecha" : (diasHasta(p.fecha) >= 0 ? "pendienteATiempo" : "pendienteTarde");
         }
         await updateDoc(doc(db, "pendientes", p.id), cambios);
-        if (premio) { darXP(premio); } // sin await: el aviso sale sin frenar la lista
+        if (premio) { darXP(premio, dif.mult); } // más XP según la dificultad del pendiente
         await actualizar();
       } catch (error) {
         alert("No se pudo actualizar: " + error.code);
@@ -365,10 +387,35 @@ document.querySelectorAll("[data-dias]").forEach(function (b) {
   });
 });
 
+// Selector de dificultad (chips con color propio)
+function dibujarSelectorDificultad() {
+  if (!selectorDif) { return; }
+  selectorDif.innerHTML = "";
+  const actual = buscarDificultad(dificultadForm);
+  if (infoDif) {
+    infoDif.textContent = "Dificultad: " + actual.nombre + " · ×" + actual.mult + " XP";
+  }
+  DIFICULTADES.forEach(function (d) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("chip", "dif-chip", "dif-" + d.id);
+    if (d.id === actual.id) { b.classList.add("activo"); }
+    b.textContent = d.nombre;
+    b.addEventListener("click", function () {
+      dificultadForm = d.id;
+      dibujarSelectorDificultad();
+    });
+    selectorDif.appendChild(b);
+  });
+}
+dibujarSelectorDificultad();
+
 function empezarEdicion(p) {
   editandoId = p.id;
   campoTexto.value = p.texto;
   campoFecha.value = p.fecha;
+  dificultadForm = buscarDificultad(p.dificultad).id;
+  dibujarSelectorDificultad();
   selectCategoria.value = p.categoria && buscarCategoria(p.categoria) ? buscarCategoria(p.categoria).nombre : "";
   campoCategoriaNueva.hidden = true;
   botonGuardar.textContent = "Guardar cambios";
@@ -380,6 +427,8 @@ function empezarEdicion(p) {
 function terminarEdicion() {
   editandoId = null;
   formulario.reset();
+  dificultadForm = DIF_DEFAULT;
+  dibujarSelectorDificultad();
   campoCategoriaNueva.hidden = true;
   botonGuardar.textContent = "ADD";
   botonCancelar.hidden = true;
@@ -402,7 +451,7 @@ formulario.addEventListener("submit", async function (evento) {
       categoria = nombre === "" ? "" : await asegurarCategoria(nombre);
     }
 
-    const datos = { texto: texto, fecha: campoFecha.value, categoria: categoria };
+    const datos = { texto: texto, fecha: campoFecha.value, categoria: categoria, dificultad: dificultadForm };
 
     if (editandoId !== null) {
       await updateDoc(doc(db, "pendientes", editandoId), datos);

@@ -1,12 +1,13 @@
-// ===== tienda.js: comprar y usar banners y mascotas (con apartados) =====
+// ===== tienda.js: comprar y usar banners, mascotas y temas (con apartados) =====
 import { auth, onAuthStateChanged } from "./firebase.js";
-import { BANNERS, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, pintarBarraXP, aviso } from "./perfil.js";
+import { BANNERS, leerPerfil, comprarBanner, usarBanner, comprarMascota, usarMascota, comprarTema, usarTema, pintarBarraXP, aviso } from "./perfil.js";
 import { MASCOTAS, PAQUETES, mascotaDe } from "./mascotas.js";
+import { TEMAS_TIENDA, TEMAS_GRATIS_UI, claveCompraTema } from "./temas.js";
 
-let apartado = "banners";   // cuál apartado se ve: banners | mascotas | pronto
+let apartado = "banners";   // cuál apartado se ve: banners | mascotas | temas
 let paquete = PAQUETES.length > 1 ? "todos" : PAQUETES[0].id; // filtro escalable de paquetes de mascotas
 
-// Botones de los apartados (Banners / Mascotas / Pronto)
+// Botones de los apartados (Banners / Mascotas / Temas)
 document.querySelectorAll("#apartados button").forEach(function (b) {
   b.addEventListener("click", function () {
     apartado = b.dataset.apartado;
@@ -44,7 +45,7 @@ async function dibujar() {
   vitrina.innerHTML = "";
 
   if (apartado === "mascotas") { dibujarMascotas(perfil); return; }
-  if (apartado === "pronto") { dibujarPronto(); return; }
+  if (apartado === "temas") { dibujarTemas(perfil); return; }
   dibujarBanners(perfil);
 }
 
@@ -152,21 +153,124 @@ function dibujarMascotas(perfil) {
   });
 }
 
-// ----- Apartado: PRONTO -----
-function dibujarPronto() {
-  ["Más mascotas", "Marcos de perfil", "Fondos animados", "Sonidos"].forEach(function (nombre) {
+// ----- Apartado: TEMAS (temas especiales de la tienda + cambio rápido a gratuitos) -----
+function dibujarTemas(perfil) {
+  const actual = window.LeconoTema ? window.LeconoTema.actual() : (document.documentElement.getAttribute("data-tema") || "negro");
+  try { localStorage.setItem("lecono-temas-comprados", JSON.stringify(perfil.comprados)); } catch (e) { /* nada */ }
+
+  const cabecera = document.createElement("div");
+  cabecera.classList.add("tienda-paquetes");
+  const badge = document.createElement("span");
+  badge.classList.add("paquete-chip", "activo");
+  badge.textContent = "Temas especiales";
+  cabecera.appendChild(badge);
+  const pista = document.createElement("p");
+  pista.classList.add("tienda-pista");
+  pista.textContent = "Transforman colores, geometría y micro-animaciones en toda la app.";
+  cabecera.appendChild(pista);
+  vitrina.appendChild(cabecera);
+
+  TEMAS_TIENDA.forEach(function (t) {
     const tarjeta = document.createElement("div");
-    tarjeta.classList.add("articulo", "pronto");
+    tarjeta.classList.add("articulo", "articulo-tema");
+
+    const vista = document.createElement("div");
+    vista.classList.add("banner", "banner-mini", "tema-vista");
+    vista.innerHTML = t.preview;
+    tarjeta.appendChild(vista);
+
     const fila = document.createElement("div");
     fila.classList.add("articulo-fila");
-    const n = document.createElement("strong");
-    n.textContent = nombre;
-    const b = document.createElement("button");
-    b.type = "button"; b.disabled = true; b.textContent = "Pronto";
-    fila.appendChild(n); fila.appendChild(b);
+
+    const tengo = t.precio === 0 || perfil.comprados.indexOf(claveCompraTema(t.id)) !== -1;
+    const enUso = actual === t.id;
+
+    const info = document.createElement("div");
+    info.classList.add("articulo-info");
+    const tituloFila = document.createElement("div");
+    tituloFila.classList.add("tema-titulo-fila");
+    const nombre = document.createElement("strong");
+    nombre.textContent = t.nombre;
+    tituloFila.appendChild(nombre);
+    if (t.etiqueta) {
+      const et = document.createElement("span");
+      et.classList.add("tema-badge");
+      et.textContent = t.etiqueta;
+      tituloFila.appendChild(et);
+    }
+    info.appendChild(tituloFila);
+    const desc = document.createElement("small");
+    desc.classList.add("secundario-texto");
+    desc.textContent = t.descripcion;
+    info.appendChild(desc);
+    fila.appendChild(info);
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    let textoFaltan = "";
+    if (enUso) {
+      tarjeta.classList.add("en-uso");
+      boton.textContent = "En uso ✓";
+      boton.disabled = true;
+    } else if (tengo) {
+      boton.textContent = "Usar";
+      boton.addEventListener("click", function () {
+        usarTema(t.id);
+        dibujar();
+      });
+    } else {
+      boton.textContent = t.precio + " monedas";
+      if (perfil.monedas < t.precio) {
+        boton.disabled = true;
+        textoFaltan = "Te faltan " + (t.precio - perfil.monedas) + " monedas";
+      }
+      boton.addEventListener("click", async function () {
+        if (!confirm("¿Comprar el tema «" + t.nombre + "» por " + t.precio + " monedas?")) { return; }
+        boton.disabled = true;
+        try {
+          await comprarTema(t.id);
+          usarTema(t.id);
+          aviso("¡Tema «" + t.nombre + "» desbloqueado!", true);
+          await dibujar();
+        } catch (e) { boton.disabled = false; alert("No se pudo: " + (e.code || e.message)); }
+      });
+    }
+    fila.appendChild(boton);
     tarjeta.appendChild(fila);
+
+    if (textoFaltan !== "") {
+      const faltan = document.createElement("div");
+      faltan.classList.add("secundario-texto");
+      faltan.textContent = textoFaltan;
+      tarjeta.appendChild(faltan);
+    }
     vitrina.appendChild(tarjeta);
   });
+
+  // Cambio rápido a los temas gratuitos / base (Negro, OG, Dracula...)
+  const bloqueGratis = document.createElement("div");
+  bloqueGratis.classList.add("temas-gratis");
+  const sub = document.createElement("small");
+  sub.classList.add("secundario-texto");
+  sub.textContent = "Temas gratuitos (base)";
+  bloqueGratis.appendChild(sub);
+
+  const filaGratis = document.createElement("div");
+  filaGratis.classList.add("temas-gratis-lista");
+  TEMAS_GRATIS_UI.forEach(function (g) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("paquete-chip");
+    if (actual === g.id) { b.classList.add("activo"); }
+    b.textContent = g.nombre;
+    b.addEventListener("click", function () {
+      usarTema(g.id);
+      dibujar();
+    });
+    filaGratis.appendChild(b);
+  });
+  bloqueGratis.appendChild(filaGratis);
+  vitrina.appendChild(bloqueGratis);
 }
 
 // ----- Apartado: BANNERS -----
