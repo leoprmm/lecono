@@ -49,10 +49,13 @@
 
         <h1 id="titulo-abierto"></h1>
         <p id="resumen-abierto"></p>
+        <!-- Barra de nivel y XP en vivo (se actualiza al instante al cobrar XP en entradas) -->
+        <div id="barra-xp" class="barra-xp" hidden></div>
 
         <!-- Botones del blog completo (la clase "secundario" ya existe: botón gris) -->
         <div class="acciones-blog">
           <button type="button" id="boton-claude-todo" class="btn-claude"></button>
+          <button type="button" id="boton-vaciar-blog" class="secundario btn-vaciar-blog" aria-label="Borrar todas las entradas del blog" title="Borrar todas las entradas sin eliminar el blog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/></svg><span>Vaciar</span></button>
           <!-- Cambiar título: círculo azul clarito con lápiz outline (mismo estilo que los demás botones redondos) -->
           <button type="button" id="boton-renombrar" class="btn-editar" aria-label="Cambiar título del blog" title="Cambiar título del blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.86 3.49a2.1 2.1 0 0 1 2.97 2.97L8.4 17.9 4 19.2l1.3-4.4Z"/><path d="M14.2 6.15l3.65 3.65"/></svg></button>
           <button type="button" id="boton-borrar-blog" class="btn-borrar" aria-label="Borrar blog" title="Borrar blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10 11v5.2M14 11v5.2"/></svg></button>

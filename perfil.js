@@ -114,6 +114,11 @@ async function aplicarXP(clave, multiplicador, opciones) {
     const limite = opc.limite !== undefined ? opc.limite : LIMITES[clave];
     const veces = diario.cont[claveCap] || 0;
     if (limite !== undefined && veces >= limite) { return null; } // ya llegaste al tope de hoy
+    if (opc.claveMax && opc.valorMax !== undefined) {
+      const prevMax = Number(diario.cont[opc.claveMax]) || 0;
+      if (opc.valorMax <= prevMax) { return null; } // máximo real del día ya premiado (anti-farmeo +1/-1)
+      diario.cont[opc.claveMax] = opc.valorMax;
+    }
     diario.cont[claveCap] = veces + 1;
 
     // Puntos, monedas y posible subida de nivel

@@ -82,6 +82,7 @@ async function cargar() {
     habitos = resH.docs.map(function (d) {
       const x = d.data();
       const hoyConteo = Number(x.hoyConteo) || (x.tipo !== "multiple" && x.ultimoDia ? 1 : 0);
+      const maxHoyFecha = x.maxHoyFecha || x.ultimoDia || "";
       return {
         id: d.id, nombre: x.nombre || "",
         // metaDia = veces que quieres hacerlo por día. Hábitos viejos: "diario" = 1, "multiple" = 3
@@ -89,7 +90,8 @@ async function cargar() {
         conteo: Number(x.conteo) || 0, esperado: Number(x.esperado) || 1,
         ultimoDia: x.ultimoDia || "",                    // último día en que lo marcaste
         hoyConteo: hoyConteo,                            // veces que lo hiciste ese día
-        maxHoy: Math.max(hoyConteo, Number(x.maxHoy) || 0), // máximo ya premiado hoy (anti-farmeo con +1/-1)
+        maxHoy: Math.max(hoyConteo, Number(x.maxHoy) || 0), // máximo real alcanzado hoy (anti-farmeo +1/-1)
+        maxHoyFecha: maxHoyFecha,
         creada: x.creada && x.creada.toMillis ? x.creada.toMillis() : 0
       };
     });
@@ -144,89 +146,157 @@ function dibujar() {
   botonNueva.hidden = !reporte;
   cuadroReporte.hidden = !reporteVisible;
 
-  // ----- Hábitos -----
+  // ----- Hábitos (Grid de 2 columnas estilo Push Button 3D táctil) -----
   lista.innerHTML = "";
   const hoy = fechaDeHoy();
   habitos.forEach(function (h) {
     const li = document.createElement("li");
-    li.classList.add("renglon");
+    li.classList.add("weekl-card");
 
+    // Veces de HOY y máximo real ya premiado HOY (independiente de si bajaste con -1)
+    const deHoy = function () { return h.ultimoDia === hoy ? (Number(h.hoyConteo) || 0) : 0; };
+    const maxHoy = function () {
+      const fechaMax = h.maxHoyFecha || h.ultimoDia;
+      return fechaMax === hoy ? Math.max(deHoy(), Number(h.maxHoy) || 0) : 0;
+    };
+
+    // Botón principal Push Button 3D (+1 al presionar)
+    const push = document.createElement("button");
+    push.type = "button";
+    push.classList.add("weekl-push");
+    push.setAttribute("aria-label", h.nombre + ": sumar 1");
+
+    const topFila = document.createElement("div");
+    topFila.classList.add("weekl-push-top");
     const nombre = document.createElement("strong");
+    nombre.classList.add("weekl-nombre");
     nombre.textContent = h.nombre;
-    li.appendChild(nombre);
-
-    // Veces de HOY (si el último día que lo hiciste no fue hoy, hoy lleva 0)
-    const deHoy = function () { return h.ultimoDia === hoy ? h.hoyConteo : 0; };
-    const maxHoy = function () { return h.ultimoDia === hoy ? (Number(h.maxHoy) || 0) : 0; };
+    const badgeMas = document.createElement("span");
+    badgeMas.classList.add("weekl-mas");
+    badgeMas.textContent = "+1";
+    topFila.appendChild(nombre);
+    topFila.appendChild(badgeMas);
+    push.appendChild(topFila);
 
     const cuenta = document.createElement("div");
-    cuenta.classList.add("resumen-grande");
+    cuenta.classList.add("weekl-conteo");
+    push.appendChild(cuenta);
+
+    const progWrap = document.createElement("div");
+    progWrap.classList.add("weekl-prog");
+    const progFill = document.createElement("div");
+    progFill.classList.add("weekl-prog-fill");
+    progWrap.appendChild(progFill);
+    push.appendChild(progWrap);
+
     const semanal = document.createElement("small");
     semanal.classList.add("weekl-semana");
-    // Grande: hoy n/n (puedes pasarte: 10/5). Chico: lo de la semana contra la meta oculta "???"
+    push.appendChild(semanal);
+
+    // Barra inferior compacta: botón táctil -1 y botón borrar (sin XP)
+    const miniBar = document.createElement("div");
+    miniBar.classList.add("weekl-mini-bar");
+
+    const btnMenos = document.createElement("button");
+    btnMenos.type = "button";
+    btnMenos.classList.add("weekl-mini-menos");
+    btnMenos.textContent = "−1";
+    btnMenos.setAttribute("aria-label", h.nombre + ": restar 1");
+
+    const btnBorrar = marcarBorrar(boton("Borrar", async function () {
+      if (!confirm("¿Borrar el hábito «" + h.nombre + "»?")) { return; }
+      await deleteDoc(doc(db, "habitos", h.id));
+      await actualizar();
+    }), "Borrar hábito");
+    btnBorrar.classList.add("weekl-mini-borrar");
+
+    miniBar.appendChild(btnMenos);
+    miniBar.appendChild(btnBorrar);
+
     const pintarCuenta = function () {
-      cuenta.textContent = "Hoy " + deHoy() + " / " + h.metaDia;
-      cuenta.classList.toggle("meta-cumplida", deHoy() >= h.metaDia);
-      semanal.textContent = "Semana: " + h.conteo + " / ???";
+      const actual = deHoy();
+      const cumplida = actual >= h.metaDia;
+      const pct = Math.min(100, Math.round((actual / Math.max(1, h.metaDia)) * 100));
+      cuenta.textContent = actual + " / " + h.metaDia;
+      badgeMas.textContent = cumplida ? "✓ +1" : "+1";
+      progFill.style.width = pct + "%";
+      semanal.textContent = "Sem: " + h.conteo + " / ???";
+      push.classList.toggle("meta-cumplida", cumplida);
+      li.classList.toggle("meta-cumplida", cumplida);
+      btnMenos.disabled = ocupando || actual === 0 || h.conteo === 0;
     };
+
+    // Bloqueo por hábito para evitar carreras entre +1 y -1 rápidos
+    let ocupando = false;
+    const setBloqueo = function (v) {
+      ocupando = v;
+      push.disabled = v;
+      btnMenos.disabled = v || deHoy() === 0 || h.conteo === 0;
+    };
+
     pintarCuenta();
-    li.appendChild(cuenta);
-    li.appendChild(semanal);
 
-    const acciones = document.createElement("div");
-    acciones.classList.add("acciones");
-
-    // +1: suma a hoy y a la semana. Solo da XP si supera maxHoy (evita farmear con +1 / -1).
-    acciones.appendChild(boton("+1", async function () {
+    // +1: suma a hoy y a la semana. Solo da XP si supera el máximo real alcanzado hoy (doble candado: hábito + perfil.js).
+    push.addEventListener("click", async function () {
+      if (ocupando) { return; }
+      setBloqueo(true);
       const antes = deHoy();
       const maxAntes = maxHoy();
       const nuevoHoy = antes + 1;
       const nuevoMax = Math.max(maxAntes, nuevoHoy);
       const nuevoConteo = h.conteo + 1;
-      const previo = { hoyConteo: h.hoyConteo, maxHoy: h.maxHoy, ultimoDia: h.ultimoDia, conteo: h.conteo };
-      h.hoyConteo = nuevoHoy; h.maxHoy = nuevoMax; h.ultimoDia = hoy; h.conteo = nuevoConteo;
+      const previo = { hoyConteo: h.hoyConteo, maxHoy: h.maxHoy, maxHoyFecha: h.maxHoyFecha, ultimoDia: h.ultimoDia, conteo: h.conteo };
+      h.hoyConteo = nuevoHoy; h.maxHoy = nuevoMax; h.maxHoyFecha = hoy; h.ultimoDia = hoy; h.conteo = nuevoConteo;
       pintarCuenta(); guardarCacheWeekl();
       try {
         await updateDoc(doc(db, "habitos", h.id), {
-          conteo: h.conteo, hoyConteo: h.hoyConteo, maxHoy: h.maxHoy, ultimoDia: hoy
+          conteo: h.conteo, hoyConteo: h.hoyConteo, maxHoy: h.maxHoy, maxHoyFecha: hoy, ultimoDia: hoy
         });
-      } catch (err) {
-        Object.assign(h, previo);
-        pintarCuenta(); guardarCacheWeekl();
-        throw err;
-      }
-      if (nuevoHoy > maxAntes) {
-        if (nuevoHoy === h.metaDia) {
-          // Al completar la meta diaria: premio diario (+8 XP, 1 vez al día por hábito)
-          await darXP("weeklDiario", 1, { claveCap: "diario" + h.id, limite: 1 });
-        } else {
-          // Progreso intermedio o extra (+3 XP, tope diario en perfil.js)
-          await darXP("weeklMultiple");
+        if (nuevoHoy > maxAntes) {
+          const claveMax = "wmax_" + h.id;
+          if (nuevoHoy === h.metaDia) {
+            // Al completar la meta diaria: premio diario (+8 XP, 1 vez al día por hábito)
+            await darXP("weeklDiario", 1, { claveCap: "diario" + h.id, limite: 1, claveMax: claveMax, valorMax: nuevoHoy });
+          } else {
+            // Progreso intermedio o extra (+3 XP, tope diario y máximo real en perfil.js)
+            await darXP("weeklMultiple", 1, { claveMax: claveMax, valorMax: nuevoHoy });
+          }
         }
+      } catch (err) {
+        Object.assign(h, previo);
+        pintarCuenta(); guardarCacheWeekl();
+        alert("No se pudo: " + (err.code || err.message));
+      } finally {
+        setBloqueo(false);
       }
-    }));
-    acciones.appendChild(boton("−1", async function () {
-      if (deHoy() === 0 || h.conteo === 0) { return; }
-      const previo = { hoyConteo: h.hoyConteo, conteo: h.conteo };
-      h.hoyConteo = deHoy() - 1; h.conteo -= 1;
+    });
+
+    // -1: resta al conteo SIN bajar maxHoy ni otorgar XP (impide farmeo infinito con +1 / -1)
+    btnMenos.addEventListener("click", async function () {
+      if (ocupando || deHoy() === 0 || h.conteo === 0) { return; }
+      setBloqueo(true);
+      const maxActual = maxHoy();
+      const previo = { hoyConteo: h.hoyConteo, maxHoy: h.maxHoy, maxHoyFecha: h.maxHoyFecha, conteo: h.conteo };
+      h.hoyConteo = deHoy() - 1;
+      h.conteo = Math.max(0, h.conteo - 1);
+      h.maxHoy = maxActual;
+      h.maxHoyFecha = hoy;
       pintarCuenta(); guardarCacheWeekl();
       try {
         await updateDoc(doc(db, "habitos", h.id), {
-          conteo: h.conteo, hoyConteo: h.hoyConteo, maxHoy: maxHoy(), ultimoDia: hoy
+          conteo: h.conteo, hoyConteo: h.hoyConteo, maxHoy: maxActual, maxHoyFecha: hoy, ultimoDia: hoy
         });
       } catch (err) {
         Object.assign(h, previo);
         pintarCuenta(); guardarCacheWeekl();
-        throw err;
+        alert("No se pudo: " + (err.code || err.message));
+      } finally {
+        setBloqueo(false);
       }
-    }));
-    // Borrar hábito: NUNCA otorga XP
-    acciones.appendChild(marcarBorrar(boton("Borrar", async function () {
-      if (!confirm("¿Borrar el hábito «" + h.nombre + "»?")) { return; }
-      await deleteDoc(doc(db, "habitos", h.id));
-      await actualizar();
-    }), "Borrar hábito"));
-    li.appendChild(acciones);
+    });
+
+    li.appendChild(push);
+    li.appendChild(miniBar);
     lista.appendChild(li);
   });
   if (habitos.length === 0) {
@@ -326,7 +396,7 @@ botonNueva.addEventListener("click", async function () {
     for (let i = 0; i < habitos.length; i++) {
       const h = habitos[i];
       await updateDoc(doc(db, "habitos", h.id), {
-        conteo: 0, hoyConteo: 0, maxHoy: 0, ultimoDia: "", esperado: calcularEsperado(h.metaDia)
+        conteo: 0, hoyConteo: 0, maxHoy: 0, maxHoyFecha: "", ultimoDia: "", esperado: calcularEsperado(h.metaDia)
       });
     }
     // 4) Abre la semana nueva
@@ -355,7 +425,7 @@ formulario.addEventListener("submit", async function (evento) {
   const metaDia = Math.max(1, Math.min(99, Math.round(Number(campoMeta.value) || 1))); // veces al día (1 a 99)
   try {
     await addDoc(collection(db, "habitos"), {
-      nombre: nombre, metaDia: metaDia, conteo: 0, hoyConteo: 0, maxHoy: 0, ultimoDia: "",
+      nombre: nombre, metaDia: metaDia, conteo: 0, hoyConteo: 0, maxHoy: 0, maxHoyFecha: "", ultimoDia: "",
       esperado: calcularEsperado(metaDia), // meta oculta de la semana desde el primer día
       creada: serverTimestamp()
     });

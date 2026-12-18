@@ -9,7 +9,7 @@ import {
   auth, db, onAuthStateChanged,
   collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
-import { darXP, XP } from "./perfil.js";
+import { darXP, XP, leerPerfil, pintarBarraXP, aviso } from "./perfil.js";
 import { marcarBorrar, marcarEditar, marcarXP } from "./ui.js";
 
 // ===== QUÉ VISTA MOSTRAR =====
@@ -37,8 +37,10 @@ const campoTituloBlog = document.getElementById("titulo-blog");
 const listaBlogs = document.getElementById("lista-blogs");
 
 // Vista 2
+const barraXP = document.getElementById("barra-xp");
 const tituloAbierto = document.getElementById("titulo-abierto");
 const resumenAbierto = document.getElementById("resumen-abierto");
+const botonVaciarBlog = document.getElementById("boton-vaciar-blog");
 const botonRenombrar = document.getElementById("boton-renombrar");
 const botonBorrarBlog = document.getElementById("boton-borrar-blog");
 const formularioEntrada = document.getElementById("formulario-entrada");
@@ -157,8 +159,21 @@ const ICONO_CLAUDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="cur
 
 // ===== SESIÓN =====
 
+async function refrescarBarraXP() {
+  if (!barraXP || !auth.currentUser) { return; }
+  try {
+    const perfil = await leerPerfil();
+    pintarBarraXP(barraXP, perfil);
+    try { localStorage.setItem("lecono-perfil-ui", JSON.stringify({ xp: perfil.xp, monedas: perfil.monedas, banner: perfil.banner })); } catch (e) { /* nada */ }
+  } catch (e) { /* sin internet: queda la copia local */ }
+}
+
 // Dibujo inmediato con la copia guardada (antes de que Firebase termine de comprobar la sesión)
 (function pintarDeCache() {
+  try {
+    const p = JSON.parse(localStorage.getItem("lecono-perfil-ui"));
+    if (barraXP && p && typeof p.xp === "number") { pintarBarraXP(barraXP, p); }
+  } catch (e) { /* nada */ }
   if (blogId === null) {
     const c = cacheLeer(CLAVE_LISTA);
     if (c) { blogs = c; vistaLista.hidden = false; mostrarBlogs(); }
@@ -182,7 +197,7 @@ onAuthStateChanged(auth, async function (usuario) {
     await actualizarLista();
   } else {
     vistaBlog.hidden = false;   // con "?id=": mostramos ese blog
-    await actualizarBlog();
+    await Promise.all([actualizarBlog(), refrescarBarraXP()]);
   }
 });
 
@@ -354,6 +369,7 @@ async function actualizarBlog() {
     resumenAbierto.textContent = "Puede que lo hayas borrado desde otro dispositivo.";
     formularioEntrada.hidden = true;
     buscador.hidden = true;
+    if (botonVaciarBlog) { botonVaciarBlog.hidden = true; }
     botonRenombrar.hidden = true;
     botonBorrarBlog.hidden = true;
     return;
@@ -372,6 +388,7 @@ function mostrarEncabezado() {
   document.title = "Lecono - " + blogActual.titulo; // el título de la pestaña
   const cuantas = entradas.length + (entradas.length === 1 ? " entrada" : " entradas");
   resumenAbierto.textContent = cuantas + " · creado el " + fechaCorta(blogActual.creada);
+  if (botonVaciarBlog) { botonVaciarBlog.disabled = entradas.length === 0; }
 }
 
 // Guarda en el blog cuántas entradas tiene (para mostrarlo en la lista) y cuándo se escribió la última
@@ -463,19 +480,27 @@ function mostrarEntradas() {
       botonClaude.title = "Guardar esta entrada como archivo para mandársela a Claude";
       botones.appendChild(botonClaude);
       // Botón morado XP: cobra los puntos de la entrada usada como tarea. Solo UNA vez por entrada
-      // (se guarda "premiado: true" en la nube), así no se puede farmear XP. Borrar sigue sin dar XP.
+      // (doble candado: "premiado: true" en la entrada + claveCap por entrada en perfil.js). Borrar nunca da XP.
       const botonXP = marcarXP(crearBoton("XP", async function () {
-        if (e.premiado || String(e.id).indexOf("tmp") === 0) { return; }
+        if (e.premiado || e._cobrando) { return; }
+        if (String(e.id).indexOf("tmp") === 0) {
+          aviso("Guardando entrada, intenta en un segundo...");
+          return;
+        }
+        e._cobrando = true;
         botonXP.disabled = true;
         e.premiado = true;
         mostrarEntradas(); guardarCacheBlog();   // se ve cobrado al instante
         try {
           await updateDoc(doc(db, "blogs", blogId, "entradas", e.id), { premiado: true });
-          darXP("tareaMoi");
+          await darXP("tareaMoi", 1, { claveCap: "moi_" + e.id, limite: 1 });
+          await refrescarBarraXP();
         } catch (error) {
           e.premiado = false;
           mostrarEntradas(); guardarCacheBlog();
           throw error;
+        } finally {
+          e._cobrando = false;
         }
       }), e.premiado ? "XP ya cobrado" : "Completar y cobrar XP (+" + XP.tareaMoi + ")", e.premiado);
       botones.appendChild(botonXP);
@@ -526,19 +551,20 @@ formularioEntrada.addEventListener("submit", async function (evento) {
 
   try {
     // La entrada aparece AL INSTANTE con una copia local y luego se confirma con la nube
-    const temporal = { id: "tmp" + Date.now(), texto: texto, creada: Date.now(), editada: false };
+    const temporal = { id: "tmp" + Date.now(), texto: texto, creada: Date.now(), editada: false, premiado: false };
     entradas.unshift(temporal);
     nuevaId = temporal.id;
     formularioEntrada.reset();
     mostrarEncabezado(); mostrarEntradas();
     const ref = await addDoc(collection(db, "blogs", blogId, "entradas"), {
       texto: texto,
+      premiado: false,
       creada: serverTimestamp() // hora del servidor: de aquí salen el día y la hora que se muestran
     });
     temporal.id = ref.id;
     guardarCacheBlog();
-    darXP("entradaBlog"); // NUEVO: XP por escribir (máx. 3 veces al día)
     await guardarResumen(true);
+    await darXP("entradaBlog"); // NUEVO: XP por escribir (máx. 3 veces al día)
   } catch (error) {
     entradas = entradas.filter(function (x) { return x.id.indexOf("tmp") !== 0; });
     campoEntrada.value = texto; // te devolvemos lo que escribiste para que no se pierda
@@ -586,6 +612,33 @@ botonRenombrar.addEventListener("click", async function () {
     alert("No se pudo cambiar el título: " + error.code);
   }
 });
+
+// Vaciar todas las entradas del blog SIN eliminar el blog ni otorgar XP
+if (botonVaciarBlog) {
+  botonVaciarBlog.addEventListener("click", async function () {
+    if (!blogActual || entradas.length === 0) { return; }
+    const total = entradas.length;
+    const pregunta = "¿Borrar todas las " + total + (total === 1 ? " entrada" : " entradas") + " de «" + blogActual.titulo + "»? El blog se conservará.";
+    if (!confirm(pregunta)) { return; }
+    botonVaciarBlog.disabled = true;
+    const ids = entradas.map(function (x) { return x.id; });
+    try {
+      for (let i = 0; i < ids.length; i++) {
+        await deleteDoc(doc(db, "blogs", blogId, "entradas", ids[i]));
+      }
+      entradas = [];
+      editandoId = null;
+      await guardarResumen(false);
+      guardarCacheBlog();
+      mostrarEncabezado();
+      mostrarEntradas();
+      aviso("Entradas borradas");
+    } catch (error) {
+      alert("No se pudieron borrar las entradas: " + (error.code || error.message));
+      await actualizarBlog();
+    }
+  });
+}
 
 // Borrar el blog completo. Primero hay que borrar sus entradas: Firestore NO borra
 // las subcolecciones solo al borrar el documento padre (quedarían huérfanas en la nube).
