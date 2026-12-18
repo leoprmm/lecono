@@ -1458,6 +1458,233 @@ html[data-tema="dune"] .dune-capa-svg { transform-box: fill-box; transform-origi
 html[data-tema="dune"] .dune-particulas { animation: dune-motes 5.5s ease-in-out infinite; }
 
 /* =====================================================================
+   TEMA ESPECIAL DE TIENDA: GRADUATION
+   Estética pop-surrealista al atardecer (morado/magenta/naranja) con
+   acentos vibrantes en rosa, amarillo oro y azul cielo, alto contraste
+   en negro sobre tarjetas/botones y micro-animaciones enérgicas.
+   Todo encapsulado en html[data-tema="graduation"] para no dejar residuos.
+   ===================================================================== */
+html[data-tema="graduation"] {
+  --fondo: #140921; --brillo: #5a187d; --superficie: #1f1036; --tile-a: #291547; --tile-b: #160a28;
+  --linea: #7035a8; --texto: #fff8f2; --suave: #e2b8dc;
+  --acento: #ff4ca8; --on-acento: #12061d; --boton: #ffd43b; --on-boton: #12061d;
+  --grad-rosa: #ff4ca8; --grad-oro: #ffd43b; --grad-cielo: #38d6ff; --grad-coral: #ff6e48; --grad-tinta: #090410;
+  --anillo: rgba(255, 76, 168, .32); --sombra: rgba(9, 4, 16, .74);
+  --fuente: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Atmósfera pop-surrealista: atardecer morado/magenta/naranja + halos orbitales tenues */
+html[data-tema="graduation"] body {
+  background:
+    radial-gradient(circle at 84% 12%, rgba(255,76,168,.22) 0, rgba(255,76,168,.10) 90px, transparent 210px) no-repeat,
+    radial-gradient(circle at 18% 22%, rgba(56,214,255,.12) 0, transparent 180px) no-repeat,
+    radial-gradient(125% 260px at 50% 105%, rgba(255,110,72,.24), rgba(198,43,130,.14) 42%, transparent 72%) no-repeat,
+    radial-gradient(circle at 82% 28%, transparent 118px, rgba(56,214,255,.075) 119px, rgba(56,214,255,.075) 121px, transparent 122px) no-repeat,
+    radial-gradient(circle at 82% 28%, transparent 168px, rgba(255,212,59,.06) 169px, rgba(255,212,59,.06) 171px, transparent 172px) no-repeat,
+    radial-gradient(rgba(255,212,59,.075) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(175deg, #160926 0%, #240d3d 48%, #2e1142 78%, #1a0b28 100%);
+}
+
+/* Micro-animaciones enérgicas (propiedades compuestas en GPU) */
+@keyframes grad-entra {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grad-toast {
+  from { opacity: 0; transform: translate(-50%, 12px) scale(.94); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes grad-brillo {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 10px rgba(255,76,168,.35); }
+  50% { filter: brightness(1.16); box-shadow: 0 0 18px rgba(56,214,255,.52); }
+}
+@keyframes grad-pop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-3px); }
+}
+@keyframes grad-vuelo {
+  0%, 100% { transform: translate(918px, 96px) rotate(-20deg); }
+  50% { transform: translate(926px, 84px) rotate(-17deg); }
+}
+@keyframes grad-orbita {
+  0%, 100% { opacity: .82; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.025); }
+}
+@keyframes grad-destello {
+  0%, 100% { transform: translateY(0); opacity: .78; }
+  50% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* Entradas y popovers pop-art de alto contraste */
+html[data-tema="graduation"] main { animation: grad-entra .34s cubic-bezier(.2,.85,.25,1) both; }
+html[data-tema="graduation"] .palabra-popover {
+  animation: grad-entra .22s cubic-bezier(.2,.85,.25,1) both;
+  border: 2px solid var(--grad-tinta);
+  box-shadow: 0 0 0 1.5px var(--grad-rosa), 5px 5px 0 var(--grad-tinta);
+  border-radius: 14px;
+}
+
+/* Tipografía vibrante y barra de título arcoíris atardecer */
+html[data-tema="graduation"] h1 {
+  font-weight: 800; letter-spacing: .08em;
+  text-shadow: 2px 2px 0 var(--grad-tinta), 0 0 18px rgba(255,76,168,.35);
+}
+html[data-tema="graduation"] h1::after {
+  width: 82px; height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--grad-rosa) 0%, var(--grad-oro) 52%, var(--grad-cielo) 100%);
+  animation: grad-brillo 3.2s ease-in-out infinite;
+}
+html[data-tema="graduation"] h2 { letter-spacing: .16em; color: var(--grad-oro); text-shadow: 1px 1px 0 var(--grad-tinta); }
+html[data-tema="graduation"] .saludo span,
+html[data-tema="graduation"] .aviso,
+html[data-tema="graduation"] li.dia-titulo {
+  color: var(--grad-cielo); text-shadow: 0 0 12px rgba(56,214,255,.35);
+}
+
+/* Tarjetas de módulos: bordes nítidos negro/morado + acento rosa/amarillo + rebote suave */
+html[data-tema="graduation"] .modulo {
+  border-radius: 16px;
+  border: 2px solid var(--grad-tinta);
+  outline: 1.5px solid color-mix(in srgb, var(--grad-rosa) 55%, transparent);
+  outline-offset: -3px;
+  box-shadow: 4px 4px 0 var(--grad-tinta), 0 10px 24px rgba(18, 6, 30, .42);
+}
+html[data-tema="graduation"] .modulo .icono {
+  color: var(--grad-oro); filter: drop-shadow(0 0 8px rgba(255,212,59,.35));
+}
+html[data-tema="graduation"] .modulo .nombre { color: var(--texto); font-weight: 700; letter-spacing: .14em; }
+@media (hover: hover) {
+  html[data-tema="graduation"] .modulo:hover {
+    outline-color: var(--grad-cielo);
+    box-shadow: 5px 5px 0 var(--grad-tinta), 0 0 18px rgba(255,76,168,.35);
+    animation: grad-pop .55s cubic-bezier(.2,.85,.25,1);
+  }
+  html[data-tema="graduation"] .modulo:hover .icono { color: var(--grad-cielo); filter: drop-shadow(0 0 10px rgba(56,214,255,.55)); }
+  html[data-tema="graduation"] .modulo:hover .nombre { color: var(--grad-oro); }
+}
+html[data-tema="graduation"] .modulo:active { transform: translate(2px, 2px) scale(.97); box-shadow: 2px 2px 0 var(--grad-tinta); }
+
+/* Chips, filtros, pestañas y botón principal con alto contraste negro + brillo vibrante */
+html[data-tema="graduation"] .chip,
+html[data-tema="graduation"] .paquete-chip,
+html[data-tema="graduation"] .apartados button,
+html[data-tema="graduation"] button.btn-add {
+  border-radius: 12px;
+  border: 2px solid var(--grad-tinta);
+  box-shadow: 3px 3px 0 var(--grad-tinta);
+}
+html[data-tema="graduation"] .chip:not(.activo),
+html[data-tema="graduation"] .paquete-chip:not(.activo),
+html[data-tema="graduation"] .apartados button:not(.activo) {
+  background: rgba(31, 16, 54, .88);
+  border-color: var(--linea);
+  color: var(--suave);
+}
+html[data-tema="graduation"] .chip.activo,
+html[data-tema="graduation"] .paquete-chip.activo,
+html[data-tema="graduation"] .apartados button.activo {
+  background: linear-gradient(135deg, var(--grad-rosa), #ff7a48);
+  color: #12061d; border-color: var(--grad-tinta);
+  box-shadow: 3px 3px 0 var(--grad-tinta), 0 0 14px rgba(255,76,168,.38);
+  font-weight: 800;
+}
+html[data-tema="graduation"] button.btn-add,
+html[data-tema="graduation"] .articulo-fila button:not(:disabled) {
+  background: var(--grad-oro); color: #12061d;
+  border: 2px solid var(--grad-tinta);
+  box-shadow: 3px 3px 0 var(--grad-tinta);
+  font-weight: 800;
+}
+html[data-tema="graduation"] button.btn-add:active,
+html[data-tema="graduation"] .chip:active,
+html[data-tema="graduation"] .paquete-chip:active,
+html[data-tema="graduation"] .articulo-fila button:not(:disabled):active {
+  transform: translate(1.5px, 1.5px) scale(.96);
+  box-shadow: 1px 1px 0 var(--grad-tinta);
+}
+@media (hover: hover) {
+  html[data-tema="graduation"] button.btn-add:hover,
+  html[data-tema="graduation"] .articulo-fila button:not(:disabled):hover {
+    background: var(--grad-cielo); color: #12061d;
+    transform: translateY(-1px);
+    box-shadow: 4px 4px 0 var(--grad-tinta), 0 0 14px rgba(56,214,255,.4);
+  }
+}
+
+/* Tarjetas, tienda, barra XP, inputs y avisos */
+html[data-tema="graduation"] .palabra-tarjeta {
+  border-radius: 16px; border: 2px solid var(--grad-tinta);
+  border-left: 5px solid var(--grad-cielo);
+  box-shadow: 4px 4px 0 var(--grad-tinta);
+}
+html[data-tema="graduation"] .articulo .banner {
+  border-radius: 16px; border: 2px solid var(--grad-tinta);
+  box-shadow: 4px 4px 0 var(--grad-tinta), inset 0 0 0 1px rgba(255,76,168,.35);
+}
+html[data-tema="graduation"] .articulo.en-uso .banner {
+  border-color: var(--grad-oro);
+  box-shadow: 4px 4px 0 var(--grad-tinta), 0 0 18px rgba(255,212,59,.38);
+}
+@media (hover: hover) {
+  html[data-tema="graduation"] .articulo:hover .banner {
+    box-shadow: 5px 5px 0 var(--grad-tinta), 0 0 18px rgba(56,214,255,.32);
+  }
+}
+html[data-tema="graduation"] .tema-badge {
+  background: rgba(18, 6, 29, .78);
+  border-color: var(--grad-cielo); color: var(--grad-cielo);
+  box-shadow: 2px 2px 0 var(--grad-tinta);
+}
+html[data-tema="graduation"] .pendiente-dif { border-radius: 999px; box-shadow: 2px 2px 0 var(--grad-tinta); }
+html[data-tema="graduation"] .resumen { border: 2px solid var(--grad-tinta); border-left: 5px solid var(--grad-oro); box-shadow: 4px 4px 0 var(--grad-tinta); }
+html[data-tema="graduation"] .ajuste { border-left: 4px solid var(--grad-rosa); }
+html[data-tema="graduation"] .xp-nivel { color: var(--grad-oro); text-shadow: 1px 1px 0 var(--grad-tinta); }
+html[data-tema="graduation"] .xp-monedas { color: var(--grad-cielo); }
+html[data-tema="graduation"] .xp-relleno {
+  background: linear-gradient(90deg, var(--grad-rosa), var(--grad-oro) 58%, var(--grad-cielo));
+  animation: grad-brillo 3.2s ease-in-out infinite;
+}
+html[data-tema="graduation"] .toast {
+  border-radius: 14px; border: 2px solid var(--grad-tinta); border-left: 5px solid var(--grad-oro);
+  background: #23103d; color: var(--texto);
+  box-shadow: 4px 4px 0 var(--grad-tinta), 0 0 18px rgba(255,76,168,.35);
+  animation: grad-toast .32s cubic-bezier(.2,.85,.25,1) both;
+}
+html[data-tema="graduation"] input,
+html[data-tema="graduation"] select,
+html[data-tema="graduation"] textarea {
+  border-radius: 12px; border: 2px solid var(--linea); background: rgba(20, 9, 33, .88);
+}
+html[data-tema="graduation"] input:focus,
+html[data-tema="graduation"] select:focus,
+html[data-tema="graduation"] textarea:focus {
+  border-color: var(--grad-cielo); box-shadow: 0 0 0 3px rgba(56,214,255,.26);
+}
+html[data-tema="graduation"] .inicio-panel {
+  border-radius: 16px; border: 2px solid var(--grad-tinta); border-left: 5px solid var(--grad-rosa);
+  box-shadow: 4px 4px 0 var(--grad-tinta);
+}
+html[data-tema="graduation"] .inicio-pill,
+html[data-tema="graduation"] .palabra-leida,
+html[data-tema="graduation"] .palabra-toggle {
+  border-radius: 10px; border: 1.5px solid var(--linea);
+}
+html[data-tema="graduation"] .palabra-leida.activa {
+  background: var(--grad-cielo); border-color: var(--grad-tinta); color: #12061d;
+  box-shadow: 2px 2px 0 var(--grad-tinta);
+}
+html[data-tema="graduation"] .rail-item.activo {
+  background: linear-gradient(135deg, var(--grad-rosa), var(--grad-oro));
+  color: #12061d;
+  box-shadow: 0 0 16px rgba(255,76,168,.45), 2px 2px 0 var(--grad-tinta);
+}
+
+/* Micro-animaciones del banner integrado de Graduation (oso flotando, anillos y destellos) */
+html[data-tema="graduation"] .grad-oso-vuelo { animation: grad-vuelo 3.8s ease-in-out infinite; }
+html[data-tema="graduation"] .grad-anillos { transform-box: fill-box; transform-origin: center; animation: grad-orbita 5.2s ease-in-out infinite; }
+html[data-tema="graduation"] .grad-estrellas { animation: grad-destello 4.4s ease-in-out infinite; }
+
+/* =====================================================================
    EVOLUCIÓN DE TEMAS GRATUITOS: NEGRO (HUD TÁCTICO), OG (GLASS), DRACULA
    Cada tema encapsulado bajo su propio selector html[data-tema="..."].
    ===================================================================== */
@@ -1911,6 +2138,16 @@ html[data-tema="pixel"] .rail-item.activo {
     background: var(--acento); color: var(--on-acento);
     box-shadow: 0 0 0 6px var(--fondo), 0 0 14px rgba(47,228,238,.45);
   }
+  html[data-tema="graduation"].con-rail .rail::before {
+    background: rgba(22, 10, 38, .95); border-top: 2px solid var(--grad-tinta);
+    box-shadow: 0 -2px 0 rgba(255,76,168,.55), 0 -10px 24px rgba(9,4,16,.65);
+  }
+  html[data-tema="graduation"].con-rail .rail-item.activo .rail-ico {
+    background: linear-gradient(135deg, var(--grad-rosa), var(--grad-oro)); color: #12061d;
+    border: 2px solid var(--grad-tinta);
+    box-shadow: 0 0 0 5px var(--fondo), 0 0 16px rgba(255,76,168,.48);
+  }
+  html[data-tema="graduation"].con-rail .rail-item.activo .rail-etiqueta { color: var(--grad-oro); }
   html[data-tema="mena"].con-rail .rail::before {
     background: rgba(255,248,252,.94); border-top: 1.5px solid #f2c4d9;
     box-shadow: 0 -8px 24px rgba(180,62,110,.12);
@@ -1978,6 +2215,11 @@ html.con-rail main { view-transition-name: contenido; width: 100%; box-sizing: b
   html[data-tema="dune"].con-rail .rail {
     border-radius: 14px; border: 1.5px solid var(--linea);
     box-shadow: 4px 4px 0 rgba(217,95,30,.32);
+  }
+  html[data-tema="graduation"].con-rail .rail {
+    border-radius: 22px; background: rgba(24, 11, 42, .92);
+    border: 2px solid var(--grad-tinta);
+    box-shadow: 0 0 0 1.5px rgba(255,76,168,.45), 4px 4px 0 var(--grad-tinta);
   }
   html[data-tema="pixel"].con-rail .rail {
     border-radius: 0; background: #d6d5d0; border: 2px solid #141418; border-top: 10px solid #1842b8;
@@ -2072,6 +2314,8 @@ html[data-tema="pixel"] .login-form input, html[data-tema="pixel"] .login-boton 
 html[data-tema="pixel"] .login-tarjeta { border: 2px solid #141418; border-top: 22px solid #1842b8; background: #f8f7f2; box-shadow: 4px 4px 0 #141418; }
 html[data-tema="dune"] .login-tarjeta { border-radius: 6px 20px 6px 20px; border-left: 5px solid var(--acento); box-shadow: 5px 5px 0 rgba(217,95,30,.35); }
 html[data-tema="dune"] .login-boton { border-radius: 4px; transform: skewX(-6deg); box-shadow: 3px 3px 0 var(--especia); }
+html[data-tema="graduation"] .login-tarjeta { border-radius: 18px; border: 2px solid var(--grad-tinta); border-left: 5px solid var(--grad-rosa); box-shadow: 5px 5px 0 var(--grad-tinta), 0 0 24px rgba(255,76,168,.24); }
+html[data-tema="graduation"] .login-boton { border-radius: 12px; border: 2px solid var(--grad-tinta); background: var(--grad-oro); color: #12061d; box-shadow: 3px 3px 0 var(--grad-tinta); }
 
 /* ---- Pulido móvil estricto (360px - 899px): cero desbordamientos ni encimados ---- */
 @media (max-width: 899px) {
