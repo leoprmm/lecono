@@ -4,7 +4,7 @@
 // (2) guarda una copia de tus archivos para que la app abra aunque no haya internet.
 
 // Nombre de la "caja" donde guardamos las copias. Si algún día quieres limpiar todo, cambia v1 por v2.
-const CACHE = "lecono-v37";
+const CACHE = "lecono-v38";
 
 // Archivos que se guardan desde la primera vez (el "cascarón" de la app)
 const ARCHIVOS = [

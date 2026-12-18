@@ -36,7 +36,8 @@
   // Temas especiales de la Tienda (Paquete completo: UI + Banner + Mascota): [id, nombre, colorBarra, gratisTemporal]
   var TEMAS_ESPECIALES = [
     ["dune", "Dune", "#0f0906", true],
-    ["graduation", "Graduation", "#160a24", true]
+    ["graduation", "Graduation", "#160a24", true],
+    ["namek", "Namek", "#071920", true]
   ];
 
   var TODOS = TEMAS_GRATIS.concat(TEMAS_ESPECIALES);
