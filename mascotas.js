@@ -516,6 +516,7 @@ export const MASCOTAS_ESPECIALES = TEMAS_TIENDA
   .map(function (t) {
     return Object.assign({}, t.mascota, {
       paquete: "especiales",
+      rareza: "especial",
       temaId: t.id,
       temaNombre: t.nombre,
       etiqueta: "Incluido con " + t.nombre,

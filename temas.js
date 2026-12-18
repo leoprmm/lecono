@@ -441,12 +441,143 @@ const PREVIEW_GRADUATION =
     '</g>' +
   '</svg>';
 
-// ===== TEMAS ESPECIALES (Paquete completo: UI + Banner + Mascota exclusiva) =====
+// Generador de vistas previas limpias (420×130) para temas base, Super Rare y Legendary
+function previewTemaUI(o) {
+  const r = o.radio !== undefined ? o.radio : 10;
+  const gradId = "pt-" + o.id;
+  const extra = o.win95
+    ? '<rect x="18" y="20" width="212" height="86" fill="#c0c0c0" stroke="#ffffff" stroke-width="2"/>' +
+      '<path d="M18 106H230V20" fill="none" stroke="#404040" stroke-width="2"/>' +
+      '<rect x="22" y="24" width="204" height="18" fill="#000080"/>' +
+      '<rect x="28" y="30" width="66" height="6" fill="#ffffff"/>' +
+      '<rect x="208" y="27" width="14" height="12" fill="#c0c0c0" stroke="#404040" stroke-width="1"/>' +
+      '<rect x="28" y="50" width="120" height="8" fill="#1842b8"/>' +
+      '<rect x="28" y="66" width="168" height="6" fill="#555555"/>' +
+      '<rect x="28" y="82" width="58" height="16" fill="#c0c0c0" stroke="#404040" stroke-width="1.5"/>' +
+      '<rect x="260" y="30" width="136" height="68" fill="#008080" stroke="#ffffff" stroke-width="2"/>' +
+      '<rect x="274" y="44" width="38" height="38" fill="#ffd84d" stroke="#000000" stroke-width="2"/>' +
+      '<rect x="326" y="44" width="54" height="12" fill="#ffffff"/>' +
+      '<rect x="326" y="64" width="38" height="10" fill="#c0c0c0"/>'
+    : (o.corazones
+      ? '<g fill="#ff6aa8" opacity=".28">' +
+          '<path d="M324 38c0-7 9-10 13-3 4-7 13-4 13 3 0 9-13 17-13 17s-13-8-13-17z"/>' +
+          '<path d="M366 78c0-5 7-7 10-2 3-5 10-3 10 2 0 7-10 13-10 13s-10-6-10-13z"/>' +
+          '<path d="M278 86c0-4 5-6 8-2 2-4 8-2 8 2 0 5-8 10-8 10s-8-5-8-10z"/>' +
+        '</g>'
+      : '') +
+      '<g transform="translate(22 22)">' +
+        '<rect x="0" y="0" width="206" height="86" rx="' + r + '" fill="' + o.card + '" stroke="' + o.borde + '" stroke-width="1.8"/>' +
+        '<rect x="16" y="18" width="96" height="9" rx="4" fill="' + o.texto + '"/>' +
+        '<rect x="16" y="35" width="142" height="5.5" rx="2.5" fill="' + o.suave + '" opacity=".75"/>' +
+        '<rect x="16" y="47" width="112" height="5.5" rx="2.5" fill="' + o.suave + '" opacity=".5"/>' +
+        '<rect x="16" y="62" width="64" height="14" rx="' + Math.min(r, 7) + '" fill="' + o.acento + '"/>' +
+        '<circle cx="176" cy="24" r="6" fill="' + o.acento + '"/>' +
+        '<circle cx="176" cy="42" r="4.5" fill="' + o.acento2 + '" opacity=".85"/>' +
+      '</g>' +
+      '<g transform="translate(250 30)">' +
+        '<rect x="0" y="0" width="146" height="32" rx="' + r + '" fill="' + o.card + '" stroke="' + o.borde + '" stroke-width="1.4" opacity=".92"/>' +
+        '<rect x="14" y="12" width="76" height="7" rx="3.5" fill="' + o.texto + '" opacity=".88"/>' +
+        '<circle cx="126" cy="16" r="6" fill="' + o.acento2 + '"/>' +
+        '<rect x="0" y="42" width="146" height="28" rx="' + r + '" fill="' + o.card + '" stroke="' + o.borde + '" stroke-width="1.4" opacity=".82"/>' +
+        '<rect x="14" y="53" width="94" height="6" rx="3" fill="' + o.suave + '" opacity=".8"/>' +
+      '</g>';
+
+  return '<svg viewBox="0 0 420 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + o.bg1 + '"/><stop offset="100%" stop-color="' + o.bg2 + '"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="420" height="130" fill="url(#' + gradId + ')"/>' +
+    (o.grid ? '<path d="M0 32H420M0 64H420M0 96H420M60 0V130M120 0V130M180 0V130M240 0V130M300 0V130M360 0V130" stroke="' + o.grid + '" stroke-width="1" opacity=".28"/>' : '') +
+    extra +
+  '</svg>';
+}
+
+// ===== CATÁLOGO COMPLETO DE TEMAS (organizados por rareza: Poor → Super Rare → Legendary → Especial) =====
 export const TEMAS_TIENDA = [
+  // ---- POOR (Temas gratuitos / base) ----
+  {
+    id: "negro",
+    nombre: "Negro",
+    rareza: "poor",
+    descripcion: "HUD táctico minimalista en negro puro y alto contraste.",
+    precio: 0,
+    preview: previewTemaUI({ id: "negro", bg1: "#070707", bg2: "#131316", grid: "#2a2a30", card: "#121214", borde: "#2f2f36", acento: "#f5f5f5", acento2: "#71717a", texto: "#fafafa", suave: "#a1a1aa", radio: 6 })
+  },
+  {
+    id: "og",
+    nombre: "OG",
+    rareza: "poor",
+    descripcion: "Estilo clásico glassmorphism azul nocturno con destellos suaves.",
+    precio: 0,
+    preview: previewTemaUI({ id: "og", bg1: "#0f172a", bg2: "#1e293b", card: "#182235", borde: "#38bdf8", acento: "#38bdf8", acento2: "#818cf8", texto: "#f8fafc", suave: "#94a3b8", radio: 12 })
+  },
+  {
+    id: "dracula",
+    nombre: "Dracula",
+    rareza: "poor",
+    descripcion: "Oscuro vampírico en púrpura profundo y acentos carmesí.",
+    precio: 0,
+    preview: previewTemaUI({ id: "dracula", bg1: "#0b0510", bg2: "#1d0b24", card: "#160a1e", borde: "#c026d3", acento: "#f43f5e", acento2: "#a855f7", texto: "#fdf4ff", suave: "#c4b5fd", radio: 10 })
+  },
+  {
+    id: "panda",
+    nombre: "Panda",
+    rareza: "poor",
+    descripcion: "Blanco y negro de alto contraste limpio y directo.",
+    precio: 0,
+    preview: previewTemaUI({ id: "panda", bg1: "#000000", bg2: "#18181b", card: "#ffffff", borde: "#d4d4d8", acento: "#111111", acento2: "#52525b", texto: "#09090b", suave: "#71717a", radio: 10 })
+  },
+  {
+    id: "blanco",
+    nombre: "Blanco",
+    rareza: "poor",
+    descripcion: "Interfaz clara luminosa con tipografía nítida.",
+    precio: 0,
+    preview: previewTemaUI({ id: "blanco", bg1: "#f8fafc", bg2: "#e2e8f0", card: "#ffffff", borde: "#cbd5e1", acento: "#111827", acento2: "#64748b", texto: "#0f172a", suave: "#64748b", radio: 10 })
+  },
+  {
+    id: "obsidiana",
+    nombre: "Obsidiana",
+    rareza: "poor",
+    descripcion: "Carbón mate suave para sesiones largas sin fatiga visual.",
+    precio: 0,
+    preview: previewTemaUI({ id: "obsidiana", bg1: "#141416", bg2: "#1f1f24", card: "#1c1c21", borde: "#34343d", acento: "#e4e4e7", acento2: "#a1a1aa", texto: "#f4f4f5", suave: "#a1a1aa", radio: 10 })
+  },
+  {
+    id: "matrix",
+    nombre: "Matrix",
+    rareza: "poor",
+    descripcion: "Terminal fósforo verde sobre rejilla oscura.",
+    precio: 0,
+    preview: previewTemaUI({ id: "matrix", bg1: "#020a04", bg2: "#05190a", grid: "#16a34a", card: "#041208", borde: "#22c55e", acento: "#22c55e", acento2: "#4ade80", texto: "#bbf7d0", suave: "#4ade80", radio: 4 })
+  },
+
+  // ---- SUPER RARE ----
+  {
+    id: "pixel",
+    nombre: "PIXEL",
+    rareza: "super-rare",
+    descripcion: "Estética retro de escritorio clásico con biseles y ventanas 16-bit.",
+    precio: 0,
+    preview: previewTemaUI({ id: "pixel", bg1: "#d9d8d0", bg2: "#b8b7ae", win95: true })
+  },
+
+  // ---- LEGENDARY ----
+  {
+    id: "mena",
+    nombre: "Mena",
+    rareza: "legendary",
+    descripcion: "Romántico luminoso en tonos rosa pastel, acentos cereza y detalles de corazón.",
+    precio: 0,
+    preview: previewTemaUI({ id: "mena", bg1: "#fff5f9", bg2: "#ffd9ea", card: "#ffffff", borde: "#f9a8d4", acento: "#ec4899", acento2: "#f472b6", texto: "#500724", suave: "#9d174d", radio: 14, corazones: true })
+  },
+
+  // ---- ESPECIAL (Paquete completo: UI + Banner + Mascota exclusiva) ----
   {
     id: "dune",
     nombre: "Dune",
-    etiqueta: "Especial · Banner + Mascota",
+    rareza: "especial",
+    etiqueta: "Banner + Mascota",
     descripcion: "UI de Arrakis, banner animado del desierto y mascota exclusiva Shai-Hulud.",
     precio: 0, // gratis temporalmente para probar
     preview: PREVIEW_DUNE,
@@ -456,7 +587,8 @@ export const TEMAS_TIENDA = [
   {
     id: "graduation",
     nombre: "Graduation",
-    etiqueta: "Especial · Banner + Mascota",
+    rareza: "especial",
+    etiqueta: "Banner + Mascota",
     descripcion: "Estética pop-surrealista al atardecer, banner animado del oso volador y mascota exclusiva Graduation Bear.",
     precio: 0, // gratis temporalmente para probar
     preview: PREVIEW_GRADUATION,
@@ -465,18 +597,10 @@ export const TEMAS_TIENDA = [
   }
 ];
 
-// ===== TEMAS GRATUITOS / BASE =====
-export const TEMAS_GRATIS_UI = [
-  { id: "negro", nombre: "Negro" },
-  { id: "og", nombre: "OG" },
-  { id: "dracula", nombre: "Dracula" },
-  { id: "pixel", nombre: "PIXEL" },
-  { id: "mena", nombre: "Mena" },
-  { id: "panda", nombre: "Panda" },
-  { id: "blanco", nombre: "Blanco" },
-  { id: "obsidiana", nombre: "Obsidiana" },
-  { id: "matrix", nombre: "Matrix" }
-];
+// ===== TEMAS GRATUITOS / BASE (compatibilidad) =====
+export const TEMAS_GRATIS_UI = TEMAS_TIENDA
+  .filter(function (t) { return t.rareza !== "especial"; })
+  .map(function (t) { return { id: t.id, nombre: t.nombre, rareza: t.rareza }; });
 
 export function buscarTema(id) {
   return TEMAS_TIENDA.find(function (t) { return t.id === id; });

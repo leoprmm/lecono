@@ -1454,12 +1454,17 @@ html:not([data-tema="og"]) .articulo.rar-especial button.btn-especial,
   }
 }
 
-/* Estado vacío para categorías listas (ej. Poor mientras llegan sus 6 diseños) */
+/* Estado vacío para categorías listas (Banners, Mascotas o Temas sin elementos asignados aún) */
 .rareza-vacio {
   grid-column: 1 / -1; padding: 22px 16px; border-radius: 14px; text-align: center;
   font-size: 13px; color: var(--suave, #aaa);
   border: 1px dashed var(--rar-poor); background: rgba(156,163,175,.06);
 }
+.rareza-vacio.rar-rare { border-color: var(--rar-rare); background: rgba(34,197,94,.06); }
+.rareza-vacio.rar-super-rare { border-color: var(--rar-super-rare); background: rgba(59,130,246,.07); }
+.rareza-vacio.rar-epic { border-color: var(--rar-epic); background: rgba(168,85,247,.07); }
+.rareza-vacio.rar-legendary { border-color: var(--rar-legendary); background: rgba(245,184,46,.08); }
+.rareza-vacio.rar-especial { border-color: #ff4ca8; background: rgba(255,76,168,.07); }
 /* ---- Dificultad / prioridad en Pendientes (cálidos → rojo → morado) ---- */
 .pendiente-dif-bloque { display: flex; flex-direction: column; gap: 6px; }
 .pendiente-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
