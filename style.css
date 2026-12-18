@@ -2280,6 +2280,41 @@ html[data-tema="namek"] .rail-item.activo {
   box-shadow: 2px 2px 0 var(--namek-tinta);
 }
 
+/* Animaciones clásicas de anime para el banner exclusivo de Namek (activas en Store y Home) */
+.bn-namek .namek-nubes-a { animation: namek-nubes-a 24s ease-in-out infinite alternate; }
+.bn-namek .namek-nubes-b { animation: namek-nubes-b 30s ease-in-out infinite alternate; }
+.bn-namek .namek-soles { animation: namek-soles 5.6s ease-in-out infinite; }
+.bn-namek .namek-agua { animation: namek-agua 7.5s ease-in-out infinite alternate; }
+.bn-namek .namek-copas { transform-box: fill-box; transform-origin: center bottom; animation: namek-copas 6.4s ease-in-out infinite alternate; }
+.bn-namek .namek-vapor { transform-box: fill-box; transform-origin: left bottom; animation: namek-vapor 4.2s ease-in-out infinite; }
+@keyframes namek-nubes-a {
+  0% { transform: translateX(-14px); }
+  100% { transform: translateX(18px); }
+}
+@keyframes namek-nubes-b {
+  0% { transform: translateX(16px); }
+  100% { transform: translateX(-16px); }
+}
+@keyframes namek-soles {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+@keyframes namek-agua {
+  0% { transform: translateX(-8px); opacity: .72; }
+  100% { transform: translateX(10px); opacity: .94; }
+}
+@keyframes namek-copas {
+  0% { transform: rotate(-1.2deg); }
+  100% { transform: rotate(1.4deg); }
+}
+@keyframes namek-vapor {
+  0%, 100% { transform: translate(0, 0) scale(0.96); opacity: .62; }
+  50% { transform: translate(5px, -5px) scale(1.06); opacity: .92; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bn-namek * { animation: none !important; }
+}
+
 /* =====================================================================
    EVOLUCIÓN DE TEMAS GRATUITOS: NEGRO (HUD TÁCTICO), OG (GLASS), DRACULA
    Cada tema encapsulado bajo su propio selector html[data-tema="..."].

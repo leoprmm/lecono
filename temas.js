@@ -599,8 +599,8 @@ export const TEMAS_TIENDA = [
     id: "namek",
     nombre: "Namek",
     rareza: "especial",
-    etiqueta: "Especial · Cel-Shading",
-    descripcion: "Estética manga/anime noventero estilo Toriyama: tinta negra marcada, cel-shading duro, cielo de Namek y Esferas del Dragón.",
+    etiqueta: "Especial · Banner",
+    descripcion: "Estética manga/anime noventero estilo Toriyama: tinta negra marcada, cel-shading duro, cielo de Namek y banner exclusivo.",
     precio: 0, // gratis temporalmente para probar
     preview:
       '<svg viewBox="0 0 420 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
@@ -655,7 +655,183 @@ export const TEMAS_TIENDA = [
           '<circle cx="122" cy="24" r="6" fill="#8ce639" stroke="#040b0e" stroke-width="1.8"/>' +
           '<circle cx="136" cy="24" r="6" fill="#ff8c1a" stroke="#040b0e" stroke-width="1.8"/>' +
         '</g>' +
-      '</svg>'
+      '</svg>',
+    banner: {
+      foco: "Max",
+      svg:
+        '<svg class="bn-namek" viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">' +
+          '<defs>' +
+            // Cielo verde lima clásico de Namekusein
+            '<linearGradient id="nk-cielo" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#74cf46"/>' +
+              '<stop offset="56%" stop-color="#9ce059"/>' +
+              '<stop offset="100%" stop-color="#c9f07a"/>' +
+            '</linearGradient>' +
+            // Clip del sol naranja grande para dibujar sus franjas diagonales cel-shading
+            '<clipPath id="nk-sol-clip"><circle cx="944" cy="70" r="48"/></clipPath>' +
+            // Velo de contraste izquierdo/inferior para legibilidad del saludo y XP en Home
+            '<linearGradient id="nk-velo-izq" x1="0" y1="0" x2="1" y2="0">' +
+              '<stop offset="0%" stop-color="#05161c" stop-opacity=".88"/>' +
+              '<stop offset="30%" stop-color="#05161c" stop-opacity=".68"/>' +
+              '<stop offset="52%" stop-color="#05161c" stop-opacity=".28"/>' +
+              '<stop offset="70%" stop-color="#05161c" stop-opacity="0"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="nk-velo-abajo" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#05161c" stop-opacity="0"/>' +
+              '<stop offset="68%" stop-color="#05161c" stop-opacity=".16"/>' +
+              '<stop offset="100%" stop-color="#05161c" stop-opacity=".62"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+
+          // 1) Fondo de cielo verde lima sólido
+          '<rect width="1200" height="300" fill="url(#nk-cielo)"/>' +
+
+          // 2) Soles naranjas rayados en el fondo (con pulso de brillo anime)
+          '<g class="namek-soles">' +
+            // Sol grande naranja con franjas diagonales estilo Toriyama
+            '<circle cx="944" cy="70" r="48" fill="#ff9421" stroke="#0b1418" stroke-width="2.6"/>' +
+            '<g clip-path="url(#nk-sol-clip)">' +
+              '<path d="M888 52L998 22L1004 34L892 66Z" fill="#e85814"/>' +
+              '<path d="M890 80L1002 48L1008 62L894 96Z" fill="#d94411"/>' +
+              '<path d="M896 106L1006 74L1012 88L902 120Z" fill="#e85814"/>' +
+              '<path d="M894 34L984 10L988 18L898 42Z" fill="#ffc457"/>' +
+            '</g>' +
+            '<circle cx="944" cy="70" r="48" fill="none" stroke="#0b1418" stroke-width="2.6"/>' +
+            // Segundo sol pequeño rojo-naranja más lejano
+            '<circle cx="712" cy="84" r="14" fill="#ef471f" stroke="#0b1418" stroke-width="2.2"/>' +
+            '<path d="M703 78Q712 72 721 78" fill="none" stroke="#ff9f38" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</g>' +
+
+          // 3) Nubes alargadas amarillo pálido / durazno (desplazamiento lento en 2 capas)
+          '<g class="namek-nubes-a" stroke="#0b1418" stroke-width="1.8" stroke-linejoin="round">' +
+            '<path d="M976 62C994 58 1018 50 1044 46C1062 43 1076 30 1104 32C1130 34 1152 44 1184 44C1196 44 1208 50 1212 62C1176 68 1110 69 1048 67C1018 66 994 66 976 62Z" fill="#f7e38c"/>' +
+            '<path d="M998 63C1052 67 1138 66 1194 61C1158 72 1064 74 998 63Z" fill="#f0ad4e" stroke="none"/>' +
+            '<path d="M468 74C504 66 534 52 574 52C604 52 624 62 664 62C692 62 712 68 726 76C674 82 544 82 468 74Z" fill="#f7e38c"/>' +
+            '<path d="M484 74C554 79 658 79 714 74C668 85 544 85 484 74Z" fill="#f0ad4e" stroke="none"/>' +
+          '</g>' +
+          '<g class="namek-nubes-b" stroke="#0b1418" stroke-width="1.8" stroke-linejoin="round">' +
+            '<path d="M768 134C812 126 844 118 892 118C920 118 938 100 976 100C1004 100 1020 112 1054 114C1082 116 1118 112 1148 124C1162 129 1144 139 1094 142C994 146 846 144 768 134Z" fill="#f8e89a"/>' +
+            '<path d="M792 135C878 142 1024 143 1132 132C1084 148 892 149 792 135Z" fill="#eea849" stroke="none"/>' +
+            '<path d="M138 116C188 106 232 96 286 98C324 100 356 108 408 112C434 114 446 122 426 128C354 134 216 132 138 116Z" fill="#f7e38c" opacity=".88"/>' +
+          '</g>' +
+
+          // 4) Horizonte lejano de mesetas ocre + arbolitos Ajisa distantes
+          '<g stroke="#0b1418" stroke-width="1.8" stroke-linejoin="round">' +
+            '<path d="M524 198L540 166L576 164L594 176L612 198Z" fill="#dcb166"/>' +
+            '<path d="M540 166L576 164L584 172H534Z" fill="#3cc9cf"/>' +
+            '<path d="M1032 214L1052 146L1078 132L1112 144L1146 174L1168 214Z" fill="#e0b262"/>' +
+            '<path d="M1078 132L1112 144L1142 170L1114 172L1086 150Z" fill="#b87c35"/>' +
+            '<path d="M1046 144C1068 126 1106 132 1144 166C1116 164 1086 148 1046 144Z" fill="#46d4db"/>' +
+            '<path d="M1068 152L1064 188M1092 156L1088 196M1116 172L1112 204" fill="none" stroke="#0b1418" stroke-width="1.6"/>' +
+          '</g>' +
+          // Arbolitos Ajisa lejanos en plano de fondo
+          '<g stroke="#0b1418" stroke-width="1.6" stroke-linecap="round">' +
+            '<line x1="786" y1="196" x2="786" y2="162"/><circle cx="786" cy="158" r="7.5" fill="#174d68"/>' +
+            '<line x1="808" y1="198" x2="808" y2="170"/><circle cx="808" cy="166" r="6" fill="#1f6382"/>' +
+            '<line x1="852" y1="198" x2="852" y2="166"/><circle cx="852" cy="162" r="6.5" fill="#174d68"/>' +
+            '<line x1="1086" y1="134" x2="1086" y2="112"/><circle cx="1086" cy="108" r="5" fill="#133d54"/>' +
+            '<line x1="1104" y1="138" x2="1104" y2="118"/><circle cx="1104" cy="115" r="4.5" fill="#1b5875"/>' +
+          '</g>' +
+
+          // 5) Río verde namekiano serpenteando por el valle
+          '<path d="M0 194H1200V300H0Z" fill="#32be64" stroke="#0b1418" stroke-width="2"/>' +
+          '<g class="namek-agua">' +
+            '<path d="M460 220H560M610 236H730M518 258H648M660 278H782M290 242H410" stroke="#7ff09c" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
+            '<path d="M540 246H620M680 264H744" stroke="#1c8c46" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>' +
+          '</g>' +
+
+          // 6) Orillas con formaciones rocosas ocre y pasto turquesa cel-shaded
+          // Isla izquierda (en plano medio-fondo)
+          '<g stroke="#0b1418" stroke-width="2.2" stroke-linejoin="round">' +
+            '<path d="M0 242C120 228 240 224 378 232C446 236 498 256 544 278L572 300H0Z" fill="#cc8f44"/>' +
+            '<path d="M0 236C124 220 246 218 378 226C438 230 484 246 520 264C458 262 368 258 266 260C160 262 72 266 0 268Z" fill="#46d4db"/>' +
+            // Peñón rocoso izquierdo
+            '<path d="M558 206L574 176L612 172L632 184L644 214L582 222Z" fill="#d9a459"/>' +
+            '<path d="M612 172L632 184L644 214L616 216L606 184Z" fill="#a86d2e"/>' +
+            '<path d="M572 176L614 172L630 182L598 186L566 184Z" fill="#46d4db"/>' +
+          '</g>' +
+
+          // Península derecha protagonista (donde aterriza la nave namekiana)
+          '<g stroke="#0b1418" stroke-width="2.4" stroke-linejoin="round">' +
+            // Base rocosa ocre con sombra y grietas negras
+            '<path d="M668 256L704 226L786 202L938 194L1122 198L1200 206V300H682L644 276Z" fill="#d49547"/>' +
+            '<path d="M644 276L682 300H886L838 282L734 268Z" fill="#9c5e24"/>' +
+            '<path d="M694 266L722 288M752 272L774 294M816 280L836 296" fill="none" stroke="#0b1418" stroke-width="2"/>' +
+            // Pradera de pasto turquesa brillante encima de la roca ocre
+            '<path d="M676 250C722 224 794 202 894 196C1004 190 1112 196 1200 206V282C1110 292 982 296 868 282C776 270 712 266 676 250Z" fill="#4ad6dd"/>' +
+            '<path d="M740 246C810 236 920 238 1020 250C1090 258 1152 256 1200 250V282C1108 292 982 296 868 282C792 272 752 260 740 246Z" fill="#25b2be" stroke="none"/>' +
+            // Pequeños arbustos rojizos y piedritas estilo Namek
+            '<path d="M876 276C882 268 898 268 904 276Z" fill="#d93829"/>' +
+            '<path d="M982 282C988 273 1006 273 1012 282Z" fill="#d93829"/>' +
+            '<path d="M776 254C782 248 796 248 800 254Z" fill="#146c7d"/>' +
+          '</g>' +
+
+          // 7) Nave Namekiana de Kami en plano medio (centro-derecha, bien encuadrada en móvil y desktop)
+          '<g transform="translate(952 214)" stroke="#0b1418" stroke-linecap="round" stroke-linejoin="round">' +
+            // Sombra proyectada en el pasto turquesa
+            '<ellipse cx="4" cy="48" rx="52" ry="9" fill="#0b3b44" stroke="none" opacity=".62"/>' +
+            // Vaporcito ambiental sutil detrás de la nave
+            '<g class="namek-vapor" fill="#eef9f5" stroke="#0b1418" stroke-width="1.6" opacity=".82">' +
+              '<circle cx="56" cy="-16" r="7"/><circle cx="68" cy="-24" r="9"/><circle cx="80" cy="-32" r="6"/>' +
+            '</g>' +
+            // 4 patas delgadas tipo trípode/insecto
+            '<path d="M-28 20L-44 48L-36 49L-20 24Z" fill="#9eaab2" stroke-width="2.2"/>' +
+            '<path d="M-6 24L-14 52L-6 52L2 24Z" fill="#c6d0d6" stroke-width="2.2"/>' +
+            '<path d="M24 22L36 48L44 47L32 20Z" fill="#8b98a1" stroke-width="2.2"/>' +
+            '<path d="M38 14L54 38L60 36L44 12Z" fill="#75828c" stroke-width="2.2"/>' +
+            // Cola/propulsor trasero en pico
+            '<path d="M40 -6L78 -16L48 12Z" fill="#c9d3d9" stroke-width="2.4"/>' +
+            '<path d="M48 0L74 -14L48 11Z" fill="#8d9aa3" stroke="none"/>' +
+            // Aletas dorsales curvas (estilo clásico nave de Namek)
+            '<path d="M-12 -24L-4 -40L6 -24Z" fill="#c9d3d9" stroke-width="2.2"/>' +
+            '<path d="M8 -22L18 -38L26 -18Z" fill="#aeb9c0" stroke-width="2.2"/>' +
+            '<path d="M26 -16L38 -28L42 -10Z" fill="#95a2aa" stroke-width="2.2"/>' +
+            // Casco ovoide metálico blanco-gris con cel-shading en 2 tonos
+            '<path d="M-50 4C-50 -16 -24 -28 8 -26C36 -24 56 -10 56 6C56 22 34 32 4 32C-28 32 -50 20 -50 4Z" fill="#e2e8ec" stroke-width="2.8"/>' +
+            '<path d="M-46 10C-32 24 -4 28 24 24C42 22 54 12 55 4C56 20 34 32 4 32C-24 32 -44 22 -46 10Z" fill="#9ba7b0" stroke="none"/>' +
+            '<path d="M-38 -8C-24 -20 4 -24 28 -18" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".85"/>' +
+            // Líneas de paneles del casco
+            '<path d="M-10 -25C-4 -8 -4 14 -10 31M14 -24C20 -6 20 14 14 30M34 -18C40 -4 40 12 34 24" fill="none" stroke="#0b1418" stroke-width="1.8"/>' +
+            // 3 ventanas circulares oscuras al frente (ojo central + dos laterales)
+            '<ellipse cx="-30" cy="4" rx="10" ry="12" fill="#0d1b20" stroke-width="2.4"/>' +
+            '<ellipse cx="-32" cy="0" rx="3" ry="4" fill="#6ae6e0" stroke="none" opacity=".65"/>' +
+            '<ellipse cx="-14" cy="-10" rx="5.5" ry="6.5" fill="#0d1b20" stroke-width="2"/>' +
+            '<ellipse cx="-14" cy="18" rx="5" ry="5.5" fill="#0d1b20" stroke-width="2"/>' +
+            '<circle cx="4" cy="2" r="4.2" fill="#0d1b20" stroke-width="1.8"/>' +
+            '<circle cx="24" cy="4" r="3.6" fill="#0d1b20" stroke-width="1.8"/>' +
+          '</g>' +
+
+          // 8) Árboles altos y delgados de copa azul oscuro (Ajisa) en primer plano
+          '<g stroke="#0b1418" stroke-linejoin="round" stroke-linecap="round">' +
+            // Árbol alto central-izquierdo (enmarca la nave sin tapar el texto)
+            '<path d="M798 228L802 94H810L814 228Z" fill="#9c753d" stroke-width="2.4"/>' +
+            '<path d="M806 94H810L814 228H808Z" fill="#6e4f23" stroke="none"/>' +
+            '<g class="namek-copas">' +
+              '<path d="M776 82C764 68 770 46 788 42C798 28 824 30 832 44C848 50 850 74 836 86C822 96 788 94 776 82Z" fill="#1e5c7a" stroke-width="2.6"/>' +
+              '<path d="M812 40C830 42 846 60 836 84C822 94 794 94 780 84C804 84 824 68 812 40Z" fill="#11364a" stroke="none"/>' +
+              '<path d="M782 54C788 44 804 42 812 46" fill="none" stroke="#47a0c4" stroke-width="2.6"/>' +
+            '</g>' +
+            // Segundo árbol delgado más bajo detrás
+            '<path d="M846 218L848 144H854L856 218Z" fill="#8f6a35" stroke-width="2.2"/>' +
+            '<g class="namek-copas">' +
+              '<path d="M830 140C824 128 832 114 846 112C858 106 872 114 874 126C878 138 866 148 850 148C838 148 832 145 830 140Z" fill="#184e69" stroke-width="2.4"/>' +
+              '<path d="M854 114C868 118 874 132 864 144C854 148 840 148 834 142C850 140 860 130 854 114Z" fill="#0e2f42" stroke="none"/>' +
+            '</g>' +
+            // Árbol alto a la extrema derecha (cierre de composición anime)
+            '<path d="M1146 254L1150 64H1162L1168 254Z" fill="#9c753d" stroke-width="2.6"/>' +
+            '<path d="M1156 64H1162L1168 254H1158Z" fill="#6e4f23" stroke="none"/>' +
+            '<g class="namek-copas">' +
+              '<path d="M1108 58C1098 34 1114 10 1142 8C1162 -4 1196 4 1204 28C1212 52 1194 74 1164 76C1136 78 1114 70 1108 58Z" fill="#1e5c7a" stroke-width="2.8"/>' +
+              '<path d="M1158 12C1186 14 1204 36 1192 64C1178 74 1144 76 1122 66C1154 64 1178 44 1158 12Z" fill="#103447" stroke="none"/>' +
+              '<path d="M1120 32C1130 18 1148 16 1160 20" fill="none" stroke="#47a0c4" stroke-width="2.8"/>' +
+            '</g>' +
+          '</g>' +
+
+          // 9) Velo de legibilidad izquierdo/inferior para que Home se lea impecable en desktop y móvil
+          '<rect width="1200" height="300" fill="url(#nk-velo-izq)"/>' +
+          '<rect width="1200" height="300" fill="url(#nk-velo-abajo)"/>' +
+        '</svg>'
+    }
   }
 ];
 
