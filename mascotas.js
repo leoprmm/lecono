@@ -341,7 +341,7 @@ export const PAQUETES = [
   { id: "animales", nombre: "Animales" }
 ];
 
-const POSES_STD = { barra: "tumbado", titulo: "dormido", banner: "tumbado", palabra: "dormido", modulo: "asomado" };
+const POSES_STD = { barra: "tumbado", titulo: "dormido", banner: "tumbado", palabra: "asomado", inicio: "dormido", modulo: "asomado" };
 
 export const MASCOTAS = [
   {
@@ -386,12 +386,7 @@ export const LUGARES = [
   { id: "titulo", texto: "Sobre el nombre" },
   { id: "banner", texto: "En el banner" },
   { id: "palabra", texto: "Sobre la palabra del día" },
-  { id: "mod-blog", texto: "Asomada en Moi" },
-  { id: "mod-pendientes", texto: "Asomada en Pendientes" },
-  { id: "mod-peliculas", texto: "Asomada en Rank" },
-  { id: "mod-weekl", texto: "Asomada en Weekl" },
-  { id: "mod-cuentas", texto: "Asomada en Cuentas" },
-  { id: "mod-tienda", texto: "Asomada en Tienda" }
+  { id: "inicio", texto: "En el panel de Inicio" }
 ];
 
 const TODOS_LUGARES = LUGARES.map(function (l) { return l.id; });
@@ -419,7 +414,8 @@ export function pintarMascotas(perfil) {
     if (lugar === "barra") { ancla = document.getElementById("barra-xp"); }
     else if (lugar === "titulo") { ancla = document.querySelector("main > h1"); }
     else if (lugar === "banner") { ancla = document.getElementById("banner"); }
-    else if (lugar === "palabra") { ancla = document.querySelector("main > .palabra-tarjeta") ? document.querySelector("main") : null; }
+    else if (lugar === "palabra") { ancla = document.getElementById("palabra-tarjeta"); }
+    else if (lugar === "inicio") { ancla = document.getElementById("inicio-panel"); }
     else if (lugar.indexOf("mod-") === 0) {
       ancla = document.querySelector('.menu .modulo[href^="' + lugar.slice(4) + '"]');
       pose = m.def.usa.modulo;

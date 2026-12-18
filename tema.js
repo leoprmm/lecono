@@ -3,9 +3,21 @@
   window.__temaCargado = true;
   // Las animaciones de ENTRADA solo corren al abrir la página (1.2 s). Así, cuando una lista se vuelve a dibujar (borrar, buscar, refrescar) no "parpadea".
   document.documentElement.classList.add("entrada");
-  // Si ya habías entrado antes, el menú se muestra desde el primer instante (sin pantalla de "Cargando...")
-  try { if (localStorage.getItem("lecono-sesion") === "1") { document.documentElement.classList.add("sesion"); } } catch (e) { /* nada */ }
+  // Si ya habías entrado antes, el inicio se muestra desde el primer instante (sin pantalla de "Cargando...")
+  var haySesionCache = false;
+  try { haySesionCache = localStorage.getItem("lecono-sesion") === "1"; } catch (e) { /* nada */ }
+  if (haySesionCache) { document.documentElement.classList.add("sesion"); }
   setTimeout(function () { document.documentElement.classList.remove("entrada"); }, 1200);
+
+  // Detecta la página actual (ej. "index.html", "pendientes.html", etc.)
+  var ruta = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  if (ruta === "" || ruta === "/") { ruta = "index.html"; }
+  var esInicio = ruta === "index.html";
+
+  // Reserva espacio para la barra lateral desde el primer cuadro (en inicio solo si hay sesión)
+  if (!esInicio || haySesionCache) {
+    document.documentElement.classList.add("con-rail");
+  }
 
   // [valor interno, nombre que ves, color de la barra del celular]
   // Temas base / gratuitos (disponibles desde el inicio)
@@ -93,15 +105,73 @@
     selector.value = selector.querySelector('option[value="' + actual + '"]') ? actual : TEMA_DEFAULT;
   }
 
-  // ----- VISTA DEL MENÚ: "cuadricula" (2 columnas de cuadros) o "lista" (1 columna, botones alargados) -----
-  function aplicarVista(v) {
-    var vista = v === "lista" ? "lista" : "cuadricula"; // cualquier otra cosa = cuadrícula (default)
-    document.documentElement.setAttribute("data-vista", vista);
-    return vista;
+  // ===== BARRA LATERAL IZQUIERDA (rail fija con iconos en todas las páginas) =====
+  var RAIL_ITEMS = [
+    {
+      href: "index.html", nombre: "Inicio",
+      svg: '<path d="M5 11.5L12 5l7 6.5"/><path d="M7.5 10.5V19h9v-8.5"/>'
+    },
+    {
+      href: "blog.html", nombre: "Moi",
+      svg: '<path d="M12 5.2C10.4 3.6 7.8 3.9 6.8 5.8C4.8 6.1 3.8 8.1 4.6 9.9C3.1 11.2 3.4 13.7 4.9 14.7C4.9 17 6.9 18.5 8.9 18C9.6 19.2 11 19.7 12 19.4"/><path d="M12 5.2C13.6 3.6 16.2 3.9 17.2 5.8C19.2 6.1 20.2 8.1 19.4 9.9C20.9 11.2 20.6 13.7 19.1 14.7C19.1 17 17.1 18.5 15.1 18C14.4 19.2 13 19.7 12 19.4"/><path d="M12 5.2v14.2" opacity=".6"/>'
+    },
+    {
+      href: "pendientes.html", nombre: "Pendientes",
+      svg: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/><path d="M9 14.8l2.1 2.1 4-4"/>'
+    },
+    {
+      href: "peliculas.html", nombre: "Rank",
+      svg: '<path d="M6.5 12h11l-1.2 8H7.7Z"/><path d="M10.2 12l.4 8M13.8 12l-.4 8" opacity=".7"/><path d="M7.5 12C5.6 11.7 5.2 9.4 6.8 8.6C6.4 6.9 8.1 5.7 9.5 6.5C10.1 4.9 12.6 4.7 13.6 6.1C15 5.2 17.1 6.2 16.9 8.1C18.5 8.2 19.3 10.5 17.8 11.7"/>'
+    },
+    {
+      href: "weekl.html", nombre: "Weekl",
+      svg: '<path d="M12 3.5c.8 0 1.3 1 1.3 2.4v4.4l7.2 4.5v1.8l-7.2-2.2v4l2.1 1.7v1.4L12 20.5l-3.4 1v-1.4l2.1-1.7v-4l-7.2 2.2v-1.8l7.2-4.5V5.9c0-1.4.5-2.4 1.3-2.4Z"/>'
+    },
+    {
+      href: "cuentas.html", nombre: "Cuentas",
+      svg: '<path d="M4.5 4.5V19.5H20"/><path d="M6.5 14.5l4-3.8 3.2 2.4L19 7"/><path d="M15.8 7H19v3.2"/>'
+    },
+    {
+      href: "tienda.html", nombre: "Tienda",
+      svg: '<path d="M5.5 9h13l-1 11h-11Z"/><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/><path d="M12 12.2l.8 1.8 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2Z" opacity=".85"/>'
+    },
+    {
+      href: "config.html", nombre: "Configuración", pie: true,
+      svg: '<circle cx="12" cy="12" r="2.8"/><path d="M19.2 14.8a1.5 1.5 0 0 0 .3 1.7l.1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4v.2a1.8 1.8 0 1 1-3.6 0v-.1a1.5 1.5 0 0 0-1-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9h-.2a1.8 1.8 0 1 1 0-3.6h.1a1.5 1.5 0 0 0 1.4-1 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.2a1.8 1.8 0 1 1 3.6 0v.1a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.8 1.8 0 1 1 0 3.6h-.1a1.5 1.5 0 0 0-1.4.9Z"/>'
+    }
+  ];
+
+  function montarRail() {
+    if (document.getElementById("barra-lateral")) { return; }
+    var nav = document.createElement("nav");
+    nav.id = "barra-lateral";
+    nav.className = "rail";
+    nav.setAttribute("aria-label", "Navegación principal");
+
+    var grupoTop = document.createElement("div");
+    grupoTop.className = "rail-grupo";
+    var grupoPie = document.createElement("div");
+    grupoPie.className = "rail-grupo rail-pie";
+
+    RAIL_ITEMS.forEach(function (it) {
+      var a = document.createElement("a");
+      a.className = "rail-item";
+      a.href = it.href;
+      a.setAttribute("aria-label", it.nombre);
+      a.setAttribute("data-tip", it.nombre);
+      a.title = it.nombre;
+      if (ruta === it.href) {
+        a.classList.add("activo");
+        a.setAttribute("aria-current", "page");
+      }
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it.svg + '</svg>';
+      (it.pie ? grupoPie : grupoTop).appendChild(a);
+    });
+
+    nav.appendChild(grupoTop);
+    nav.appendChild(grupoPie);
+    document.body.insertBefore(nav, document.body.firstChild);
   }
-  var vistaGuardada = null;
-  try { vistaGuardada = localStorage.getItem("lecono-vista"); } catch (e) { /* sin guardar */ }
-  var vistaActual = aplicarVista(vistaGuardada);
 
   var guardado = null;
   try { guardado = localStorage.getItem("lecono-tema"); } catch (e) { /* modo privado: sin guardar */ }
@@ -111,33 +181,20 @@
     try { localStorage.setItem("lecono-tema", temaInicial); } catch (e) { /* nada */ }
   }
 
-  // API sencilla para tienda.js, config.js y perfil.js
+  // API sencilla para tienda.js, config.js, inicio.js y perfil.js
   window.LeconoTema = {
     TEMAS_GRATIS: TEMAS_GRATIS,
     TEMAS_ESPECIALES: TEMAS_ESPECIALES,
     aplicar: aplicar,
     actual: function () { return document.documentElement.getAttribute("data-tema") || TEMA_DEFAULT; },
-    llenarSelector: llenarSelector
+    llenarSelector: llenarSelector,
+    mostrarRail: function (si) { document.documentElement.classList.toggle("con-rail", !!si); }
   };
 
-  // Cuando la página termine de cargar: conectamos botones de vista y <select id="selector-tema">
+  // Cuando la página termine de cargar: montamos la barra lateral y conectamos <select id="selector-tema">
   document.addEventListener("DOMContentLoaded", function () {
     aplicar(document.documentElement.getAttribute("data-tema") || guardado, false); // ahora sí existe el <meta theme-color>
-    // Botones de vista (en config.html): <button data-vista-boton="cuadricula|lista">
-    var botonesVista = document.querySelectorAll("[data-vista-boton]");
-    function marcarVista() {
-      botonesVista.forEach(function (b) {
-        b.classList.toggle("activo", b.getAttribute("data-vista-boton") === vistaActual);
-      });
-    }
-    botonesVista.forEach(function (b) {
-      b.addEventListener("click", function () {
-        vistaActual = aplicarVista(b.getAttribute("data-vista-boton"));
-        try { localStorage.setItem("lecono-vista", vistaActual); } catch (e) { /* sin guardar */ }
-        marcarVista();
-      });
-    });
-    marcarVista();
+    montarRail();
 
     var selector = document.getElementById("selector-tema");
     if (!selector) { return; }

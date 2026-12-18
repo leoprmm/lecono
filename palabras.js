@@ -61,27 +61,87 @@ export function palabraDelDia(fecha) {
   return PALABRAS[diaNumero(fecha) % PALABRAS.length];
 }
 
-// Dibuja la palabra del día dentro del elemento con id "palabra-del-dia"
+const CLAVE_LEIDA = "lecono-palabra-leida";
+
+// Dibuja la tarjeta destacada de "Palabra del día" con interacción de ejemplo y estado "Leída hoy"
 export function mostrarPalabraDelDia() {
   const contenedor = document.getElementById("palabra-del-dia");
   if (!contenedor) {
-    return; // si la página no tiene ese elemento, no hace nada
+    return;
   }
 
-  const p = palabraDelDia(new Date()); // new Date() = fecha y hora de ahora
-  contenedor.innerHTML = ""; // vacía lo que hubiera
+  const hoy = new Date();
+  const numDia = String(diaNumero(hoy));
+  const p = palabraDelDia(hoy);
+  const tarjeta = contenedor.closest(".palabra-tarjeta");
+  contenedor.innerHTML = "";
 
-  // Función auxiliar: crea un <p> con una clase y un texto, y lo mete en el contenedor.
-  // textContent (y no innerHTML) = el texto nunca se ejecuta como código
-  function agregar(clase, texto) {
-    const linea = document.createElement("p");
-    linea.className = clase;
-    linea.textContent = texto;
-    contenedor.appendChild(linea);
+  let leida = false;
+  try { leida = localStorage.getItem(CLAVE_LEIDA) === numDia; } catch (e) { /* nada */ }
+
+  // Fila superior: insignia + tipo gramatical + botón interactivo "Leída"
+  const top = document.createElement("div");
+  top.className = "palabra-top";
+
+  const meta = document.createElement("div");
+  meta.className = "palabra-meta";
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "palabra-etiqueta";
+  etiqueta.textContent = "✦ Palabra del día";
+  const tipo = document.createElement("span");
+  tipo.className = "palabra-tipo";
+  tipo.textContent = p.tipo;
+  meta.appendChild(etiqueta);
+  meta.appendChild(tipo);
+  top.appendChild(meta);
+
+  const btnLeida = document.createElement("button");
+  btnLeida.type = "button";
+  btnLeida.className = "palabra-leida";
+  function pintarEstadoLeida() {
+    btnLeida.textContent = leida ? "✓ Leída hoy" : "Marcar leída";
+    btnLeida.classList.toggle("activa", leida);
+    if (tarjeta) { tarjeta.classList.toggle("leida", leida); }
   }
+  btnLeida.addEventListener("click", function (evento) {
+    evento.stopPropagation();
+    leida = !leida;
+    try {
+      if (leida) { localStorage.setItem(CLAVE_LEIDA, numDia); }
+      else { localStorage.removeItem(CLAVE_LEIDA); }
+    } catch (e) { /* nada */ }
+    pintarEstadoLeida();
+  });
+  pintarEstadoLeida();
+  top.appendChild(btnLeida);
+  contenedor.appendChild(top);
 
-  agregar("palabra-etiqueta", "Palabra del día");
-  agregar("palabra-titulo", p.palabra + "  (" + p.tipo + ")");
-  agregar("palabra-significado", p.significado);
-  agregar("palabra-ejemplo", "“" + p.ejemplo + "”");
+  // Palabra protagonista + significado claro
+  const titulo = document.createElement("div");
+  titulo.className = "palabra-titulo";
+  titulo.textContent = p.palabra;
+  contenedor.appendChild(titulo);
+
+  const sig = document.createElement("p");
+  sig.className = "palabra-significado";
+  sig.textContent = p.significado;
+  contenedor.appendChild(sig);
+
+  // Ejemplo desplegable con botón limpio
+  const ejemplo = document.createElement("blockquote");
+  ejemplo.className = "palabra-ejemplo";
+  ejemplo.textContent = "“" + p.ejemplo + "”";
+  contenedor.appendChild(ejemplo);
+
+  const btnEjemplo = document.createElement("button");
+  btnEjemplo.type = "button";
+  btnEjemplo.className = "palabra-toggle";
+  btnEjemplo.textContent = "Ver ejemplo ▾";
+  btnEjemplo.addEventListener("click", function (evento) {
+    evento.stopPropagation();
+    if (!tarjeta) { return; }
+    const abierta = tarjeta.classList.toggle("abierta");
+    btnEjemplo.textContent = abierta ? "Ocultar ejemplo ▴" : "Ver ejemplo ▾";
+  });
+  contenedor.appendChild(btnEjemplo);
 }

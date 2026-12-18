@@ -707,31 +707,88 @@ html[data-tema="panda"] .modulo .icono { filter: drop-shadow(0 0 3px rgba(255,25
 /* ===== SALUDO + TARJETA DE LA PALABRA DEL DÍA (pégalo al FINAL de style.css, después de tema.css) ===== */
 
 /* Saludo bajo el título. El max-width deja libre el lado derecho para la tarjeta */
-.saludo { margin: 0; font-size: 15px; letter-spacing: .04em; color: var(--suave); max-width: calc(100% - clamp(150px, 44vw, 250px) - 12px); padding-bottom: 36px; /* deja sitio a la tarjeta para que no tape el buscador */ }
-.saludo span { color: var(--acento); }
+/* Saludo bajo el título (fluye limpio a todo el ancho) */
+.saludo { margin: 0 0 8px; font-size: 15px; letter-spacing: .04em; color: var(--suave); }
+.saludo span { color: var(--acento); font-weight: 600; }
 
-/* La tarjeta: un rectángulo arriba a la derecha (se achica sola en el celular) */
+/* Tarjeta protagonista de Palabra del Día: jerarquía fuerte, marco adaptable al tema y brillo sutil */
 .palabra-tarjeta {
-  position: absolute; top: 8px; right: 0; z-index: 5;
-  width: clamp(150px, 44vw, 250px); box-sizing: border-box; /* rectangular: el alto se ajusta al texto */
-  padding: 12px 16px; overflow: hidden; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(160deg, var(--tile-a), var(--tile-b));
-  border: 1px solid var(--linea); border-radius: 22px;
-  transition: border-color .2s, box-shadow .2s;
+  position: relative; margin: 16px 0; padding: 18px 20px; border-radius: 22px;
+  background:
+    radial-gradient(240px 140px at 100% 0%, color-mix(in srgb, var(--acento, #fff) 16%, transparent), transparent 72%),
+    linear-gradient(155deg, var(--tile-a, #242424), var(--tile-b, #141414));
+  border: 1px solid color-mix(in srgb, var(--acento, #fff) 38%, var(--linea, #333));
+  box-shadow: 0 12px 30px var(--sombra, rgba(0,0,0,.38));
+  overflow: visible;
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s ease, box-shadow .25s ease;
 }
-.palabra-tarjeta.abierta, .palabra-tarjeta:hover { border-color: var(--acento); }
-/* Al tocarla (saludo.js le pone la clase .abierta) se agranda y muestra el ejemplo; tocar fuera la cierra */
-.palabra-tarjeta.abierta { box-shadow: 0 16px 40px var(--sombra); background: var(--superficie); }
+.palabra-tarjeta::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(120deg, transparent 35%, color-mix(in srgb, var(--acento, #fff) 14%, transparent) 50%, transparent 65%);
+  background-size: 240% 100%; background-position: 120% 0; transition: background-position .7s ease;
+}
+@media (hover: hover) {
+  .palabra-tarjeta:hover { transform: translateY(-2px); border-color: var(--acento, #fff); box-shadow: 0 16px 36px var(--sombra, rgba(0,0,0,.48)); }
+  .palabra-tarjeta:hover::before { background-position: -30% 0; }
+}
+.palabra-tarjeta.leida { border-color: var(--acento, #fff); }
+.palabra-tarjeta .palabra { position: relative; z-index: 1; background: none; border: 0; padding: 0; margin: 0; }
+.palabra-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.palabra-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.palabra-etiqueta { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--acento, #fff); }
+.palabra-tipo {
+  font-size: 11px; font-weight: 600; color: var(--suave, #aaa); padding: 2px 8px;
+  border-radius: 999px; border: 1px solid var(--linea, #444); background: rgba(255,255,255,.03);
+}
+.palabra-leida, html:not([data-tema="og"]) .palabra-leida {
+  width: auto; margin: 0; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444);
+}
+.palabra-leida.activa, html:not([data-tema="og"]) .palabra-leida.activa {
+  background: var(--acento, #fff); color: var(--on-acento, #000); border-color: var(--acento, #fff);
+  animation: vida-pop .25s ease both;
+}
+.palabra-titulo {
+  font-size: clamp(25px, 6vw, 34px); font-weight: 700; letter-spacing: -.01em; line-height: 1.1;
+  color: var(--texto, #fff); margin: 0 0 8px; overflow-wrap: anywhere;
+}
+.palabra-significado { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--texto, #eee); opacity: .88; }
+.palabra-ejemplo {
+  display: none; margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--acento, #fff);
+  background: rgba(255,255,255,.04); border-radius: 0 10px 10px 0;
+  font-size: 13px; font-style: italic; line-height: 1.45; color: var(--suave, #ccc);
+  animation: entra .22s ease-out both;
+}
+.palabra-tarjeta.abierta .palabra-ejemplo { display: block; }
+.palabra-toggle, html:not([data-tema="og"]) .palabra-toggle {
+  width: auto; margin: 0; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,.04); color: var(--acento, #fff); border: 1px solid color-mix(in srgb, var(--acento, #fff) 35%, transparent);
+}
+@media (hover: hover) {
+  .palabra-toggle:hover, html:not([data-tema="og"]) .palabra-toggle:hover {
+    background: var(--acento, #fff); color: var(--on-acento, #000); border-color: var(--acento, #fff);
+  }
+}
 
-/* Dentro: sin cajas propias. Los 4 renglones de palabras.js: 1 etiqueta, 2 palabra, 3 significado, 4 ejemplo */
-.palabra-tarjeta #palabra-del-dia { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
-.palabra-tarjeta #palabra-del-dia p { margin: 0; background: none; border: 0; padding: 0; }
-.palabra-tarjeta #palabra-del-dia p:nth-child(1) { font-size: 8px; letter-spacing: .12em; white-space: nowrap; text-transform: uppercase; color: var(--acento); margin-bottom: 8px; }
-.palabra-tarjeta #palabra-del-dia p:nth-child(2) { font-size: 17px; font-weight: 300; line-height: 1.15; color: var(--texto); margin-bottom: 6px; }
-.palabra-tarjeta #palabra-del-dia p:nth-child(3) { font-size: 12px; line-height: 1.35; color: var(--suave); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; /* en reposo solo 2 renglones del significado */ -webkit-box-orient: vertical; overflow: hidden; }
-.palabra-tarjeta #palabra-del-dia p:nth-child(4) { display: none; font-size: 12px; font-style: italic; color: var(--suave); margin-top: 8px; }
-.palabra-tarjeta.abierta #palabra-del-dia p:nth-child(3) { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
-.palabra-tarjeta.abierta #palabra-del-dia p:nth-child(4) { display: block; }
+/* Panel limpio de Inicio (en proceso) */
+.inicio-panel {
+  position: relative; margin: 14px 0 6px; padding: 18px 20px; border-radius: 20px;
+  background: linear-gradient(160deg, var(--tile-a, #242424), var(--tile-b, #141414));
+  border: 1px dashed var(--linea, #444);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+}
+.inicio-pill {
+  font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px; color: var(--acento, #fff);
+  background: color-mix(in srgb, var(--acento, #fff) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--acento, #fff) 35%, transparent);
+}
+.inicio-texto { margin: 0; font-size: 13px; line-height: 1.5; color: var(--suave, #aaa); }
+.inicio-aviso {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; text-decoration: none;
+  color: var(--on-acento, #000); background: var(--acento, #fff);
+}
 
 /* ===== CONFIGURACIÓN + VISTA DE LISTA (pégalo al FINAL de style.css) ===== */
 
@@ -773,10 +830,9 @@ html[data-vista="lista"] .modulo .aviso { position: static; width: auto; margin:
   html[data-vista="cuadricula"] .menu { grid-template-columns: repeat(4, 1fr); gap: 18px; }
   html[data-vista="cuadricula"] .modulo { aspect-ratio: 5 / 4; }
 
-  /* Un poco más de aire arriba y tarjeta de palabra más grande */
+  /* Un poco más de aire arriba y buscador cómodo */
   main:has(#zona-app) h1 { font-size: 44px; }
-  main:has(#zona-app) .saludo { font-size: 17px; padding-bottom: 56px; }
-  main:has(#zona-app) .palabra-tarjeta { width: 280px; }
+  main:has(#zona-app) .saludo { font-size: 17px; }
   main:has(#zona-app) .buscador-global { max-width: 520px; }
 }
 /* ===== ICONOS SVG DEL MENÚ (pégalo al FINAL de style.css, después de todo lo demás) ===== */
@@ -826,7 +882,8 @@ html[data-tema="blanco"] .modulo .icono { filter: none; }
   /* Lo que debe ocupar todo el ancho: el texto principal, cuadros de texto largos y los botones de fecha rápida */
   .formulario-vertical > input[type="text"]:first-child,
   .formulario-vertical > textarea,
-  .formulario-vertical > .filtros { grid-column: 1 / -1; }
+  .formulario-vertical > .filtros,
+  .formulario-vertical > .pendiente-dif-bloque { grid-column: 1 / -1; }
   .formulario-vertical > button { width: 100%; }
 
   /* Formularios en fila (crear blog/cuenta, por ver): el campo se estira y el botón queda a su lado */
@@ -868,9 +925,7 @@ html[data-tema="blanco"] .modulo .icono { filter: none; }
 .banner-mini { --alto-banner: 90px; margin-bottom: 0; }
 @media (min-width: 900px) { .banner { --alto-banner: 190px; } .banner-mini { --alto-banner: 110px; } }
 
-/* Con banner visible, la tarjeta de la palabra baja para no taparlo */
-body.con-banner .palabra-tarjeta { top: calc(120px + 28px); }
-@media (min-width: 900px) { body.con-banner .palabra-tarjeta { top: calc(190px + 28px); } }
+/* La tarjeta de la palabra fluye de forma natural debajo del saludo */
 
 /* ---- Barra de nivel: una sola línea fina ---- */
 .barra-xp { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; font-size: 12px; letter-spacing: .06em; color: var(--suave, #aaa); max-width: 100%; }
@@ -1034,9 +1089,8 @@ input[type="checkbox"]:checked { transform: scale(1.12); }
 @keyframes vida-banner { from { transform: scale(1.02) translateX(-6px); } to { transform: scale(1.06) translateX(6px); } }
 .banner-mini svg { animation: none; }                                           /* en las vistas previas, quieto */
 
-/* --- Tarjeta de la palabra: se abre con rebote suave --- */
+/* --- Tarjeta de la palabra: transición suave --- */
 .palabra-tarjeta { transition: box-shadow .3s ease, border-color .3s ease, background .3s ease, transform .3s cubic-bezier(.3,1.4,.5,1); }
-.palabra-tarjeta.abierta { transform: scale(1.02); }
 
 /* --- Avisos (toast): salen con rebote --- */
 .toast { animation: toast-entra .35s cubic-bezier(.3,1.5,.5,1) both; }
@@ -1070,9 +1124,6 @@ main:has(#banner) { position: relative; isolation: isolate; }   /* isolation: de
 #banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.35), transparent 60%); }  /* sombrita arriba: las letras se leen mejor */
 html { overflow-x: clip; }
 @media (min-width: 900px) { #banner { --alto-fondo: 300px; } }
-/* La palabra del día vuelve a su lugar de siempre (ya no hay tarjeta de banner que esquivar) */
-body.con-banner .palabra-tarjeta { top: 8px; }
-@media (min-width: 900px) { body.con-banner .palabra-tarjeta { top: 8px; } }
 
 /* ===== SIN PARPADEO AL ABRIR: con sesión recordada, el menú y el buscador salen desde el primer cuadro ===== */
 html.sesion #zona-app[hidden], html.sesion #buscador-global[hidden] { display: block; }
@@ -1203,23 +1254,23 @@ main > h1 { position: relative; }
 .apartados { gap: 6px; margin: 6px 0 14px; }
 .apartados button { width: auto; flex: 1; min-width: 0; margin: 0; padding: 10px 6px; font-size: 13px; white-space: nowrap; border-radius: 12px; background: transparent; color: var(--suave, #aaa); border: 1px solid var(--linea, #444); }
 .apartados button.activo { background: var(--acento); color: var(--on-acento, #000); border-color: var(--acento); }
-/* ---- Dificultad / prioridad en Pendientes ---- */
+/* ---- Dificultad / prioridad en Pendientes (cálidos → rojo → morado) ---- */
 .pendiente-dif-bloque { display: flex; flex-direction: column; gap: 6px; }
 .pendiente-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pendiente-dif {
   display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
   padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; line-height: 1.3;
 }
-.pendiente-dif.dif-relax { color: #7bd88f; }
-.pendiente-dif.dif-normal { color: #64b5f6; }
-.pendiente-dif.dif-pesado { color: #ffb74d; }
-.pendiente-dif.dif-jefe { color: #ef5350; }
-.pendiente-dif.dif-pesadilla { color: #c084fc; }
-.dif-chip.dif-relax.activo { background: #7bd88f !important; border-color: #7bd88f !important; color: #111 !important; }
-.dif-chip.dif-normal.activo { background: #64b5f6 !important; border-color: #64b5f6 !important; color: #111 !important; }
-.dif-chip.dif-pesado.activo { background: #ffb74d !important; border-color: #ffb74d !important; color: #111 !important; }
-.dif-chip.dif-jefe.activo { background: #ef5350 !important; border-color: #ef5350 !important; color: #fff !important; }
-.dif-chip.dif-pesadilla.activo { background: #c084fc !important; border-color: #c084fc !important; color: #111 !important; }
+.pendiente-dif.dif-ez { color: #f6d365; }
+.pendiente-dif.dif-normal { color: #f5a623; }
+.pendiente-dif.dif-medio { color: #f97316; }
+.pendiente-dif.dif-dificil { color: #ef4444; }
+.pendiente-dif.dif-gg { color: #a855f7; }
+.dif-chip.dif-ez.activo { background: #f6d365 !important; border-color: #f6d365 !important; color: #1a1408 !important; }
+.dif-chip.dif-normal.activo { background: #f5a623 !important; border-color: #f5a623 !important; color: #1a1004 !important; }
+.dif-chip.dif-medio.activo { background: #f97316 !important; border-color: #f97316 !important; color: #1a0c04 !important; }
+.dif-chip.dif-dificil.activo { background: #ef4444 !important; border-color: #ef4444 !important; color: #ffffff !important; }
+.dif-chip.dif-gg.activo { background: #a855f7 !important; border-color: #a855f7 !important; color: #ffffff !important; }
 html[data-tema="dune"] .pendiente-dif { border-radius: 3px; transform: skewX(-7deg); }
 
 /* ---- Sección Temas en Tienda ---- */
@@ -1360,4 +1411,147 @@ html[data-tema="dune"] input, html[data-tema="dune"] select, html[data-tema="dun
 }
 html[data-tema="dune"] input:focus, html[data-tema="dune"] select:focus, html[data-tema="dune"] textarea:focus {
   border-color: var(--especia); box-shadow: 0 0 0 3px rgba(47,228,238,.24);
+}
+html[data-tema="dune"] .inicio-panel {
+  border-radius: 4px 16px 4px 16px; border: 1.5px solid var(--linea); border-left: 4px solid var(--acento);
+  box-shadow: 4px 4px 0 rgba(217,95,30,.28);
+}
+html[data-tema="dune"] .inicio-pill, html[data-tema="dune"] .palabra-leida, html[data-tema="dune"] .palabra-toggle {
+  border-radius: 4px; transform: skewX(-7deg);
+}
+html[data-tema="dune"] .palabra-leida.activa { background: var(--especia); border-color: var(--especia); color: #091314; box-shadow: 2px 2px 0 var(--acento); }
+html[data-tema="dune"] .rail {
+  border-radius: 16px; border: 1.5px solid var(--linea);
+  box-shadow: 4px 4px 0 rgba(217,95,30,.32);
+}
+html[data-tema="dune"] .rail-item.activo {
+  background: var(--acento); color: var(--on-acento);
+  box-shadow: 0 0 14px rgba(47,228,238,.45), 2px 2px 0 var(--especia);
+}
+
+/* =====================================================================
+   NAVEGACIÓN LATERAL IZQUIERDA (RAIL) + TRANSICIONES + PULIDO MÓVIL
+   ===================================================================== */
+@view-transition { navigation: auto; }
+::view-transition-old(contenido) { animation: rail-sale .18s ease-in both; }
+::view-transition-new(contenido) { animation: rail-entra .24s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rail-sale { to { opacity: 0; transform: translateY(6px); } }
+@keyframes rail-entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.rail { display: none; }
+html.con-rail .rail {
+  position: fixed; z-index: 40;
+  left: 8px; top: 10px; bottom: 10px; width: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 8px 0; box-sizing: border-box;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--superficie, #181818) 84%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--linea, #333) 85%, rgba(255,255,255,.12));
+  box-shadow: 0 10px 30px var(--sombra, rgba(0,0,0,.45));
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+  view-transition-name: rail;
+}
+html.con-rail .rail::-webkit-scrollbar { display: none; }
+html[data-tema="og"].con-rail .rail { background: rgba(34, 34, 34, .92); border-color: #444; }
+html[data-tema="blanco"].con-rail .rail, html[data-tema="mena"].con-rail .rail {
+  background: color-mix(in srgb, var(--superficie) 92%, transparent);
+}
+
+.rail-grupo { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.rail-pie { padding-top: 8px; margin-top: 6px; border-top: 1px solid color-mix(in srgb, var(--linea, #333) 75%, transparent); }
+
+.rail-item {
+  position: relative; width: 40px; height: 40px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; text-decoration: none;
+  color: var(--suave, #9a9a9a);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), background .22s ease, color .22s ease, box-shadow .22s ease;
+}
+.rail-item svg { width: 20px; height: 20px; display: block; }
+.rail-item:active { transform: scale(.9); }
+.rail-item.activo {
+  background: var(--acento, #fff); color: var(--on-acento, #000);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--acento, #fff) 45%, transparent);
+}
+html[data-tema="og"] .rail-item.activo { background: #ffffff; color: #1c1c1c; }
+
+/* Ocultar "← Volver al menú" cuando la barra lateral está activa (se conservan "← Mis blogs" y "← Mis cuentas") */
+html.con-rail a.volver[href="index.html"] { display: none; }
+
+/* Espacio reservado para la barra lateral + transición del área principal */
+html.con-rail body {
+  padding: 14px 12px 28px 68px;
+  box-sizing: border-box;
+  min-height: 100dvh;
+}
+html.con-rail main { view-transition-name: contenido; width: 100%; box-sizing: border-box; }
+
+/* Calibración del banner de fondo con la barra lateral (cero scroll horizontal) */
+html.con-rail #banner {
+  top: -14px;
+  left: -68px;
+  width: 100vw;
+}
+
+/* Mascota sobre los nuevos anclajes de Inicio (Palabra del Día e Inicio en proceso) */
+.mascota-palabra { bottom: calc(100% - 7px); top: auto; right: 20px; width: 52px; z-index: 6; }
+.mascota-inicio { bottom: calc(100% - 8px); right: 18px; width: 48px; z-index: 6; }
+
+/* ---- Escritorio (>= 900px): rail flotante centrada con tooltips al pasar el mouse ---- */
+@media (min-width: 900px) {
+  html.con-rail .rail {
+    left: 18px; top: 50%; bottom: auto; transform: translateY(-50%);
+    width: 64px; max-height: calc(100dvh - 36px); padding: 12px 0; border-radius: 32px;
+    overflow: visible;
+  }
+  .rail-grupo { gap: 8px; }
+  .rail-item { width: 44px; height: 44px; }
+  .rail-item svg { width: 22px; height: 22px; }
+  @media (hover: hover) {
+    .rail-item:hover:not(.activo) { color: var(--texto, #fff); background: rgba(255,255,255,.08); transform: scale(1.06); }
+    .rail-item::after {
+      content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%;
+      transform: translateY(-50%) translateX(-4px); opacity: 0; pointer-events: none;
+      white-space: nowrap; padding: 6px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; letter-spacing: .03em;
+      background: var(--superficie, #181818); color: var(--texto, #fff);
+      border: 1px solid var(--linea, #333); box-shadow: 0 8px 20px var(--sombra, rgba(0,0,0,.45));
+      transition: opacity .16s ease, transform .16s ease;
+    }
+    .rail-item:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+  html.con-rail body { padding: 24px 24px 40px 104px; }
+  html.con-rail #banner { top: -24px; left: calc(50% - 50vw - 40px); width: 100vw; }
+}
+
+/* ---- Pulido móvil estricto (360px - 899px): cero desbordamientos ni encimados ---- */
+@media (max-width: 899px) {
+  body { overflow-x: clip; }
+  main { padding: 8px 0; max-width: 100%; }
+  html[data-tema="og"] main { padding: 16px 14px; }
+  h1, html:not([data-tema="og"]) h1 { font-size: 27px; margin-bottom: 12px; }
+  .barra-xp { gap: 6px; font-size: 11px; margin: 4px 0 12px; }
+  .xp-pista { min-width: 28px; }
+  form { flex-wrap: wrap; }
+  .formulario-vertical { gap: 10px; }
+  input, select, textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+  .filtros { gap: 6px; }
+  .chip { padding: 5px 10px; font-size: 13px; }
+  .apartados { gap: 6px; }
+  .apartados button { padding: 9px 6px; font-size: 13px; }
+  .articulo-fila { gap: 8px; }
+  .articulo-fila button { padding: 8px 12px; font-size: 13px; }
+  .ajuste { flex-wrap: wrap; gap: 8px; }
+  .ajuste select { min-width: 0; flex: 1 1 140px; }
+  .botones-fila { grid-template-columns: 1fr; }
+  .rank-insignia { width: 42px; height: 42px; font-size: 19px; }
+  .tier { width: 35px; height: 35px; font-size: 15px; }
+  .palabra-tarjeta { padding: 15px 16px; border-radius: 18px; }
+  .inicio-panel { padding: 15px 16px; border-radius: 16px; }
+  .acciones, .nota-botones { flex-wrap: wrap; gap: 6px; }
+  .mascota-barra { width: 40px; left: 36%; }
+  .mascota-titulo { width: 42px; left: 66px; }
+  #banner .mascota-banner { width: 50px; right: 6%; }
 }

@@ -31,17 +31,19 @@ onAuthStateChanged(auth, function (usuario) {
   estado.hidden = true; // ya sabemos el estado: quita el "Cargando..."
 
   if (usuario) {
-    // HAY sesión: muestra el menú y oculta el formulario
+    // HAY sesión: muestra el inicio y la barra lateral
     zonaLogin.hidden = true;
     zonaApp.hidden = false;
     try { localStorage.setItem("lecono-sesion", "1"); } catch (e) { /* nada */ }
-    mostrarAvisoPendientes(); // NUEVO: revisa si hay pendientes vencidos o para hoy
+    if (window.LeconoTema) { window.LeconoTema.mostrarRail(true); }
+    mostrarAvisoPendientes(); // revisa si hay pendientes vencidos o para hoy
   } else {
-    // NO hay sesión: muestra el formulario y oculta el menú
+    // NO hay sesión: muestra el login limpio y oculta la barra lateral
     zonaLogin.hidden = false;
     zonaApp.hidden = true;
     try { localStorage.removeItem("lecono-sesion"); localStorage.removeItem("lecono-perfil-ui"); } catch (e) { /* nada */ }
     document.documentElement.classList.remove("sesion");
+    if (window.LeconoTema) { window.LeconoTema.mostrarRail(false); }
   }
 });
 
@@ -79,7 +81,11 @@ async function mostrarAvisoPendientes() {
     if (paraHoy > 0) {
       partes.push(paraHoy + " para hoy");
     }
-    avisoPendientes.textContent = partes.join(" · "); // join une los elementos con ese separador
+    if (avisoPendientes) {
+      const texto = partes.join(" · ");
+      avisoPendientes.textContent = texto ? "⏰ " + texto : "";
+      avisoPendientes.hidden = texto === "";
+    }
   } catch (error) {
     // Es un aviso secundario: si falla, no molestamos con una alerta; solo lo anotamos en la consola
     console.log("No se pudo revisar los pendientes:", error.code);

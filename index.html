@@ -3,199 +3,73 @@
 
   <head>
     <meta charset="UTF-8"> <!-- Acentos y ñ -->
-    <!-- Ajuste al ancho del celular -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lecono</title> <!-- Título de la pestaña -->
+    <title>Lecono</title>
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js">
-    <link rel="stylesheet" href="style.css?v=20"> <!-- Estilos compartidos -->
-        <!-- ===== APP: esto convierte la página en una app instalable ===== -->
-     <script src="tema.js"></script> <!-- aplica tu tema ANTES de dibujar la página (sin "defer" a propósito) -->
+    <link rel="stylesheet" href="style.css?v=20">
+    <script src="tema.js"></script> <!-- aplica tema y barra lateral antes de pintar -->
 
-
-    <!-- manifest = la "ficha" de la app: nombre, iconos, colores (archivo manifest.webmanifest) -->
+    <!-- ===== APP (PWA) ===== -->
     <link rel="manifest" href="manifest.webmanifest">
-
-    <!-- Color de la barra superior del navegador / de la app -->
-    <meta name="theme-color" content="#1c1c1c">
-
-    <!-- Icono que usa el iPhone al agregar a la pantalla de inicio (iOS ignora el manifest para el icono) -->
+    <meta name="theme-color" content="#0a0a0a">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-
-    <!-- Para iPhone: permite abrir como app a pantalla completa, con su propio nombre -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Lecono">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-
-    <!-- Registra el service worker (defer = se ejecuta cuando la página ya cargó) -->
     <script src="pwa.js" defer></script>
   </head>
 
   <body>
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- Cada icono vive en un cuadro de 48x48. stroke-linecap/linejoin round = puntas redondeadas -->
-
-    <!-- 🧠 BLOG: cerebro. Se dibuja medio cerebro y se refleja; los puntitos son "nodos" (toque futurista) -->
-    <symbol id="ic-cerebro" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <g id="ic-cerebro-mitad">
-        <path d="M24 9.5C21 6.5 15.5 7 13.5 11C9.5 11.5 7.5 15.5 9 19C6 21.5 6.5 26.5 9.5 28.5C9.5 33 13.5 36 17.5 35C19 37.5 22 38.5 24 38"/>
-        <path d="M17.5 16.5C20 16.5 21.5 18 21.5 20.5"/>
-        <path d="M13.5 25.5C16.5 25.5 18.5 24 19 21.5"/>
-        <path d="M18 30.5C20 30.5 21.5 29 21.5 27"/>
-        <circle cx="17.5" cy="16.5" r="1" fill="currentColor" stroke="none"/>
-        <circle cx="13.5" cy="25.5" r="1" fill="currentColor" stroke="none"/>
-      </g>
-      <g transform="translate(48 0) scale(-1 1)"><use href="#ic-cerebro-mitad"/></g>
-      <path d="M24 9.5V38" stroke-dasharray="2 3.2" opacity=".7"/>
-    </symbol>
-
-    <!-- 📅 PENDIENTES: calendario con palomita -->
-    <symbol id="ic-calendario" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="7" y="10" width="34" height="30" rx="6"/>
-      <path d="M7 19H41"/>
-      <path d="M16 6V13M32 6V13"/>
-      <path d="M17 29.5L22 34.5L31.5 25"/>
-    </symbol>
-
-    <!-- 🍿 PELÍCULAS: palomitas de cine (cubeta rayada + nubes de maíz) -->
-    <symbol id="ic-palomitas" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 24H37L34.5 41H13.5Z"/>
-      <path d="M19.5 24L20.5 41M28.5 24L27.5 41" opacity=".75"/>
-      <path d="M13.5 24C9.5 23.5 8.5 18.5 12 17C11 13.5 14.5 11 17.5 12.5C18.5 9 24 8.5 26 11.5C29 9.5 33.5 11.5 33 15.5C36.5 15.5 38.5 20.5 35.5 23C36 23.5 36 23.8 35.5 24"/>
-      <path d="M18 17C19 15.5 21.5 15.5 22.5 17M27 16C28 15 30 15.5 30.5 17" opacity=".7"/>
-    </symbol>
-
-    <!-- ✈️ WEEKL: avión (vista desde arriba) -->
-    <symbol id="ic-avion" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M24 5C25.5 5 26.5 7 26.5 10V19L42 28.5V32L26.5 27.5V36L31 39.5V42.5L24 40.5L17 42.5V39.5L21.5 36V27.5L6 32V28.5L21.5 19V10C21.5 7 22.5 5 24 5Z"/>
-    </symbol>
-
-    <!-- 📈 CUENTAS: gráfica de bolsa (velas japonesas + línea de tendencia) -->
-    <symbol id="ic-bolsa" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M7 7V41H42"/>
-      <!-- velas (subida y bajada) -->
-      <g opacity=".8">
-        <path d="M15 28V38"/><rect x="12.8" y="31" width="4.4" height="5" rx="1"/>
-        <path d="M25 26V38"/><rect x="22.8" y="29" width="4.4" height="6" rx="1"/>
-        <path d="M35 20V38"/><rect x="32.8" y="24" width="4.4" height="9" rx="1"/>
-      </g>
-      <!-- línea de tendencia con flecha -->
-      <path d="M10 24L19 17L26 22L40 9"/>
-      <path d="M33.5 9H40V15.5"/>
-    </symbol>
-
-    <!-- 🛍️ TIENDA: bolsa de compras con una estrella (lo que compras con tus monedas) -->
-    <symbol id="ic-tienda" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9 17H39L37 41H11Z"/>
-      <path d="M17 17V14C17 10.1 20.1 7 24 7C27.9 7 31 10.1 31 14V17"/>
-      <path d="M24 23.8L25.7 27.65L29.9 28.08L26.76 30.9L27.64 35.02L24 32.9L20.36 35.02L21.24 30.9L18.1 28.08L22.3 27.65Z" opacity=".8"/>
-    </symbol>
-  </defs>
-</svg>
     <main>
-      <!-- Banner en tarjeta (dibujos de la tienda). Va ARRIBA del título: así la palabra del día
-           queda justo debajo de él y ya no se encima -->
+      <!-- Banner personalizado de fondo + título, saludo y barra de XP -->
       <div id="banner" class="banner" hidden></div>
       <h1>Lecono</h1>
-      <!-- Saludo según la hora: saludo.js lo escribe aquí -->
       <p id="saludo-hora" class="saludo"></p>
       <div id="barra-xp" class="barra-xp" hidden></div>
-      <!-- Tarjeta cuadrada de la palabra del día (arriba a la derecha).
-           tabindex="0" permite "tocarla" para que se agrande y muestre el ejemplo.
-           El id "palabra-del-dia" es el mismo de siempre: palabras.js sigue funcionando -->
-      <div class="palabra-tarjeta" tabindex="0">
-        <div id="palabra-del-dia" class="palabra"></div>
-      </div>
 
+      <!-- Buscador global (solo visible con sesión iniciada) -->
+      <input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en todo Lecono..." hidden>
+      <ul id="resultados-busqueda"></ul>
 
-<!-- hidden = arranca oculta; buscador.js la muestra solo cuando hay sesión iniciada -->
-<input type="search" id="buscador-global" class="buscador-global" placeholder="🔍 Buscar en todo Lecono..." hidden>
-<ul id="resultados-busqueda"></ul>
-
-
-      <!-- 1) Mientras Firebase revisa si ya hay sesión (tarda un instante) -->
+      <!-- 1) Mientras Firebase revisa si ya hay sesión -->
       <p id="estado">Cargando...</p>
 
-      <!-- 2) SIN sesión: formulario de login. "hidden" = oculto hasta que inicio.js lo muestre -->
+      <!-- 2) SIN sesión: formulario de login -->
       <section id="zona-login" hidden>
-        <p>Inicia sesión para ver tus módulos.</p>
+        <p>Inicia sesión para entrar a tus módulos.</p>
 
         <form id="formulario-login" class="formulario-vertical">
-          <!-- type="email": el teclado del celular muestra la @.
-               autocomplete le dice al iPhone qué es cada campo, para que ofrezca guardar y rellenar la contraseña -->
           <input type="email" id="correo" placeholder="Correo" autocomplete="username" required>
           <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required>
           <button type="submit">Entrar</button>
         </form>
 
-        <!-- Aquí inicio.js escribe los mensajes de error -->
         <p id="error-login"></p>
       </section>
-      <!-- 3) CON sesión: el saludo, el menú y el botón de salir -->
+
+      <!-- 3) CON sesión: Inicio limpio (banner, mascota, Palabra del Día e Inicio en proceso) -->
       <section id="zona-app" hidden>
+        <!-- Tarjeta protagonista: Palabra del Día -->
+        <article class="palabra-tarjeta" id="palabra-tarjeta">
+          <div id="palabra-del-dia" class="palabra"></div>
+        </article>
 
-                       <!-- MENÚ: cuadrícula de 2 columnas. Cada módulo es un cuadrado con su emoji arriba y su nombre abajo -->
-        <nav class="menu">
-          <!-- Blog (antes Tareas): lleva a blog.html -->
-          <a class="modulo" href="blog.html">
-           <svg class="icono"><use href="#ic-cerebro"/></svg>
-            <span class="nombre">Moi</span>
-          </a>
+        <!-- Vista de Inicio (en proceso: mantiene el foco en el banner, fondo y mascota) -->
+        <section class="inicio-panel" id="inicio-panel">
+          <span class="inicio-pill">Inicio · En proceso</span>
+          <p class="inicio-texto">Usa la barra lateral izquierda para saltar al instante entre Moi, Pendientes, Rank, Weekl, Cuentas, Tienda y Configuración.</p>
+          <a href="pendientes.html" id="aviso-pendientes" class="inicio-aviso" hidden></a>
+        </section>
 
-          <!-- El <span> vacío "aviso" es donde inicio.js escribe, por ejemplo, "1 vencido · 2 para hoy" -->
-          <a class="modulo" href="pendientes.html">
-            <svg class="icono"><use href="#ic-calendario"/></svg>
-            <span class="nombre">Pendientes</span>
-            <span id="aviso-pendientes" class="aviso"></span>
-          </a>
-
-          <a class="modulo" href="peliculas.html">
-            <svg class="icono"><use href="#ic-palomitas"/></svg>
-            <span class="nombre">Rank</span>
-          </a>
-
-          <a class="modulo" href="weekl.html">
-           <svg class="icono"><use href="#ic-avion"/></svg>
-             <span class="nombre">Weekl</span>
-          </a>
-
-          <!-- Cuentas: lleva a cuentas.html -->
-          <a class="modulo" href="cuentas.html">
-            <svg class="icono"><use href="#ic-bolsa"/></svg>
-           <span class="nombre">Cuentas</span>
-          </a>
-
-          <!-- Tienda: aquí gastas tus monedas en banners. Lleva a tienda.html -->
-          <a class="modulo" href="tienda.html">
-            <svg class="icono"><use href="#ic-tienda"/></svg>
-            <span class="nombre">Tienda</span>
-          </a>
-
-        </nav>
-
-         <!-- Fila con dos botones: Salir a la izquierda, la tuerca de Configuración a la derecha -->
         <div class="fila-botones">
           <button id="boton-salir" type="button" class="secundario">Salir</button>
-
-          <!-- Tuerca = enlace a config.html. El dibujo es un SVG (se pinta con el color del texto) -->
-          <a class="engrane" href="config.html" aria-label="Configuración">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-          </a>
         </div>
-
-        <!-- Selector de tema: tema.js llena las opciones -->
-  
       </section>
     </main>
 
-    <!-- type="module": necesario para poder usar "import" dentro de inicio.js -->
     <script type="module" src="inicio.js"></script>
     <script type="module" src="buscador.js"></script>
     <script type="module" src="saludo.js"></script>

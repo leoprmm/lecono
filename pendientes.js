@@ -20,18 +20,20 @@ const PALETA = ["#ef5350", "#ff9800", "#fbc02d", "#9ccc65", "#26a69a", "#26c6da"
 
 const NUEVO = "__nuevo__"; // valor especial de la opción "Añadir filtro nuevo..."
 
-// ===== DIFICULTAD / PRIORIDAD (sin números: más dificultad = más prioridad y más XP) =====
+// ===== DIFICULTAD / PRIORIDAD (escala cálida → rojo → morado: más dificultad = más prioridad y más XP) =====
 const DIFICULTADES = [
-  { id: "relax",     nombre: "Relax",     mult: 0.75, peso: 1 },
-  { id: "normal",    nombre: "Normal",    mult: 1,    peso: 2 },
-  { id: "pesado",    nombre: "Pesado",    mult: 1.5,  peso: 3 },
-  { id: "jefe",      nombre: "Jefe",      mult: 2.2,  peso: 4 },
-  { id: "pesadilla", nombre: "Pesadilla", mult: 3,    peso: 5 }
+  { id: "ez",      nombre: "Ez",      mult: 0.75, peso: 1 },
+  { id: "normal",  nombre: "Normal",  mult: 1,    peso: 2 },
+  { id: "medio",   nombre: "Medio",   mult: 1.5,  peso: 3 },
+  { id: "dificil", nombre: "Difícil", mult: 2.2,  peso: 4 },
+  { id: "gg",      nombre: "GG",      mult: 3,    peso: 5 }
 ];
 const DIF_DEFAULT = "normal";
+const DIF_ALIAS = { relax: "ez", pesado: "medio", jefe: "dificil", pesadilla: "gg" };
 
 function buscarDificultad(id) {
-  return DIFICULTADES.find(function (d) { return d.id === id; }) || DIFICULTADES[1];
+  const clave = DIF_ALIAS[id] || id;
+  return DIFICULTADES.find(function (d) { return d.id === clave; }) || DIFICULTADES[1];
 }
 
 // ===== DATOS =====
