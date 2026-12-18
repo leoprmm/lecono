@@ -37,7 +37,7 @@ async function construirIndice() {
     lista.push({ modulo: "📌 Por ver", texto: p.titulo || "", detalle: "", enlace: "peliculas.html" });
   });
   rank.forEach(function (r) {
-    lista.push({ modulo: "🏆 Rank · " + (r.tipo || ""), texto: r.titulo || "", detalle: (r.tier ? "Rango " + r.tier + " " : "Por ver ") + (r.resena || ""), enlace: "peliculas.html" });
+    lista.push({ modulo: "🏆 Rank · " + (r.tipo || ""), texto: r.titulo || "", detalle: (r.tier ? "Rango " + r.tier + " " : "Por ver ") + (r.creador ? r.creador + " " : "") + (r.resena || ""), enlace: "peliculas.html" });
   });
   habitos.forEach(function (h) {
     lista.push({ modulo: "🎮 Weekl", texto: h.nombre || "", detalle: "", enlace: "weekl.html" });

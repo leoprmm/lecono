@@ -20,6 +20,7 @@ export const XP = {
   pendienteATiempo: 15,     // terminar un pendiente con fecha, a tiempo o antes
   pendienteTarde: 6,        // terminarlo tarde (sigue valiendo, pero menos)
   entradaBlog: 6,           // escribir una entrada en un blog
+  tareaMoi: 8,              // cobrar el botón XP de una entrada de Moi usada como tarea (una sola vez por entrada)
   pelicula: 10,             // registrar una película
   peliculaConResena: 15,    // registrarla con reseña
   weeklDiario: 8,           // marcar un hábito de "una vez al día"
@@ -35,7 +36,7 @@ export const XP = {
 };
 
 // Máximo de veces POR DÍA que da puntos (para que no se pueda "fabricar" experiencia)
-const LIMITES = { entradaBlog: 3, pelicula: 3, rank: 5, rankConResena: 5, borrar: 10, weeklMultiple: 10, cuentasRenglon: 5, visitaDiaria: 1 };
+const LIMITES = { entradaBlog: 3, tareaMoi: 10, pelicula: 3, rank: 5, rankConResena: 5, borrar: 10, weeklMultiple: 10, cuentasRenglon: 5, visitaDiaria: 1 };
 
 const MONEDAS_POR_XP = 0.4; // cada 10 XP dan 4 monedas
 
@@ -73,6 +74,7 @@ async function leerPerfil() {
     comprados: Array.isArray(x.comprados) ? x.comprados : [],
     banner: x.banner || null,
     mascota: x.mascota || null,       // { id, lugares:[...] } o { id:"ninguna" }
+    rankCategorias: Array.isArray(x.rankCategorias) ? x.rankCategorias : [],   // categorías personalizadas de Rank (botón +)
     diario: x.diario && x.diario.fecha ? x.diario : { fecha: "", cont: {} }
   };
 }

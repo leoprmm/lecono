@@ -10,7 +10,7 @@ import {
   collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp
 } from "./firebase.js";
 import { darXP, XP } from "./perfil.js";
-import { marcarBorrar, marcarEditar } from "./ui.js";
+import { marcarBorrar, marcarEditar, marcarXP } from "./ui.js";
 
 // ===== QUÉ VISTA MOSTRAR =====
 
@@ -329,7 +329,8 @@ async function cargarBlogAbierto() {
         texto: datos.texto || "",
         // si la hora del servidor aún no llega (null), usamos la que ya teníamos en pantalla o, en último caso, ahora
         creada: aMilisegundos(datos.creada) || (previa && previa.creada) || Date.now(),
-        editada: datos.editada === true
+        editada: datos.editada === true,
+        premiado: datos.premiado === true   // ya se cobró su XP (botón morado): no se puede volver a cobrar
       });
     }
     nuevas.sort(function (a, b) {
@@ -448,8 +449,9 @@ function mostrarEntradas() {
 
       const info = document.createElement("span");
       info.classList.add("nota-fecha");
-      info.textContent = hora(e.creada) + (e.editada ? " · editada" : "");
+      info.textContent = hora(e.creada) + (e.editada ? " · editada" : "") + (e.premiado ? " · ✓ XP cobrado" : "");
       pie.appendChild(info);
+      if (e.premiado) { li.classList.add("entrada-premiada"); }
 
       const botones = document.createElement("div");
       botones.classList.add("nota-botones");
@@ -460,6 +462,23 @@ function mostrarEntradas() {
       botonClaude.innerHTML = ICONO_CLAUDE + "<span>Claude</span>";
       botonClaude.title = "Guardar esta entrada como archivo para mandársela a Claude";
       botones.appendChild(botonClaude);
+      // Botón morado XP: cobra los puntos de la entrada usada como tarea. Solo UNA vez por entrada
+      // (se guarda "premiado: true" en la nube), así no se puede farmear XP. Borrar sigue sin dar XP.
+      const botonXP = marcarXP(crearBoton("XP", async function () {
+        if (e.premiado || String(e.id).indexOf("tmp") === 0) { return; }
+        botonXP.disabled = true;
+        e.premiado = true;
+        mostrarEntradas(); guardarCacheBlog();   // se ve cobrado al instante
+        try {
+          await updateDoc(doc(db, "blogs", blogId, "entradas", e.id), { premiado: true });
+          darXP("tareaMoi");
+        } catch (error) {
+          e.premiado = false;
+          mostrarEntradas(); guardarCacheBlog();
+          throw error;
+        }
+      }), e.premiado ? "XP ya cobrado" : "Completar y cobrar XP (+" + XP.tareaMoi + ")", e.premiado);
+      botones.appendChild(botonXP);
       botones.appendChild(marcarEditar(crearBoton("Editar", async function () {
         editandoId = e.id;
         mostrarEntradas();
