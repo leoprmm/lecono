@@ -42,11 +42,13 @@ const db = getFirestore(app);
 const TTL = 30000;                       // 30 s sin volver a preguntar a la nube
 const memoria = new Map();               // ruta -> { t, datos: [{id, raw}] }  (copia rápida mientras la página vive)
 const enVuelo = new Map();               // ruta -> promesa de una consulta en curso
-const PREF = "lecono-cache:";
+const PREF = "lecono-cache2:";   // (v2: la v1 guardaba mal las fechas)
 
 function aTexto(datos) {                 // las fechas de Firestore se guardan como {__ts: milisegundos}
+  // OJO: JSON.stringify llama primero a toJSON() de las fechas de Firestore y las deforma; por eso miramos el valor ORIGINAL (this[k])
   return JSON.stringify(datos, function (k, v) {
-    return v && typeof v === "object" && typeof v.toMillis === "function" ? { __ts: v.toMillis() } : v;
+    const original = this[k];
+    return original && typeof original === "object" && typeof original.toMillis === "function" ? { __ts: original.toMillis() } : v;
   });
 }
 function deTexto(raw) {                  // ...y al leerlas se vuelven a convertir en algo con .toMillis() y .toDate()
@@ -91,12 +93,16 @@ async function getDocs(ref) {
   const disco = leerDisco(ruta);
   if (disco && disco.datos) {                                              // ya la conocíamos: respondemos YA y revisamos por detrás
     memoria.set(ruta, { t: m ? m.t : 0, datos: disco.datos });
-    traerDeLaNube(ruta, ref).then(function (r) {
+    auth.authStateReady().then(function () {       // por detrás: esperamos a que Firebase confirme la sesión y entonces preguntamos
+      return auth.currentUser ? traerDeLaNube(ruta, ref) : { cambio: false };
+    }).then(function (r) {
       if (r.cambio) { document.dispatchEvent(new Event("visibilitychange")); } // los módulos ya se redibujan cuando la página vuelve a verse: reutilizamos ese aviso
     }).catch(function () { /* sin internet: nos quedamos con la copia */ });
     return comoSnapshot(disco.datos);
   }
-  return comoSnapshot((await traerDeLaNube(ruta, ref)).datos);            // primera vez: hay que esperar a la nube
+  await auth.authStateReady();                                             // primera vez: hay que esperar a la sesión y a la nube
+  if (!auth.currentUser) { return comoSnapshot([]); }                      // sin sesión no se pregunta nada (la página te manda al login)
+  return comoSnapshot((await traerDeLaNube(ruta, ref)).datos);
 }
 
 // getDocs "fresco": siempre pregunta a la nube (para cuando importa el dato exacto, como las monedas)
@@ -132,11 +138,16 @@ function limpiarCopias() {
   } catch (e) { /* nada */ }
   memoria.clear();
 }
+// "sesionRecordada": ¿ya habías entrado en este teléfono? Si sí, las páginas pintan sus listas con la copia guardada sin esperar a Firebase.
+function sesionRecordada() { try { return localStorage.getItem("lecono-sesion") === "1"; } catch (e) { return false; } }
+onAuthStateChanged(auth, function (u) {
+  try { if (u) { localStorage.setItem("lecono-sesion", "1"); } else { localStorage.removeItem("lecono-sesion"); } } catch (e) { /* nada */ }
+});
 async function signOut(a) { limpiarCopias(); return signOutNube(a); }
 
 // "export" pone estas cosas a disposición de los demás archivos
 export {
-  auth, db,
+  auth, db, sesionRecordada,
   signInWithEmailAndPassword, signOut, onAuthStateChanged,
   collection, addDoc, updateDoc, getDocs, getDocsFresco, getDoc, doc, deleteDoc, query, orderBy, serverTimestamp
 };
